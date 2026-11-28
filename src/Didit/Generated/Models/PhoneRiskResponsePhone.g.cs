@@ -57,7 +57,25 @@ namespace Didit
         public PhoneRiskResponsePhoneCarrier? Carrier { get; init; }
 
         /// <summary>
-        /// <c>true</c> when the number belongs to a temporary or burner number service.
+        /// Carrier that first issued the number, before any port. Empty string when the lookup could not identify it.
+        /// </summary>
+        [JsonPropertyName("original_carrier")]
+        public string? OriginalCarrier { get; init; }
+
+        /// <summary>
+        /// <c>true</c> when the number has moved from its original carrier to the current one.
+        /// </summary>
+        [JsonPropertyName("is_ported")]
+        public bool? IsPorted { get; init; }
+
+        /// <summary>
+        /// <c>true</c> when the number is a valid, dialable number for its country. An invalid number is answered by the prefilter and is not billed.
+        /// </summary>
+        [JsonPropertyName("is_valid")]
+        public bool? IsValid { get; init; }
+
+        /// <summary>
+        /// <c>true</c> when the lookup identifies the number as temporary. Coverage varies, so a negative flag alone cannot rule out a temporary number.
         /// </summary>
         [JsonPropertyName("is_disposable")]
         public bool? IsDisposable { get; init; }
@@ -117,7 +135,7 @@ namespace Didit
         public PhoneIntelligence? Enrichment { get; init; }
 
         /// <summary>
-        /// Social footprint of the phone number: the online platforms it is registered on. Present only when <c>enable_social</c> was set and the check completed. Every count may be null when no data was returned for it. <c>profiles_registered: 0</c> means the platforms were checked and the phone number was found on none of them - a valid, billable answer and a common synthetic-identity signal.
+        /// Social footprint of the phone number: the online platforms it is registered on. Returned when a requested social check completes. Request it with <c>tier: "social"</c> on a Phone Risk lookup, or with <c>enable_social: true</c> on a risk-tier lookup or Phone Verification check. Every count may be null when no data was returned for it. <c>profiles_registered: 0</c> means the platforms were checked and the phone number was found on none of them - a valid, billable answer and a common synthetic-identity signal.
         /// </summary>
         [JsonPropertyName("phone_social")]
         public PhoneSocialFootprint? PhoneSocial { get; init; }

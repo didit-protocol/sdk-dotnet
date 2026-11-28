@@ -94,13 +94,20 @@ namespace Didit.Resources
         /// Risk-score a phone number
         /// </summary>
         /// <remarks>
-        /// Resolve a phone number and return carrier, line-type, porting, disposable-number, cross-session match, and normalized risk-intelligence signals without sending an OTP. The endpoint creates an API session and returns its id as <c>request_id</c>.
+        /// Look up a phone number without sending an OTP, at one of three tiers chosen with <c>tier</c>. The endpoint creates an API session and returns its id as <c>request_id</c>.
+        /// <para/>
+        /// Tiers.
+        /// - <c>basic</c> (basic lookup, $0.006): line type (<c>phone.carrier.type</c>), current carrier (<c>phone.carrier.name</c>), porting status (<c>phone.is_ported</c>), country (<c>phone.country_code</c>) and validity (<c>phone.is_valid</c>). Original carrier (<c>phone.original_carrier</c>) and temporary-number status (<c>phone.is_disposable</c>) are reported when available. No <c>phone_intelligence</c> or <c>phone_social</c> block.
+        /// - <c>risk</c> (risk and intelligence, $0.04, the default): everything in the basic lookup plus the <c>phone_intelligence</c> block: the 0-100 risk score, phone-type risk, the trust and network-stability indexes, porting signals and <c>reachability</c>.
+        /// - <c>social</c> (social profiles, $0.05): everything in the basic lookup plus the <c>phone_social</c> block, the online platforms the number is registered on. No <c>phone_intelligence</c> block.
         /// <para/>
         /// Decision. The top-level <c>status</c> mirrors <c>phone.status</c>. It is normally <c>Approved</c>; the risk evaluation can produce <c>In Review</c> or <c>Declined</c>.
         /// <para/>
-        /// Compatibility aliases. Live responses expose the normalized intelligence object as both <c>phone.phone_intelligence</c> and <c>phone.enrichment</c>. The values are identical. New integrations can read <c>phone.enrichment</c>. Both keys are absent when no usable intelligence data was returned.
+        /// Invalid numbers. An invalid or unparseable number is not a request error: every tier answers it with <c>200</c> and <c>phone.is_valid: false</c>, with no <c>phone_intelligence</c> or <c>phone_social</c> block and nothing billed. Read <c>phone.is_valid</c>, not the HTTP status, to tell a refused number from one that was looked up.
         /// <para/>
-        /// Billing. Live calls use Phone Risk API pricing. The request is billable once the lookup starts, even when some best-effort fields are unavailable. Phone Risk, including the optional <c>enable_social</c> add-on, is Phone usage: the free credit pays it only up to $1 a month, shared with phone verification codes, messages and the other Phone lookups. On the Free plan, what the $1 does not cover is paid from your top-up balance; Growth and Scale included credit pays for Phone in full. The request is refused with <c>403</c> only when the credit available to Phone, including the add-on, cannot cover it. Phone Risk has no first-top-up requirement; a top-up is needed only when the credit available to Phone (the free $1 or paid credit) cannot cover the lookup.
+        /// Compatibility aliases. Live responses expose the normalized intelligence object as both <c>phone.phone_intelligence</c> and <c>phone.enrichment</c>. The values are identical. New integrations can read <c>phone.enrichment</c>. Both keys are absent on the <c>basic</c> and <c>social</c> tiers and when no usable intelligence data was returned.
+        /// <para/>
+        /// Billing. Each tier bills its own price once: a basic lookup $0.006, a risk and intelligence lookup $0.04, a social profiles lookup $0.05. A number the prefilter rejects - an invalid number, or a fixed line where only mobile is allowed - is answered without a paid lookup and is not billed. A risk and intelligence lookup that returns no intelligence data, and a social profiles lookup whose check could not be completed, are not billed either. Phone lookups are Phone usage, including the <c>enable_social</c> add-on on the risk tier: the free credit pays them only up to $1 a month, shared with phone verification codes, messages and the other Phone lookups. On the Free plan, what the $1 does not cover is paid from your top-up balance; Growth and Scale included credit pays for Phone in full. A request is refused with <c>403</c> only when the credit available to Phone, including the add-on, cannot cover it.
         /// <para/>
         /// Sandbox. Sandbox keys validate the request and return deterministic approved data without sending an OTP, consuming credits, creating a session, or contributing to Networks.
         /// <para/>
@@ -108,7 +115,7 @@ namespace Didit.Resources
         /// <para/>
         /// Rate limit. Shared write budget of 300 requests per minute per API key across POST/PATCH/DELETE endpoints (transaction creates and event ingestion have a separate budget of 600).
         /// <para/>
-        /// Social footprint. Set <c>enable_social</c> to <c>true</c> to add a <c>phone_social</c> block: the online platforms this number is registered on, with per-category counts and any profile details available. <c>profiles_registered: 0</c> means the platforms were checked and the number was found on none of them - a valid, billable answer. The block is absent when the add-on was not requested or the check could not be completed, and it is not billed in that case. Billing adds one <c>phone_social</c> unit per request on top of this endpoint's own price.
+        /// Social footprint. <c>phone_social</c> lists the online platforms this number is registered on, with per-category counts and any profile details available. <c>profiles_registered: 0</c> means the platforms were checked and the number was found on none of them - a valid, billable answer. Ask for it with <c>tier: "social"</c>, or add it to a risk and intelligence lookup with <c>enable_social: true</c>, which bills $0.05 on top of the $0.04. The block is absent when it was not requested or the check could not be completed, and it is not billed in that case.
         /// <para/>
         /// <c>POST /v3/phone/risk/</c> (<c>phone.assess_risk</c>).
         /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.

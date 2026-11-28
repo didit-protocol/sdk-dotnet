@@ -15,7 +15,7 @@ namespace Didit
     public sealed record PhoneRiskResponsePhoneCarrier
     {
         /// <summary>
-        /// Carrier name. Empty string when the lookup could not identify it.
+        /// Current carrier name. Empty string when the lookup could not identify it.
         /// </summary>
         [JsonPropertyName("name")]
         public string? Name { get; init; }

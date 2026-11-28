@@ -39,6 +39,12 @@ namespace Didit
         public double? NetworkStabilityIndex { get; init; }
 
         /// <summary>
+        /// Whether the line could be reached on its network at the time of the lookup: <c>reachable</c>, <c>unreachable</c> or <c>unknown</c>. <c>null</c> when reachability was not checked.
+        /// </summary>
+        [JsonPropertyName("reachability")]
+        public PhoneIntelligenceReachability? Reachability { get; init; }
+
+        /// <summary>
         /// <c>true</c> when the number looks disposable or virtual.
         /// </summary>
         [JsonPropertyName("is_disposable")]

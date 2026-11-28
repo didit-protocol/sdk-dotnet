@@ -20,9 +20,9 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(200, "{\"request_id\": \"4fd09d2e-9bc9-4c4e-9c46-7f625ac0ab62\", \"status\": \"Approved\", \"phone\": {\"status\": \"Approved\", \"phone_number_prefix\": \"+1\", \"phone_number\": \"4155552671\", \"full_number\": \"+14155552671\", \"country_code\": \"US\", \"country_name\": \"United States\", \"carrier\": {\"name\": \"Example Mobile\", \"type\": \"mobile\"}, \"is_disposable\": false, \"is_virtual\": false, \"verification_method\": null, \"verification_attempts\": 0, \"verified_at\": null, \"warnings\": [], \"lifecycle\": [], \"matches\": [], \"phone_intelligence\": {\"score\": 3.0, \"phone_type_risk\": \"Low\", \"phone_trust_index\": 97, \"network_stability_index\": 95, \"is_disposable\": false, \"is_ported\": false, \"is_recently_ported\": false, \"carrier_type\": \"mobile\", \"reason_codes\": []}, \"enrichment\": {\"score\": 3.0, \"phone_type_risk\": \"Low\", \"phone_trust_index\": 97, \"network_stability_index\": 95, \"is_disposable\": false, \"is_ported\": false, \"is_recently_ported\": false, \"carrier_type\": \"mobile\", \"reason_codes\": []}}, \"vendor_data\": \"lead-123\", \"metadata\": {\"source\": \"signup_prescreen\"}, \"created_at\": \"2026-09-01T10:30:00.123456+00:00\"}");
+            handler.Enqueue(200, "{\"request_id\": \"4fd09d2e-9bc9-4c4e-9c46-7f625ac0ab62\", \"status\": \"Approved\", \"phone\": {\"status\": \"Approved\", \"phone_number_prefix\": \"+1\", \"phone_number\": \"4155552671\", \"full_number\": \"+14155552671\", \"country_code\": \"US\", \"country_name\": \"United States\", \"carrier\": {\"name\": \"Example Mobile\", \"type\": \"mobile\"}, \"original_carrier\": \"Example Mobile\", \"is_ported\": false, \"is_valid\": true, \"is_disposable\": false, \"is_virtual\": false, \"verification_method\": null, \"verification_attempts\": 0, \"verified_at\": null, \"warnings\": [], \"lifecycle\": [], \"matches\": [], \"phone_intelligence\": {\"score\": 3.0, \"phone_type_risk\": \"Low\", \"phone_trust_index\": 97, \"network_stability_index\": 95, \"reachability\": \"reachable\", \"is_disposable\": false, \"is_ported\": false, \"is_recently_ported\": false, \"carrier_type\": \"mobile\", \"reason_codes\": []}, \"enrichment\": {\"score\": 3.0, \"phone_type_risk\": \"Low\", \"phone_trust_index\": 97, \"network_stability_index\": 95, \"reachability\": \"reachable\", \"is_disposable\": false, \"is_ported\": false, \"is_recently_ported\": false, \"carrier_type\": \"mobile\", \"reason_codes\": []}}, \"vendor_data\": \"lead-123\", \"metadata\": {\"source\": \"signup_prescreen\"}, \"created_at\": \"2026-09-01T10:30:00.123456+00:00\"}");
             using var client = TestClients.Create(handler);
-            var result = await client.Phone.AssessRiskAsync(new PhoneRiskRequest { PhoneNumber = "+14155552671", CountryCode = "US", VendorData = "sample-vendor_data", EnableSocial = true });
+            var result = await client.Phone.AssessRiskAsync(new PhoneRiskRequest { PhoneNumber = "+14155552671", Tier = new PhoneRiskRequestTier("basic"), CountryCode = "US", VendorData = "sample-vendor_data", EnableSocial = true });
 
             var request = Assert.Single(handler.Requests);
             Assert.Equal("POST", request.Method);
@@ -32,7 +32,7 @@ namespace Didit.Tests.Generated
             Assert.Equal(TestClients.ApiKey, request.Header("x-api-key"));
             Assert.Null(request.Header("Authorization"));
             Assert.StartsWith("application/json", request.ContentType);
-            JsonAssert.Equivalent("{\"phone_number\": \"+14155552671\", \"country_code\": \"US\", \"vendor_data\": \"sample-vendor_data\", \"enable_social\": true}", request.BodyText);
+            JsonAssert.Equivalent("{\"phone_number\": \"+14155552671\", \"tier\": \"basic\", \"country_code\": \"US\", \"vendor_data\": \"sample-vendor_data\", \"enable_social\": true}", request.BodyText);
             Assert.NotNull(result);
             Assert.Equal("4fd09d2e-9bc9-4c4e-9c46-7f625ac0ab62", result.RequestId);
         }
