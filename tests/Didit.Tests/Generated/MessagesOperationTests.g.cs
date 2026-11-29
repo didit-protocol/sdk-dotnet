@@ -437,6 +437,27 @@ namespace Didit.Tests.Generated
         }
 
         [Fact]
+        public async Task Messages_Senders_List()
+        {
+            var handler = new MockHttpHandler();
+            // Response body from the spec's example.
+            handler.Enqueue(200, "{\"count\": 5, \"next\": null, \"previous\": null, \"results\": [{\"id\": \"didit-sms\", \"channel\": \"sms\", \"kind\": \"didit\", \"name\": \"Acme\", \"status\": \"active\", \"default\": true}, {\"id\": \"didit-whatsapp\", \"channel\": \"whatsapp\", \"kind\": \"didit\", \"name\": \"Didit\", \"status\": \"active\", \"default\": false}, {\"id\": \"whatsapp-<number id>\", \"channel\": \"whatsapp\", \"kind\": \"customer\", \"name\": \"Acme Shop\", \"status\": \"active\", \"default\": true}, {\"id\": \"didit-telegram\", \"channel\": \"telegram\", \"kind\": \"didit\", \"name\": \"@example_bot\", \"status\": \"active\", \"default\": true}, {\"id\": \"didit-email\", \"channel\": \"email\", \"kind\": \"didit\", \"name\": \"Acme Shop (email sender)\", \"status\": \"active\", \"default\": true}]}");
+            using var client = TestClients.Create(handler);
+            var result = await client.Messages.Senders.ListAsync();
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("GET", request.Method);
+            Assert.Equal("verification.didit.me", request.Uri.Host);
+            Assert.Equal("/v3/messages/senders/", request.Path);
+            Assert.Equal("", request.Query);
+            Assert.Equal(TestClients.ApiKey, request.Header("x-api-key"));
+            Assert.Null(request.Header("Authorization"));
+            Assert.Empty(request.Body);
+            Assert.NotNull(result);
+            Assert.Equal(5L, result.Count);
+        }
+
+        [Fact]
         public async Task Messages_TelegramLinks_Create()
         {
             var handler = new MockHttpHandler();

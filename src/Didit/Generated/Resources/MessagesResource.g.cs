@@ -26,6 +26,7 @@ namespace Didit.Resources
             Conversations = new MessagesConversationsResource(raw.Conversations);
             Feedback = new MessagesFeedbackResource(raw.Feedback);
             Rules = new MessagesRulesResource(raw.Rules);
+            Senders = new MessagesSendersResource(raw.Senders);
             TelegramLinks = new MessagesTelegramLinksResource(raw.TelegramLinks);
             Templates = new MessagesTemplatesResource(raw.Templates);
         }
@@ -47,6 +48,9 @@ namespace Didit.Resources
 
         /// <summary>The <c>messages.rules</c> resource.</summary>
         public MessagesRulesResource Rules { get; }
+
+        /// <summary>The <c>messages.senders</c> resource.</summary>
+        public MessagesSendersResource Senders { get; }
 
         /// <summary>The <c>messages.telegram_links</c> resource.</summary>
         public MessagesTelegramLinksResource TelegramLinks { get; }
@@ -186,6 +190,8 @@ namespace Didit.Resources
         /// <para/>
         /// Callback URL. Give <c>callback_url</c> to receive this message's status events at a URL of your own, besides your webhook destinations.
         /// <para/>
+        /// Sender. <c>from</c> names one of the senders <c>GET /v3/messages/senders/</c> lists, to send from it instead of the channel's default (for example Didit's shared WhatsApp number instead of your own, or Didit's Telegram bot instead of yours). Only registered senders are accepted.
+        /// <para/>
         /// Telegram. Telegram reaches only people who opted in: create an opt-in link with <c>POST /v3/messages/telegram/links/</c>, show it to the person, and once they tapped Start and shared their phone number with the bot, <c>channels: ["telegram", "sms"]</c> sends on Telegram and falls back to SMS for a number that never connected (<c>telegram_not_connected</c>) or opted out. A sandbox application simulates every message, so it reports the Telegram attempt as sent even when no chat is connected and never exercises the fallback; test that fallback on a live application. Telegram carries text only; Didit's verification codes never go through this API.
         /// <para/>
         /// <c>POST /v3/messages/</c> (<c>messages.send</c>).
@@ -234,6 +240,7 @@ namespace Didit.Resources
             Conversations = new MessagesConversationsRawResource(pipeline);
             Feedback = new MessagesFeedbackRawResource(pipeline);
             Rules = new MessagesRulesRawResource(pipeline);
+            Senders = new MessagesSendersRawResource(pipeline);
             TelegramLinks = new MessagesTelegramLinksRawResource(pipeline);
             Templates = new MessagesTemplatesRawResource(pipeline);
         }
@@ -255,6 +262,9 @@ namespace Didit.Resources
 
         /// <summary>The <c>messages.rules</c> resource.</summary>
         public MessagesRulesRawResource Rules { get; }
+
+        /// <summary>The <c>messages.senders</c> resource.</summary>
+        public MessagesSendersRawResource Senders { get; }
 
         /// <summary>The <c>messages.telegram_links</c> resource.</summary>
         public MessagesTelegramLinksRawResource TelegramLinks { get; }
