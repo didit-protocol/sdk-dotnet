@@ -29,14 +29,14 @@ namespace Didit
         public Optional<long?> Sequence { get; set; }
 
         /// <summary>
-        /// Validated; not stored on the event.
+        /// The page the visitor was on when the event happened. Stored and returned as <c>session_page_url</c> on the event detail.
         /// </summary>
         [JsonPropertyName("page_url")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<string?> PageUrl { get; set; }
 
         /// <summary>
-        /// Validated; not stored on the event.
+        /// Where the visitor came to that page from. Stored and returned as <c>session_referrer</c> on the event detail.
         /// </summary>
         [JsonPropertyName("referrer")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

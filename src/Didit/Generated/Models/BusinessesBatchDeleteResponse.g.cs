@@ -15,10 +15,22 @@ namespace Didit
     public sealed record BusinessesBatchDeleteResponse
     {
         /// <summary>
-        /// Number of businesses deleted (excludes vendor_data values that didn't match anything).
+        /// Number of companies deleted (excludes values that didn't match anything).
         /// </summary>
         [JsonPropertyName("deleted")]
         public long? Deleted { get; init; }
+
+        /// <summary>
+        /// Verification sessions deleted with the companies: their KYB sessions and the verifications those sessions created for key people and corporate owners.
+        /// </summary>
+        [JsonPropertyName("deleted_verifications")]
+        public long? DeletedVerifications { get; init; }
+
+        /// <summary>
+        /// Transactions deleted with the companies: those no other person or company took part in.
+        /// </summary>
+        [JsonPropertyName("deleted_transactions")]
+        public long? DeletedTransactions { get; init; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
