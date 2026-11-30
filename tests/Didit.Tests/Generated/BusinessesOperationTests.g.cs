@@ -20,7 +20,7 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(200, "{\"deleted\": 2}");
+            handler.Enqueue(200, "{\"deleted\": 2, \"deleted_verifications\": 5, \"deleted_transactions\": 12}");
             using var client = TestClients.Create(handler);
             var result = await client.Businesses.BatchDeleteAsync(new BusinessesBatchDeleteParams { VendorDataList = new string[] { "sample-vendor_data_list" }, DiditInternalIdList = new string[] { "11111111-2222-3333-4444-555555555555" }, DeleteAll = true });
 

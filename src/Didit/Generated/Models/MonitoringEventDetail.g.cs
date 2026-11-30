@@ -207,6 +207,18 @@ namespace Didit
         public long? SessionSequence { get; init; }
 
         /// <summary>
+        /// <c>session.page_url</c> sent with the event: the page the visitor was on. <c>null</c> when the event carried none.
+        /// </summary>
+        [JsonPropertyName("session_page_url")]
+        public string? SessionPageUrl { get; init; }
+
+        /// <summary>
+        /// <c>session.referrer</c> sent with the event: where the visitor came to that page from. <c>null</c> when the event carried none.
+        /// </summary>
+        [JsonPropertyName("session_referrer")]
+        public string? SessionReferrer { get; init; }
+
+        /// <summary>
         /// Promoted from <c>payload.table_id</c>.
         /// </summary>
         [JsonPropertyName("table_id")]

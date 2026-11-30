@@ -27,6 +27,12 @@ namespace Didit
         public string? Value { get; init; }
 
         /// <summary>
+        /// Key this answer is reported under. It equals <c>value</c> unless the question declares its own key, so questions that sit on branches one session cannot both take can report the same field.
+        /// </summary>
+        [JsonPropertyName("field_key")]
+        public string? FieldKey { get; init; }
+
+        /// <summary>
         /// Type of the questionnaire element
         /// </summary>
         [JsonPropertyName("element_type")]

@@ -22,7 +22,7 @@ namespace Didit
         public Optional<BankLinkCreateRequestSandboxPersona> Persona { get; set; }
 
         /// <summary>
-        /// Accepted and reserved for the sandbox simulator: the values change nothing today.
+        /// Test Bank behaviours for this link. <c>partial_grant</c>: a person who connects <c>business_multi</c> shares only two of its three accounts. <c>renewal_other_login</c>: a renewal of the connection signs in with another bank login and fails with <c>renewal_login_mismatch</c>. <c>midnight_booking</c>: the first movement of each day is booked just after midnight UTC, with the bank's own calendar date. <c>expired_cursor</c>, <c>webhook_twice</c>, <c>blocked_popup</c> and <c>bank_app_return</c> are accepted and change nothing yet.
         /// </summary>
         [JsonPropertyName("switches")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
