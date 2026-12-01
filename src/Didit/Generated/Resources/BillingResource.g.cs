@@ -20,7 +20,11 @@ namespace Didit.Resources
         internal BillingResource(BillingRawResource raw)
         {
             _raw = raw;
+            TopUpInvoices = new BillingTopUpInvoicesResource(raw.TopUpInvoices);
         }
+
+        /// <summary>The <c>billing.top_up_invoices</c> resource.</summary>
+        public BillingTopUpInvoicesResource TopUpInvoices { get; }
 
         /// <summary>
         /// Get credit balance
@@ -43,6 +47,8 @@ namespace Didit.Resources
         /// </summary>
         /// <remarks>
         /// Add credits to the organization's balance (\$50 to \$20,000 per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up.
+        /// <para/>
+        /// To pay by bank transfer instead, create a top-up invoice with <c>POST /v3/billing/top-up-invoices/</c>.
         /// <para/>
         /// Two payment methods, chosen with <c>payment_method</c>:
         /// <para/>
@@ -78,7 +84,11 @@ namespace Didit.Resources
         internal BillingRawResource(HttpPipeline pipeline)
         {
             _pipeline = pipeline;
+            TopUpInvoices = new BillingTopUpInvoicesRawResource(pipeline);
         }
+
+        /// <summary>The <c>billing.top_up_invoices</c> resource.</summary>
+        public BillingTopUpInvoicesRawResource TopUpInvoices { get; }
 
         /// <summary>
         /// Get credit balance
