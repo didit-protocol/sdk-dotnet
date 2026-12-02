@@ -46,7 +46,7 @@ namespace Didit.Resources
         /// Top up credits
         /// </summary>
         /// <remarks>
-        /// Add credits to the organization's balance (\$50 to \$20,000 per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up.
+        /// Add credits to the organization's balance (\$50 to \$20,000 per top-up). Top-ups are available on the Free, Growth and Scale plans, added at face value with no discount or bonus, and last 12 months; Enterprise annual contracts cannot top up unless the contract includes top-ups.
         /// <para/>
         /// To pay by bank transfer instead, create a top-up invoice with <c>POST /v3/billing/top-up-invoices/</c>.
         /// <para/>
@@ -55,7 +55,7 @@ namespace Didit.Resources
         /// - <c>checkout</c> (default): creates a hosted Stripe Checkout session. Redirect the customer to the returned <c>checkout_session_url</c> (<c>200</c>).
         /// - <c>saved_card</c>: charges the organization's saved primary card off-session, now, at the normal self-serve amounts. Send an <c>Idempotency-Key</c> header (required for this method). It answers <c>201</c> when the card was charged, and <c>202</c> when a request with the same key is still being processed.
         /// <para/>
-        /// Agent top-ups (<c>saved_card</c>). One switch controls them: "Connected AI agents can top up with your saved card". It is off by default and only a person signed in to the console can turn it on (Billing &gt; Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns <c>403</c> <c>agent_top_up_not_enabled</c> with a link a person can use to top up in the console.
+        /// Agent top-ups (<c>saved_card</c>). One switch controls them: "Connected AI agents can top up with your saved card". It is off by default and only a person signed in to the console can turn it on (Billing &gt; Payment methods), never an API key or an agent. While it is on, agents and API keys can top up with the primary saved card. When it is off, the request returns <c>403</c> <c>agent_top_up_not_enabled</c> with a link a person can use to top up in the console. On an Enterprise contract that includes top-ups the console has no Top up dialog, so create a <c>checkout</c> top-up instead and send the person to its <c>checkout_session_url</c>.
         /// <para/>
         /// The balance is credited once the payment is confirmed, usually within seconds, and tax is added to the amount charged when it applies, so <c>total</c> can be higher than <c>credit_amount</c>. Read <c>GET /v3/billing/balance/</c> to confirm.
         /// <para/>
