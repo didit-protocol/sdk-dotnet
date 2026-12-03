@@ -157,6 +157,67 @@ namespace Didit.Tests.Webhooks
         }
 
         [Fact]
+        public void WalletAlertTriggeredMapsItsFields()
+        {
+            var verified = SignAndVerify(Body(
+                "wallet.alert.triggered",
+                "\"alert_id\":\"aaaaaaaa-0000-4000-8000-000000000001\""
+                + ",\"alert_event\":\"opened\""
+                + ",\"alert_status\":\"OPEN\""
+                + ",\"alert_code\":\"SANCTIONS_EXPOSURE\""
+                + ",\"alert_title\":\"Sanctions exposure\""
+                + ",\"risk_score\":92"
+                + ",\"severity\":\"CRITICAL\""
+                + ",\"sanctions_hit\":true"
+                + ",\"triggered_at\":\"2026-12-03T09:00:00.123456+00:00\""
+                + ",\"screened_address_id\":\"bbbbbbbb-0000-4000-8000-000000000001\""
+                + ",\"wallet_address\":\"0x1111111111111111111111111111111111111111\""
+                + ",\"blockchain\":\"BASE\""
+                + ",\"dominant_risk_category\":\"sanctions\""
+                + ",\"ongoing_monitoring\":true"
+                + ",\"screening_source\":\"TRANSACTION\""
+                + ",\"transaction_id\":\"cccccccc-0000-4000-8000-000000000001\""));
+
+            var alert = Assert.IsType<WalletAlertTriggeredEvent>(verified);
+            Assert.Equal("aaaaaaaa-0000-4000-8000-000000000001", alert.AlertId);
+            Assert.Equal("opened", alert.AlertEvent);
+            Assert.Equal("OPEN", alert.AlertStatus);
+            Assert.Equal("SANCTIONS_EXPOSURE", alert.AlertCode);
+            Assert.Equal("Sanctions exposure", alert.AlertTitle);
+            Assert.Equal(92, alert.RiskScore);
+            Assert.Equal("CRITICAL", alert.Severity);
+            Assert.True(alert.SanctionsHit);
+            Assert.Equal(new DateTimeOffset(2026, 12, 3, 9, 0, 0, TimeSpan.Zero).AddTicks(1234560), alert.TriggeredAt);
+            Assert.Equal("bbbbbbbb-0000-4000-8000-000000000001", alert.ScreenedAddressId);
+            Assert.Equal("0x1111111111111111111111111111111111111111", alert.WalletAddress);
+            Assert.Equal("BASE", alert.Blockchain);
+            Assert.Equal("sanctions", alert.DominantRiskCategory);
+            Assert.True(alert.OngoingMonitoring);
+            Assert.Equal("TRANSACTION", alert.ScreeningSource);
+            Assert.Equal("cccccccc-0000-4000-8000-000000000001", alert.TransactionId);
+        }
+
+        [Fact]
+        public void WalletAlertTriggeredKeepsNullFieldsAndFutureValues()
+        {
+            var verified = SignAndVerify(Body(
+                "wallet.alert.triggered",
+                "\"alert_event\":\"some_future_event\",\"alert_status\":\"SOME_FUTURE_STATUS\",\"alert_code\":\"SOME_FUTURE_CODE\","
+                + "\"severity\":\"SOME_FUTURE_SEVERITY\",\"screening_source\":\"SOME_FUTURE_SOURCE\",\"triggered_at\":null,"
+                + "\"dominant_risk_category\":null,\"transaction_id\":null"));
+
+            var alert = Assert.IsType<WalletAlertTriggeredEvent>(verified);
+            Assert.Equal("some_future_event", alert.AlertEvent);
+            Assert.Equal("SOME_FUTURE_STATUS", alert.AlertStatus);
+            Assert.Equal("SOME_FUTURE_CODE", alert.AlertCode);
+            Assert.Equal("SOME_FUTURE_SEVERITY", alert.Severity);
+            Assert.Equal("SOME_FUTURE_SOURCE", alert.ScreeningSource);
+            Assert.Null(alert.TriggeredAt);
+            Assert.Null(alert.DominantRiskCategory);
+            Assert.Null(alert.TransactionId);
+        }
+
+        [Fact]
         public void ActivityCreatedKeepsItsFieldsInThePayload()
         {
             var verified = SignAndVerify(Body("activity.created", "\"activity_id\":\"a-1\",\"activity_type\":\"VERIFICATION_COMPLETED\""));

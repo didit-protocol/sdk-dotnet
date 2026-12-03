@@ -22,6 +22,7 @@ namespace Didit.Tests.Webhooks
             ["transaction.created"] = typeof(TransactionCreatedEvent),
             ["transaction.status.updated"] = typeof(TransactionStatusUpdatedEvent),
             ["travel_rule.status.updated"] = typeof(TravelRuleStatusUpdatedEvent),
+            ["wallet.alert.triggered"] = typeof(WalletAlertTriggeredEvent),
             ["workflow.compliance_changed"] = typeof(WorkflowComplianceChangedEvent),
             ["bank.link.completed"] = typeof(BankLinkCompletedEvent),
             ["bank.link.cancelled"] = typeof(BankLinkCancelledEvent),
