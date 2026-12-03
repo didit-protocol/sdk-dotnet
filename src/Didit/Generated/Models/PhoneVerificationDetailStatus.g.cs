@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Its status.
+    /// Its status: <c>pending</c> (a code went out and can still be checked), <c>verified</c> (a code was checked right, or the verification was approved), <c>not_delivered</c> (still pending, and the network reported its last code undelivered), <c>expired</c> (its code window ended before a right check), <c>blocked</c> (Didit stopped it: a fraud rule, a block list or the risk check refused its send, it was declined, for example after too many wrong codes, or every send it made was refused, for example by a velocity limit or the daily cap, so it never held a code), or <c>cancelled</c>.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneVerificationDetailStatus.EnumJsonConverter))]
