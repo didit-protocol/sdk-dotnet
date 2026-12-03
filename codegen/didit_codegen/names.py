@@ -25,7 +25,7 @@ RESERVED_TYPE_NAMES = {
     "SessionDataUpdatedEvent", "UserEvent", "UserStatusUpdatedEvent", "UserDataUpdatedEvent", "BusinessEvent",
     "BusinessStatusUpdatedEvent", "BusinessDataUpdatedEvent", "ActivityCreatedEvent", "TransactionEvent",
     "TransactionCreatedEvent", "TransactionStatusUpdatedEvent", "TravelRuleStatusUpdatedEvent",
-    "WorkflowComplianceChangedEvent", "KybRegistrySearchResolvedEvent", "UnknownEvent", "WebhookEnvironment",
+    "WalletAlertTriggeredEvent", "WorkflowComplianceChangedEvent", "KybRegistrySearchResolvedEvent", "UnknownEvent", "WebhookEnvironment",
     "WebhookSignature", "Authentication", "AuthenticationOptions", "AccessTokenClaims", "IdTokenClaims",
     "AuthOrganizationClaim", "AuthTokenResponse", "AuthSession", "AuthStepUp", "PkcePair", "PublishableKey",
     "OpenIdConfiguration", "TokenVerificationException", "TokenVerificationReason", "Didit", "System", "Task",
