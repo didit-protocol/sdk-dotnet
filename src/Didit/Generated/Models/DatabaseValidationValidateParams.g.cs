@@ -218,7 +218,7 @@ namespace Didit
         public Optional<string> DriverLicenseState { get; set; }
 
         /// <summary>
-        /// Driver licence version code (NZL).
+        /// New Zealand only: the 3-digit version number printed on the licence card (field 5b, next to the licence number), for example 123. It changes each time a new card is issued. It is not the licence class or stage.
         /// </summary>
         [JsonPropertyName("driver_license_version")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
