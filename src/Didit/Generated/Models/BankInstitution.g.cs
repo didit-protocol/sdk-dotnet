@@ -105,7 +105,7 @@ namespace Didit
         public BankInstitutionSignIn? SignIn { get; init; }
 
         /// <summary>
-        /// Whether Bank Link needs a verified email address for the person.
+        /// Whether Bank Link requires a verified end-user email address before opening the bank step. When true, Bank Link collects and verifies the person's email address with a one-time code before redirecting to the bank, and reuses that verified address consistently across connections for the same person.
         /// </summary>
         [JsonPropertyName("requires_end_user_email")]
         public bool? RequiresEndUserEmail { get; init; }
