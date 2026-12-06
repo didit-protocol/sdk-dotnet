@@ -36,14 +36,14 @@ namespace Didit
         public Optional<bool> DeleteAll { get; set; }
 
         /// <summary>
-        /// Your explicit choice to keep one image-free biometric template of each deleted person for duplicate detection, for <c>face_retention_days</c>. Everything else about the person is deleted. Omit it, or send <c>false</c>, to delete the templates with the users. When <c>true</c>, <c>face_retention_days</c> is required.
+        /// Default <c>false</c>: deleting a user also deletes their face templates. Set <c>true</c> to keep the person's image-free face template (no photo) for <c>face_retention_days</c> days, then delete it. Everything else about the person is deleted. Requires <c>face_retention_days</c>.
         /// </summary>
         [JsonPropertyName("retain_face_embeddings")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool> RetainFaceEmbeddings { get; set; }
 
         /// <summary>
-        /// Number of days the image-free biometric template is kept when <c>retain_face_embeddings</c> is <c>true</c>. Required with it, and rejected without it with a <c>400</c> on <c>face_retention_days</c>.
+        /// How many days (1 to 3650) a kept face template is held before it is deleted. Required with <c>retain_face_embeddings: true</c>, rejected without it with a <c>400</c> on <c>face_retention_days</c>.
         /// </summary>
         [JsonPropertyName("face_retention_days")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

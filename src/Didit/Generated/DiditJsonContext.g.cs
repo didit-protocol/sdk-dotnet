@@ -2728,6 +2728,7 @@ namespace Didit.Internal
     [JsonSerializable(typeof(UserListItemTags))]
     [JsonSerializable(typeof(UsersBatchDeleteParams))]
     [JsonSerializable(typeof(UsersBatchDeleteResponse))]
+    [JsonSerializable(typeof(UsersBatchDeleteResponseRetainedFaceTemplates))]
     [JsonSerializable(typeof(UsersCreateParams))]
     [JsonSerializable(typeof(UsersCreateParamsStatus))]
     [JsonSerializable(typeof(UsersCreateResponse))]

@@ -15,10 +15,28 @@ namespace Didit
     public sealed record UsersBatchDeleteResponse
     {
         /// <summary>
-        /// Number of users deleted (excludes vendor_data values that didn't match anything).
+        /// Number of users deleted (excludes values that didn't match anything).
         /// </summary>
         [JsonPropertyName("deleted")]
         public long? Deleted { get; init; }
+
+        /// <summary>
+        /// Verification sessions deleted with the users.
+        /// </summary>
+        [JsonPropertyName("deleted_verifications")]
+        public long? DeletedVerifications { get; init; }
+
+        /// <summary>
+        /// Transactions deleted with the users: those no other person or company took part in.
+        /// </summary>
+        [JsonPropertyName("deleted_transactions")]
+        public long? DeletedTransactions { get; init; }
+
+        /// <summary>
+        /// Face templates kept because the request set <c>retain_face_embeddings: true</c>, image-free and with no photo, each with the time it is deleted. An empty array for a default deletion request.
+        /// </summary>
+        [JsonPropertyName("retained_face_templates")]
+        public IReadOnlyList<UsersBatchDeleteResponseRetainedFaceTemplates>? RetainedFaceTemplates { get; init; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
