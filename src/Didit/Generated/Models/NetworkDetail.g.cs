@@ -87,6 +87,12 @@ namespace Didit
         public DateTimeOffset? LastActivityAt { get; init; }
 
         /// <summary>
+        /// When the earliest of the network's accounts first shows in its timeline: the oldest verification attempt, transaction, sign-in or rule hit of any member. first_activity_at is when the first link between members was seen, which can be later (for accounts linked by a payout wallet, the first payout).
+        /// </summary>
+        [JsonPropertyName("first_account_at")]
+        public DateTimeOffset? FirstAccountAt { get; init; }
+
+        /// <summary>
         /// Aggregate stats for the network (e.g. member totals).
         /// </summary>
         [JsonPropertyName("stats")]
