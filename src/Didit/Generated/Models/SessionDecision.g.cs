@@ -213,7 +213,7 @@ namespace Didit
         public IReadOnlyList<GeolocationAttempt>? GeolocationAttempts { get; init; }
 
         /// <summary>
-        /// Array of Database Validation reports — always a JSON array, never a singular <c>database_validation</c> object. <c>null</c> until at least one DB validation step has produced data. Each item is the full report, including <c>node_id</c>, feature-level <c>status</c>, <c>screened_data</c>, the per-service <c>validations[]</c> (each with its registry <c>source_data</c>), and <c>warnings[]</c>. The <c>screened_data</c> and <c>source_data</c> fields vary by country:
+        /// Array of Database Validation reports - always a JSON array, never a singular <c>database_validation</c> object. <c>null</c> until at least one DB validation step has produced data. Each item is the full report, including <c>node_id</c>, feature-level <c>status</c>, <c>screened_data</c>, the per-service <c>validations[]</c> (each with its registry <c>source_data</c>), and <c>warnings[]</c>. The <c>screened_data</c> and <c>source_data</c> fields vary by country:
         /// <para/>
         /// ARG (Argentina): screened_data: {document_number, selfie, gender, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name, date_of_birth, date_of_death, tax_id, tax_id_type, face_match_score, sit_1_since, banks, last_position, highest_position, rejected_checks}. Uses RENAPER biometric face-match validation. Gender is auto-inferred from face analysis or given name when not present in the document (e.g., driver licenses)
         /// <para/>
@@ -223,7 +223,7 @@ namespace Didit
         /// <para/>
         /// CHL (Chile): screened_data: {personal_number, first_name, last_name, date_of_birth}. source_data: {identification_number, first_name, last_name, date_of_birth, gender}
         /// <para/>
-        /// COL (Colombia): screened_data: {document_number, document_type, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name, date_of_birth, document_type}
+        /// COL (Colombia): screened_data: {personal_number, date_of_issue, first_name, last_name}. source_data: {identification_number, first_name, last_name, cedula_status}
         /// <para/>
         /// CRI (Costa Rica): screened_data: {personal_number, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name}
         /// <para/>
@@ -249,7 +249,7 @@ namespace Didit
         /// <para/>
         /// URY (Uruguay): screened_data: {personal_number, date_of_birth, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name}
         /// <para/>
-        /// VEN (Venezuela): screened_data: {document_number, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name, gender, date_of_birth, document_type}
+        /// VEN (Venezuela): screened_data: {document_number, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name, date_of_birth}
         /// </summary>
         [JsonPropertyName("database_validations")]
         public IReadOnlyList<SessionDecisionDatabaseValidations>? DatabaseValidations { get; init; }
