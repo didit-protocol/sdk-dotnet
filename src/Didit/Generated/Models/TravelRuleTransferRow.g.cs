@@ -183,7 +183,7 @@ namespace Didit
         public long? WebhooksCount { get; init; }
 
         /// <summary>
-        /// When the transfer expires if it is still waiting on its counterparty. Set on every transfer you create with <c>POST /v3/transactions/</c> that needs an exchange, outbound or inbound. Null below the threshold, on a Lightning payment the Travel Rule does not apply to, and on inbound transfers Didit creates when a counterparty reaches you (an inbound TRP inquiry, a network message or the INTERNAL inbound leg).
+        /// Confirmation deadline for an outbound exchange. Null below threshold and on Lightning payments exempt from the Travel Rule. Newly reported inbound deposits have <c>deadline_at: null</c>. For older deposits, read the returned <c>deadline_at</c>. A waiting transfer with a past deadline can expire.
         /// </summary>
         [JsonPropertyName("deadline_at")]
         public DateTimeOffset? DeadlineAt { get; init; }

@@ -97,6 +97,28 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Create a manage link
+        /// </summary>
+        /// <remarks>
+        /// On your server, verify that the connection belongs to the signed-in user before you request a manage link. Open the single-use URL immediately. It bypasses identity proof and expires in 15 minutes. Never email or log it. Retrying the same operation with the same <c>Idempotency-Key</c> and the same credential within 24 hours returns the original URL. The replay does not survive deleting the connection: that retry answers <c>409 idempotency_key_forgotten</c>. Use a new key to issue a fresh link after use or expiry.
+        /// <para/>
+        /// The person can review or stop sharing. After bank confirmation, the revocation event reports <c>ended_by: end_user</c>. You can mint a link for a one-time connection even when its persistent <c>manage_url</c> is null. After collection, its page shows that access ended.
+        /// <para/>
+        /// Use an application client-credentials bearer token or an API key. A scoped key needs <c>bank-data</c> write access. A full-access key also works.
+        /// <para/>
+        /// <c>POST /v3/bank/connections/{id}/manage-link/</c> (<c>bank.create_manage_link</c>).
+        /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
+        /// </remarks>
+        /// <param name="id">The connection id.</param>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<BankManageLink> CreateManageLinkAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.CreateManageLinkAsync(id, requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
         /// Delete a bank connection
         /// </summary>
         /// <remarks>
@@ -600,6 +622,21 @@ namespace Didit.Resources
             };
             request.Body = JsonRequestBody.Create(parameters);
             return _pipeline.SendJsonAsync<BankLink>(request, requestOptions, cancellationToken);
+        }
+
+        /// <summary>
+        /// Create a manage link
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="BankResource.CreateManageLinkAsync"/>.</remarks>
+        public Task<DiditResponse<BankManageLink>> CreateManageLinkAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var request = new ApiRequest(HttpMethods.Post, "/v3/bank/connections/" + PathParameter.Encode(id, "id") + "/manage-link/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.ApiKey,
+                ApplicationScoped = false,
+            };
+            return _pipeline.SendJsonAsync<BankManageLink>(request, requestOptions, cancellationToken);
         }
 
         /// <summary>

@@ -259,6 +259,7 @@ namespace Didit.Internal
     [JsonSerializable(typeof(BankListSyncRunsParams))]
     [JsonSerializable(typeof(BankListTransactionsParams))]
     [JsonSerializable(typeof(BankListTransactionsParamsStatus))]
+    [JsonSerializable(typeof(BankManageLink))]
     [JsonSerializable(typeof(BankRefreshConnectionResponse))]
     [JsonSerializable(typeof(BankRefreshConnectionResponseError))]
     [JsonSerializable(typeof(BankRefreshConnectionResponseOutcome))]
