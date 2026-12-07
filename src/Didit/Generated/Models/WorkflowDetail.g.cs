@@ -93,7 +93,7 @@ namespace Didit
         public string? WorkflowUrl { get; init; }
 
         /// <summary>
-        /// Graph structure of the workflow (nodes and edges). <c>null</c> for simple workflows.
+        /// Graph structure of the workflow (nodes and edges). <c>null</c> for simple workflows. Rule conditions in the graph, and in the workflow's feature status rules, name workflow field paths. Two Proof of Address PDF forensics paths read the same decision that raises <c>SUSPECTED_DOCUMENT_MANIPULATION</c>: <c>poa.overlay_manipulation_detected</c> is <c>true</c> when text re-typeset over the PDF is a standing finding, and <c>poa.image_anomalies_detected</c> is <c>true</c> when an image pasted into the PDF is a standing finding corroborated by editing evidence. Both are <c>false</c> when nothing was found or the finding was withheld or not corroborated, and empty for image uploads (JPEG or PNG), which get no PDF structure analysis. A rule saved under the former paths <c>poa.document_metadata.overlay_manipulation.detected</c> and <c>poa.document_metadata.image_anomalies.detected</c> is returned under these paths and evaluates the same way.
         /// </summary>
         [JsonPropertyName("workflow_graph")]
         public JsonElement? WorkflowGraph { get; init; }
