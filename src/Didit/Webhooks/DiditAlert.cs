@@ -6,7 +6,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// A verified alert webhook (<c>alert.*</c>), returned by <see cref="DiditWebhooks.VerifyAlert(byte[], Func{string, string?}, string, TimeSpan?)"/>.
+    /// A verified alert webhook (<c>alert.*</c>), returned by <c>DiditWebhooks.VerifyAlert</c>.
     /// Match on the subtype (<see cref="VerificationInReviewAlert"/>, <see cref="ServiceDegradedAlert"/>, ...); any type this
     /// SDK version does not know is an <see cref="UnknownAlert"/>. Fields of an unexpected JSON type read as <c>null</c>; the
     /// whole body is always available in <see cref="Payload"/>, and the whole <c>data</c> object in <see cref="AlertData.Payload"/>.
