@@ -55,8 +55,8 @@ namespace Didit
         /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
         public static DiditEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
-            var keys = SecretKeys(secrets);
-            return VerifyWithKeys(Utf8(rawBody, nameof(rawBody)), null, HeaderLookup(headers), keys, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var secretList = ToSecretList(secrets);
+            return VerifyCore(Utf8(rawBody, nameof(rawBody)), null, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -88,8 +88,8 @@ namespace Didit
         /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
         public static DiditEvent Verify(string rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
-            var keys = SecretKeys(secrets);
-            return VerifyWithKeys(Utf8(rawBody, nameof(rawBody)), null, getHeader, keys, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var secretList = ToSecretList(secrets);
+            return VerifyCore(Utf8(rawBody, nameof(rawBody)), null, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -115,8 +115,8 @@ namespace Didit
         /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
         public static DiditEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
-            var keys = SecretKeys(secrets);
-            return VerifyWithKeys(NotNull(rawBody, nameof(rawBody)), null, HeaderLookup(headers), keys, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var secretList = ToSecretList(secrets);
+            return VerifyCore(NotNull(rawBody, nameof(rawBody)), null, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -148,8 +148,8 @@ namespace Didit
         /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
         public static DiditEvent Verify(byte[] rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
-            var keys = SecretKeys(secrets);
-            return VerifyWithKeys(NotNull(rawBody, nameof(rawBody)), null, getHeader, keys, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var secretList = ToSecretList(secrets);
+            return VerifyCore(NotNull(rawBody, nameof(rawBody)), null, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -183,8 +183,8 @@ namespace Didit
         /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
         public static DiditEvent VerifyParsed(JsonElement payload, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
-            var keys = SecretKeys(secrets);
-            return VerifyWithKeys(null, payload, HeaderLookup(headers), keys, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var secretList = ToSecretList(secrets);
+            return VerifyCore(null, payload, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -223,8 +223,8 @@ namespace Didit
         /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
         public static DiditEvent VerifyParsed(JsonElement payload, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
-            var keys = SecretKeys(secrets);
-            return VerifyWithKeys(null, payload, getHeader, keys, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var secretList = ToSecretList(secrets);
+            return VerifyCore(null, payload, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -258,18 +258,9 @@ namespace Didit
             IReadOnlyList<string> secrets,
             TimeSpan tolerance,
             bool allowSimple,
-            DateTimeOffset now) =>
-            VerifyWithKeys(rawBody, parsed, getHeader, SecretKeys(secrets), tolerance, allowSimple, now);
-
-        private static DiditEvent VerifyWithKeys(
-            byte[]? rawBody,
-            JsonElement? parsed,
-            Func<string, string?> getHeader,
-            byte[][] keys,
-            TimeSpan tolerance,
-            bool allowSimple,
             DateTimeOffset now)
         {
+            var keys = SecretKeys(secrets);
             NotNull(getHeader, nameof(getHeader));
             if (tolerance < TimeSpan.Zero)
             {
@@ -430,9 +421,8 @@ namespace Didit
             };
         }
 
-        private static byte[][] SecretKeys(IEnumerable<string>? values)
+        private static byte[][] SecretKeys(IReadOnlyList<string>? secrets)
         {
-            var secrets = values as IReadOnlyList<string> ?? (values is null ? null : new List<string>(values));
             if (secrets is null || secrets.Count == 0)
             {
                 throw new ConfigurationException("A webhook secret is required.");
@@ -441,17 +431,31 @@ namespace Didit
             var keys = new byte[secrets.Count][];
             for (var i = 0; i < secrets.Count; i++)
             {
-                var secret = secrets[i];
-                if (string.IsNullOrEmpty(secret))
-                {
-                    throw new ConfigurationException("The webhook secret must not be empty.");
-                }
-
-                keys[i] = Encoding.UTF8.GetBytes(secret);
+                keys[i] = Encoding.UTF8.GetBytes(RequireSecret(secrets[i]));
             }
 
             return keys;
         }
+
+        // Validates the secrets first, so a configuration error wins over any other failure.
+        private static List<string> ToSecretList(IEnumerable<string>? secrets)
+        {
+            var list = secrets is null ? new List<string>() : new List<string>(secrets);
+            if (list.Count == 0)
+            {
+                throw new ConfigurationException("A webhook secret is required.");
+            }
+
+            foreach (var secret in list)
+            {
+                RequireSecret(secret);
+            }
+
+            return list;
+        }
+
+        private static string RequireSecret(string secret) =>
+            string.IsNullOrEmpty(secret) ? throw new ConfigurationException("The webhook secret must not be empty.") : secret;
 
         private static TimeSpan ToleranceOrDefault(TimeSpan? tolerance) => tolerance ?? DefaultTolerance;
 

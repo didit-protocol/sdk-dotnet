@@ -47,6 +47,7 @@ namespace Didit.Internal
             };
             options.Converters.Add(new LenientDateTimeOffsetConverter());
             options.Converters.Add(new LenientStringConverter());
+            options.MakeReadOnly();
             return options;
         }
 
