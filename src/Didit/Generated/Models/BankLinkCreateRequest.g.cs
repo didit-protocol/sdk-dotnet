@@ -155,7 +155,7 @@ namespace Didit
         public Optional<bool> AllowOneTimeFallback { get; set; }
 
         /// <summary>
-        /// When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends <c>failed</c> with <c>reduced_grant</c> and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and <c>history_coverage</c> reports what was obtained.
+        /// When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends <c>failed</c> with <c>reduced_grant</c> and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and <c>history_coverage</c> reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays <c>opened</c> with a retryable <c>bank_unavailable</c> error so the person can try again (and ends <c>failed</c> with <c>bank_unavailable</c> if retries are exhausted).
         /// </summary>
         [JsonPropertyName("accept_reduced_grant")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
