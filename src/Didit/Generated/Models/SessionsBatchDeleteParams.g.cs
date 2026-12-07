@@ -29,21 +29,21 @@ namespace Didit
         public Optional<bool> DeleteAll { get; set; }
 
         /// <summary>
-        /// Override the application's <c>face_retention_policy</c> for this deletion. <c>true</c> keeps one image-free face biometric template anchored to the session's User after the session is deleted; <c>false</c> deletes the face embedding with the session; omit or <c>null</c> to follow the application policy. Ignored for KYB sessions and for sessions without a face embedding.
+        /// Override the application's <c>face_retention_policy</c> for this deletion. <c>true</c> keeps one image-free face biometric template anchored to the session's User after the session is deleted; <c>false</c> deletes the face embedding with the session; omit or <c>null</c> to follow the application policy. Ignored for KYB sessions. Retention is requested when this is <c>true</c>, or when it is omitted or <c>null</c> and the application policy is <c>retain_until_user_deleted</c>. A KYC session that US state biometric rules cover and whose <c>biometric_retention.deletes_at</c> has already passed never keeps a template: it reports <c>deleted</c> if it had a face record and <c>none</c> if it had none, even without a linked User. Otherwise, when retention is requested for a KYC session with no linked User the outcome is <c>ineligible_no_vendor_user</c>, even if no face was indexed; when retention is not requested a KYC session reports <c>deleted</c> if it had a face record and <c>none</c> if it had none. With a linked User and no indexed face the outcome is <c>none</c> and nothing is retained.
         /// </summary>
         [JsonPropertyName("retain_face_embeddings")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool?> RetainFaceEmbeddings { get; set; }
 
         /// <summary>
-        /// Finite retention duration, in days, for a retained template. Required when a template is retained unless the application already sets <c>face_retention_days</c>. The template's <c>expires_at</c> is the earliest of this duration, the application's general data-retention window, and <c>face_retention_deadline</c>.
+        /// Finite retention duration, in days, for a retained template. Required when a template is retained unless the application already sets <c>face_retention_days</c>. The template's <c>expires_at</c> is the earliest of this duration, the application's general data-retention window, <c>face_retention_deadline</c>, and the session's <c>biometric_retention.deletes_at</c> when US state biometric rules cover the session.
         /// </summary>
         [JsonPropertyName("face_retention_days")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<long> FaceRetentionDays { get; set; }
 
         /// <summary>
-        /// Optional hard expiry for a retained template. Must be in the future.
+        /// Optional hard expiry for a retained template. Must be in the future. The template expires at the earliest of <c>face_retention_days</c>, the application's data-retention window, this deadline, and the session's <c>biometric_retention.deletes_at</c> when US state biometric rules cover the session.
         /// </summary>
         [JsonPropertyName("face_retention_deadline")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
