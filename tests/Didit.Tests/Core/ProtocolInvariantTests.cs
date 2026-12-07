@@ -141,12 +141,13 @@ namespace Didit.Tests.Core
         }
 
         [Property]
-        public bool Unknown_json_members_survive_deserialization(byte[] name, int[] values)
+        public bool Unknown_json_members_survive_deserialization(byte[] name, int[] values, string text, bool flag)
         {
             var field = "future_" + Convert.ToBase64String(name);
-            var json = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, int[]> { [field] = values });
+            var unknown = JsonSerializer.SerializeToElement(new { text, flag, values, missing = (string?)null });
+            var json = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, JsonElement> { [field] = unknown });
             var response = JsonSupport.Deserialize<SessionsCreateResponse>(json);
-            return response!.AdditionalProperties![field].GetArrayLength() == values.Length;
+            return response!.AdditionalProperties![field].GetRawText() == unknown.GetRawText();
         }
 
         [Property]
