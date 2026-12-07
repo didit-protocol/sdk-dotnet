@@ -137,7 +137,7 @@ namespace Didit.Internal
                         continue;
                     }
 
-                    throw new ApiTimeoutException($"Request timed out: {request.Method} {logPath}.", ex);
+                    throw new ApiTimeoutException($"Request timed out: {request.Method} {url.AbsolutePath}.", ex);
                 }
                 catch (HttpRequestException ex)
                 {
@@ -149,7 +149,7 @@ namespace Didit.Internal
                         continue;
                     }
 
-                    throw new ApiConnectionException($"Connection error: {request.Method} {logPath}: {ErrorFactory.Redact(ErrorFactory.Redact(ex.Message, settings.ApiKey), settings.AccountToken)}", ex);
+                    throw new ApiConnectionException($"Connection error: {request.Method} {url.AbsolutePath}: {ErrorFactory.Redact(ErrorFactory.Redact(ex.Message, settings.ApiKey), settings.AccountToken)}", ex);
                 }
 
                 using (response)
