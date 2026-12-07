@@ -16,8 +16,12 @@ namespace Didit
     /// <c>X-Signature</c> (HMAC-SHA256 of the raw body), <c>X-Signature-V2</c> (HMAC-SHA256 of the canonical JSON) or their
     /// <c>-Previous</c> variants matches one of the secrets. The deprecated <c>X-Signature-Simple</c> counts only when
     /// <c>allowSimple</c> is <c>true</c>, and then <see cref="DiditEvent.IsBodyAuthenticated"/> is <c>false</c>.
+    /// <para>
+    /// Alert webhooks (<c>alert.*</c>) are signed differently: their <c>X-Signature-V2</c> is the HMAC-SHA256 of
+    /// <c>X-Timestamp</c>, a period and the exact raw body bytes. Verify them with <c>VerifyAlert</c>, never with <c>Verify</c>.
+    /// </para>
     /// </remarks>
-    public static class DiditWebhooks
+    public static partial class DiditWebhooks
     {
         /// <summary>How far the delivery's <c>timestamp</c> may be from the current time: 300 seconds.</summary>
         public static readonly TimeSpan DefaultTolerance = TimeSpan.FromSeconds(300);

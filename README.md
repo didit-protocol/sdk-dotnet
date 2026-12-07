@@ -231,6 +231,51 @@ switch (DiditWebhooks.Verify(body, headers, secret))
 
 Receivers: [ASP.NET Core minimal API](examples/WebhookMinimalApi) and [ASP.NET Core MVC](examples/WebhookMvc).
 
+### Alert webhooks
+
+Team alerts (`alert.*`, configured in Organization settings > Team notifications) are signed differently from the webhooks above, so verify them with `DiditWebhooks.VerifyAlert`, never with `Verify`. Their `X-Signature-V2` is the hex HMAC-SHA256 of `X-Timestamp`, a period and the raw body bytes, keyed with the full signing secret including `whsec_`.
+
+- Pass the raw body bytes: the signature covers the exact bytes, so a re-encoded body fails.
+- `X-Timestamp` must be within `tolerance` (5 minutes) of now; it is checked before the signature, and the body is parsed only after the signature matches.
+- Failures throw `WebhookVerificationException` with the same reasons (`missing_timestamp`, `timestamp_out_of_tolerance`, `missing_signature`, `invalid_signature`, `invalid_payload`). Answer a failed check with `400`: Didit marks a destination that answers `401`, `403`, `404` or `410` for reconnection.
+- Rotating the secret replaces it at once, with no previous-secret signature: deploy the new secret immediately.
+- Retries carry the same `AlertId`: use it to ignore duplicates, and answer within 5 seconds.
+
+Alerts: `VerificationInReviewAlert`, `BusinessVerificationInReviewAlert`, `TransactionHeldAlert`, `AmlMonitoringHitAlert`, `BillingLowBalanceAlert`, `BillingBankConnectionsEndingAlert`, `BillingAutorefillFailedAlert` (`Paused`), `BillingBackupCardChargedAlert`, `WebhookDeliveryFailingAlert`, `ServiceDegradedAlert` and `ServiceRecoveredAlert` (both `ServiceStatusAlert`, with the incident's `Service`, `Status`, `IncidentId`, `StartedAt`, `ResolvedAt`, `DurationMinutes` and more), `TestAlert`, and `UnknownAlert` for any other type. Every alert has `WebhookType`, `AlertId`, `CreatedAt`, `Severity`, `Organization`, `Title`, `Subtitle`, `Data` (`Event`, `Label`, `Value` and the raw `data` object), `Url` and the raw `Payload`.
+
+```csharp
+app.MapPost("/webhooks/didit-alerts", async (HttpRequest request) =>
+{
+    using var buffer = new MemoryStream();
+    await request.Body.CopyToAsync(buffer);
+
+    DiditAlert alert;
+    try
+    {
+        alert = DiditWebhooks.VerifyAlert(buffer.ToArray(), name => request.Headers[name].FirstOrDefault(), alertSecret);
+    }
+    catch (WebhookVerificationException)
+    {
+        return Results.BadRequest();
+    }
+
+    switch (alert)
+    {
+        case ServiceDegradedAlert outage:
+            await pager.OpenAsync(outage.AlertId, outage.ServiceName, outage.Status);
+            break;
+        case BillingAutorefillFailedAlert refill when refill.Paused == true:
+            await billing.NotifyAsync(refill.Title, refill.Url);
+            break;
+        default:
+            logger.LogInformation("Didit alert {Type}: {Title}", alert.WebhookType, alert.Title);
+            break;
+    }
+
+    return Results.NoContent();
+});
+```
+
 ## Transactions, wallet screening and the Travel Rule
 
 ```csharp

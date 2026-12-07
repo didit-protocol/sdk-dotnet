@@ -8,7 +8,7 @@ Runnable examples of the Didit .NET library. They reference the library project;
 | [StandaloneApis](StandaloneApis) | ID verification from images, AML screening |
 | [TransactionMonitoring](TransactionMonitoring) | transaction screening, auto-pagination, wallet screening, Travel Rule |
 | [BankConnection](BankConnection) | create a Bank Link, verify `bank.connection.created`, read the accounts |
-| [WebhookMinimalApi](WebhookMinimalApi) | webhook receiver with ASP.NET Core minimal APIs, secret rotation |
+| [WebhookMinimalApi](WebhookMinimalApi) | webhook receiver with ASP.NET Core minimal APIs, secret rotation, and an alert webhook endpoint |
 | [WebhookMvc](WebhookMvc) | webhook receiver with an ASP.NET Core MVC controller and `services.AddDidit()` |
 | [AuthenticationApi](AuthenticationApi) | Didit Authentication: protect an API with access tokens, server-side login with PKCE |
 
