@@ -96,7 +96,7 @@ namespace Didit.Internal
             var url = BuildUrl(request, settings);
             var maxRetries = Math.Max(0, requestOptions?.MaxRetries ?? _options.MaxRetries);
             var timeout = requestOptions?.Timeout ?? _options.Timeout;
-            var logger = _options.Logger ?? (DebugFromEnvironment ? Console.Error.WriteLine : (Action<string>?)null);
+            var logger = _options.Logger ?? (DebugFromEnvironment ? Console.Error.WriteLine : null);
 
             for (var attempt = 0; ; attempt++)
             {
