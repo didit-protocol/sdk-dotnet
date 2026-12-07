@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Text.Json;
 using Didit.Internal;
 
@@ -281,8 +280,8 @@ namespace Didit
             State = WebhookJson.GetString(values, "state");
             Affected = WebhookJson.GetString(values, "affected");
             CountryName = WebhookJson.GetString(values, "country_name");
-            StartedAt = ReadDateTime(values, "started_at");
-            ResolvedAt = ReadDateTime(values, "resolved_at");
+            StartedAt = BankEventReader.ReadDateTime(values, "started_at");
+            ResolvedAt = BankEventReader.ReadDateTime(values, "resolved_at");
             DurationMinutes = WebhookJson.GetInt64(values, "duration_minutes");
             IncidentTitle = WebhookJson.GetString(values, "title");
             IncidentBody = WebhookJson.GetString(values, "body");
@@ -323,15 +322,6 @@ namespace Didit
 
         /// <summary>English incident description (<c>data.body</c>).</summary>
         public string? IncidentBody { get; init; }
-
-        private static DateTimeOffset? ReadDateTime(JsonElement payload, string name)
-        {
-            var text = WebhookJson.GetString(payload, name);
-            return text is not null
-                && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var value)
-                    ? value
-                    : null;
-        }
     }
 
     /// <summary><c>alert.service.degraded</c>: a service your organization uses is degraded or down.</summary>
