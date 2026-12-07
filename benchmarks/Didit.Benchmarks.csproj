@@ -2,9 +2,9 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <SdkProject Condition="'$(SdkProject)' == ''">../src/Didit/Didit.csproj</SdkProject>
+    <DiditSdkProject Condition="'$(DiditSdkProject)' == ''">../src/Didit/Didit.csproj</DiditSdkProject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(SdkProject)" />
+    <ProjectReference Include="$(DiditSdkProject)" />
   </ItemGroup>
 </Project>

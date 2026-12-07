@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GENERATED = (ROOT / "src/Didit/Generated", ROOT / "tests/Didit.Tests/Generated")
 PUBLIC_COPY = re.compile(
-    r"\b(?:crystal|merkle[\s_-]*science|chainalysis|elliptic|trm[\s_-]*labs|"
+    r"\b(?:crystal|merkle[\s_-]*science|chainalysis|elliptic(?![-\s]+curves?\b)|trm[\s_-]*labs|"
     r"soft[\s_-]*delet(?:e[ds]?|ion|ing))\b", re.IGNORECASE
 )
 

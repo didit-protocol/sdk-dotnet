@@ -131,7 +131,7 @@ jobs:
             mkdir "$harness"
             cp benchmarks/Program.cs benchmarks/Didit.Benchmarks.csproj Directory.Build.props "$harness/"
             echo "### Benchmark ($revision)" >> "$GITHUB_STEP_SUMMARY"
-            timeout 600 dotnet run --project "$harness" -c Release -p:SdkProject="$project" | tee -a "$GITHUB_STEP_SUMMARY"
+            timeout 600 dotnet run --project "$harness" -c Release -p:DiditSdkProject="$project" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: Upload test results
         if: ${{ !cancelled() }}
