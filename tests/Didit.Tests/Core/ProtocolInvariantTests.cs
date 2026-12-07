@@ -43,10 +43,27 @@ namespace Didit.Tests.Core
             }
         }
 
+        [Fact]
+        public void Every_ascii_character_at_every_signature_position_obeys_lowercase_hex()
+        {
+            var input = new string('0', 64).ToCharArray();
+            for (var i = 0; i < input.Length; i++)
+            {
+                for (var c = 0; c < 128; c++)
+                {
+                    input[i] = (char)c;
+                    var valid = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+                    Assert.Equal(valid, WebhookCrypto.ParseSignature(new string(input)) is not null);
+                }
+
+                input[i] = '0';
+            }
+        }
+
         [Property]
         public bool Signed_utf8_accepts_both_edges_of_the_window(string extra, ushort seconds)
         {
-            var body = JsonSerializer.Serialize(new { timestamp = Timestamp, extra });
+            var body = "{\"timestamp\":" + Text(Timestamp) + ",\"送信\":" + JsonSerializer.Serialize(extra) + "}";
             var headers = new Dictionary<string, string> { ["X-Signature"] = Hmac(Secret, body) };
             var tolerance = TimeSpan.FromSeconds(seconds);
             foreach (var direction in new[] { -1, 1 })
@@ -123,8 +140,8 @@ namespace Didit.Tests.Core
         {
             var body = Encoding.UTF8.GetBytes("{\"detail\":\"" + TestClients.ApiKey + Convert.ToBase64String(suffix));
             var error = ErrorFactory.CreateStatusException(401, null, body,
-                new Dictionary<string, IReadOnlyList<string>>(), null, TestClients.ApiKey);
-            return error is AuthenticationException && error.Body is null
+                new Dictionary<string, IReadOnlyList<string>>(), TestClients.ApiKey, TestClients.ApiKey);
+            return error is AuthenticationException && error.Body is null && error.RequestId == "[redacted]"
                 && error.Message.IndexOf(TestClients.ApiKey, StringComparison.Ordinal) < 0
                 && error.RawBody!.IndexOf(TestClients.ApiKey, StringComparison.Ordinal) < 0;
         }
