@@ -87,6 +87,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ matrix.coverage && 2 || 1 }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
@@ -112,6 +113,26 @@ jobs:
             args+=(--collect:"XPlat Code Coverage" --settings tests/coverage.runsettings)
           fi
           dotnet test "${args[@]}"
+      - name: Compare SDK latency and allocations on the same runner
+        if: matrix.coverage && github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DOTNET_TieredPGO: 0
+        run: |
+          if git diff --quiet "$BASE_SHA" HEAD -- src/Didit/Internal src/Didit/Webhooks benchmarks; then
+            exit 0
+          fi
+          base="$RUNNER_TEMP/benchmark-base"
+          git worktree add --detach "$base" "$BASE_SHA"
+          for revision in base candidate; do
+            project="$GITHUB_WORKSPACE/src/Didit/Didit.csproj"
+            if [[ "$revision" == base ]]; then project="$base/src/Didit/Didit.csproj"; fi
+            harness="$RUNNER_TEMP/benchmark-$revision-harness"
+            mkdir "$harness"
+            cp benchmarks/Program.cs benchmarks/Didit.Benchmarks.csproj Directory.Build.props "$harness/"
+            echo "### Benchmark ($revision)" >> "$GITHUB_STEP_SUMMARY"
+            timeout 600 dotnet run --project "$harness" -c Release -p:SdkProject="$project" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
