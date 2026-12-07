@@ -25,6 +25,8 @@ namespace Didit.Tests.Webhooks
             "alert.service.degraded", "alert.service.recovered", "alert.test",
         };
 
+        private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+
         public static IEnumerable<object[]> Examples => AlertExamples.All.Select(e => new object[] { e.Key });
 
         [Fact]
@@ -198,7 +200,7 @@ namespace Didit.Tests.Webhooks
             var body = AlertExamples.All["alert.test"];
             var headers = AlertHeaders(body);
             using var document = JsonDocument.Parse(body);
-            var indented = JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true });
+            var indented = JsonSerializer.Serialize(document.RootElement, Indented);
 
             Assert.Equal(WebhookVerificationReason.InvalidSignature, Reason(() => VerifyAlertAt(indented, headers)));
         }
