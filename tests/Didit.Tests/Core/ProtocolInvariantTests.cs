@@ -91,6 +91,20 @@ namespace Didit.Tests.Core
                 && actual >= client.Pipeline.Backoff(Math.Max(0, n - 1));
         }
 
+        [Theory]
+        [InlineData(0, 250)]
+        [InlineData(3, 2000)]
+        [InlineData(4, 4000)]
+        [InlineData(41, 4000)]
+        [InlineData(1024, 4000)]
+        [InlineData(int.MaxValue, 4000)]
+        public void Fixed_jitter_backoff_stays_at_half_the_cap(int attempt, int milliseconds)
+        {
+            using var client = TestClients.Create(new MockHttpHandler());
+            client.Pipeline.Jitter = () => 0.5;
+            Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), client.Pipeline.Backoff(attempt));
+        }
+
         [Fact]
         public void Every_client_and_server_error_obeys_the_retry_method_matrix()
         {

@@ -157,7 +157,11 @@ namespace Didit.Internal
                     var status = (int)response.StatusCode;
                     var headers = CollectHeaders(response);
                     var requestId = FindRequestId(headers);
-                    logger?.Invoke($"didit: {request.Method} {url.AbsolutePath} -> {status} in {started!.ElapsedMilliseconds} ms (request id {requestId ?? "-"})");
+                    if (logger is not null)
+                    {
+                        var safeId = ErrorFactory.Redact(ErrorFactory.Redact(requestId ?? "-", settings.ApiKey), settings.AccountToken);
+                        logger($"didit: {request.Method} {url.AbsolutePath} -> {status} in {started!.ElapsedMilliseconds} ms (request id {safeId})");
+                    }
 
                     if (status >= 200 && status < 300)
                     {

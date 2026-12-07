@@ -209,6 +209,20 @@ namespace Didit.Tests.Core
         }
 
         [Fact]
+        public async Task A_credential_echoed_as_request_id_is_redacted_from_errors_and_logs()
+        {
+            var lines = new List<string>();
+            var handler = new MockHttpHandler();
+            handler.Enqueue(401, "{", headers: new Dictionary<string, string> { ["X-Request-Id"] = TestClients.ApiKey });
+            using var client = TestClients.Create(handler, o => o.Logger = lines.Add);
+
+            var error = await Assert.ThrowsAsync<AuthenticationException>(() => client.Sessions.ListAsync());
+
+            Assert.Equal("[redacted]", error.RequestId);
+            Assert.DoesNotContain(TestClients.ApiKey, Assert.Single(lines));
+        }
+
+        [Fact]
         public async Task Debug_logger_gets_method_path_status_and_request_id_but_no_secrets_or_bodies()
         {
             var lines = new List<string>();
