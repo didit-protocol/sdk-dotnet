@@ -216,6 +216,30 @@ Session events add `session_id`, `business_session_id`, `session_kind`, `status`
 Where the spec has a schema for the payload (for example the session decision), reuse the generated type.
 Section 16.3 lists the Bank events. The four `bank.link.*` events carry their fields under `data`. The other Bank events carry theirs next to the envelope fields.
 
+### 9.5 Alert webhooks
+
+Team alerts (`alert.*`, `AlertWebhookPayload` and the `alert.*` entries of `x-webhooks` in `openapi-25.json`, page `integration/alert-webhooks`) go to Alert webhook destinations with their own secret and their own signature.
+They are verified by a separate entry point, `webhooks.verify_alert(raw_body, headers, secret, tolerance = 300)`, which returns the typed alert or raises `WebhookVerificationError`; `webhooks.verify` never accepts an alert and `verify_alert` never accepts a verification webhook.
+There is no parsed-body variant: the signature covers the raw bytes.
+
+What Didit sends: a compact JSON body with sorted keys, `User-Agent: Didit-Alerts/1.0`, `X-Timestamp` (unix seconds, new on every attempt) and `X-Signature-V2`, the lowercase hex HMAC-SHA256 of the ASCII `X-Timestamp` value, a literal `.` and the exact raw body bytes, keyed with the UTF-8 bytes of the full secret including its `whsec_` prefix.
+There is no `X-Signature`, no `X-Signature-Simple`, no `-Previous` header and no `timestamp` in the body; a rotation replaces the secret at once.
+
+Rules, in this order, so nothing is parsed before the signature matches:
+
+1. An empty secret, or no secret, is a `ConfigurationError`. `secret` may be one secret or a list.
+2. `X-Timestamp` absent, empty or not only ASCII digits is `missing_timestamp`.
+3. `|now - X-Timestamp| > tolerance` is `timestamp_out_of_tolerance`.
+4. No `X-Signature-V2` is `missing_signature`; other signature headers are ignored.
+5. Compare in constant time, only a well-formed 64-character lowercase hex value; no match for any secret is `invalid_signature`.
+6. Parse the body; a body that is not a JSON object is `invalid_payload`.
+
+Typed alerts: a discriminated union on `webhook_type` with `alert.verification.in_review`, `alert.business_verification.in_review`, `alert.transaction.held`, `alert.aml.monitoring_hit`, `alert.billing.low_balance`, `alert.billing.bank_connections_ending`, `alert.billing.autorefill_failed`, `alert.billing.backup_card_charged`, `alert.webhook.delivery_failing`, `alert.service.degraded`, `alert.service.recovered` and `alert.test`, named after their schemas (`VerificationInReviewAlert`, ..., `TestAlert`), plus an `UnknownAlert` that keeps the raw payload for any other type.
+Fields on every alert: `webhook_type`, `alert_id`, `created_at`, `severity` (`info`, `warning`, `critical`), `organization` (`id`, `name`), `title`, `subtitle`, `data` (`event`, `label`, `value`, with every other `data` key kept readable) and `url`, plus the raw payload.
+`alert.billing.autorefill_failed` adds `data.paused`; `alert.service.degraded` and `alert.service.recovered` add the incident keys of `data`: `service`, `status`, `incident_id`, `service_name`, `state`, `affected`, `country_name`, `started_at`, `resolved_at`, `duration_minutes`, `title` and `body`.
+Unknown alert types and unknown keys never raise.
+Every SDK test suite signs each published example and checks it parses as its type, and covers changed bytes, a re-encoded body, a wrong secret, a secret without `whsec_`, a malformed or missing signature, a missing, malformed, stale or future timestamp, a stale body that is not JSON (`timestamp_out_of_tolerance`, not `invalid_payload`), and unknown alert types and `data` keys.
+
 ## 10. Authentication (Didit customer authentication)
 
 Didit Authentication gives each application its own OpenID Connect issuer for the application's end users: hosted sign-in pages, passwords, codes, magic links, passkeys, social and enterprise SSO, MFA, organizations, step-up verification and agent access.
