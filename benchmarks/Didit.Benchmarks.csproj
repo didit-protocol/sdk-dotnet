@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SdkProject Condition="'$(SdkProject)' == ''">../src/Didit/Didit.csproj</SdkProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SdkProject)" />
+  </ItemGroup>
+</Project>
