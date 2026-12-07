@@ -47,6 +47,7 @@ namespace Didit.Internal
             };
             options.Converters.Add(new LenientDateTimeOffsetConverter());
             options.Converters.Add(new LenientStringConverter());
+            options.MakeReadOnly();
             return options;
         }
 
@@ -119,9 +120,11 @@ namespace Didit.Internal
                     return reader.GetString();
                 case JsonTokenType.Null:
                     return null;
-                case JsonTokenType.Number:
                 case JsonTokenType.True:
+                    return "true";
                 case JsonTokenType.False:
+                    return "false";
+                case JsonTokenType.Number:
                     using (var document = JsonDocument.ParseValue(ref reader))
                     {
                         return document.RootElement.GetRawText();

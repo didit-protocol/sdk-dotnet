@@ -96,12 +96,12 @@ namespace Didit.Internal
             var url = BuildUrl(request, settings);
             var maxRetries = Math.Max(0, requestOptions?.MaxRetries ?? _options.MaxRetries);
             var timeout = requestOptions?.Timeout ?? _options.Timeout;
-            var logPath = url.AbsolutePath;
+            var logger = _options.Logger ?? (DebugFromEnvironment ? Console.Error.WriteLine : null);
 
             for (var attempt = 0; ; attempt++)
             {
                 var canRetry = attempt < maxRetries;
-                var started = Stopwatch.StartNew();
+                var started = logger is null ? null : Stopwatch.StartNew();
                 using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 if (timeout > TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan)
                 {
@@ -130,26 +130,26 @@ namespace Didit.Internal
                 }
                 catch (OperationCanceledException ex)
                 {
-                    Log($"{request.Method} {logPath} timed out after {started.ElapsedMilliseconds} ms (attempt {attempt + 1})");
+                    logger?.Invoke($"didit: {request.Method} {url.AbsolutePath} timed out after {started!.ElapsedMilliseconds} ms (attempt {attempt + 1})");
                     if (canRetry && retriable)
                     {
                         await Delay(Backoff(attempt), cancellationToken).ConfigureAwait(false);
                         continue;
                     }
 
-                    throw new ApiTimeoutException($"Request timed out: {request.Method} {logPath}.", ex);
+                    throw new ApiTimeoutException($"Request timed out: {request.Method} {url.AbsolutePath}.", ex);
                 }
                 catch (HttpRequestException ex)
                 {
                     var beforeSend = FailedBeforeSending(ex);
-                    Log($"{request.Method} {logPath} connection error after {started.ElapsedMilliseconds} ms (attempt {attempt + 1})");
+                    logger?.Invoke($"didit: {request.Method} {url.AbsolutePath} connection error after {started!.ElapsedMilliseconds} ms (attempt {attempt + 1})");
                     if (canRetry && (retriable || beforeSend))
                     {
                         await Delay(Backoff(attempt), cancellationToken).ConfigureAwait(false);
                         continue;
                     }
 
-                    throw new ApiConnectionException($"Connection error: {request.Method} {logPath}: {ErrorFactory.Redact(ErrorFactory.Redact(ex.Message, settings.ApiKey), settings.AccountToken)}", ex);
+                    throw new ApiConnectionException($"Connection error: {request.Method} {url.AbsolutePath}: {ErrorFactory.Redact(ErrorFactory.Redact(ex.Message, settings.ApiKey), settings.AccountToken)}", ex);
                 }
 
                 using (response)
@@ -157,7 +157,11 @@ namespace Didit.Internal
                     var status = (int)response.StatusCode;
                     var headers = CollectHeaders(response);
                     var requestId = FindRequestId(headers);
-                    Log($"{request.Method} {logPath} -> {status} in {started.ElapsedMilliseconds} ms (request id {requestId ?? "-"})");
+                    if (logger is not null)
+                    {
+                        var safeId = ErrorFactory.Redact(ErrorFactory.Redact(requestId ?? "-", settings.ApiKey), settings.AccountToken);
+                        logger($"didit: {request.Method} {url.AbsolutePath} -> {status} in {started!.ElapsedMilliseconds} ms (request id {safeId})");
+                    }
 
                     if (status >= 200 && status < 300)
                     {
@@ -271,8 +275,8 @@ namespace Didit.Internal
 
         internal TimeSpan Backoff(int attempt)
         {
-            var cap = TimeSpan.FromTicks(Math.Min(MaxBackoff.Ticks, (long)(InitialBackoff.Ticks * Math.Pow(2, attempt))));
-            return TimeSpan.FromTicks((long)(cap.Ticks * Jitter()));
+            var cap = Math.Min(MaxBackoff.Ticks, InitialBackoff.Ticks * Math.Pow(2, attempt));
+            return TimeSpan.FromTicks((long)(cap * Jitter()));
         }
 
         internal TimeSpan RetryDelay(int attempt, IReadOnlyDictionary<string, IReadOnlyList<string>> headers)
@@ -526,13 +530,6 @@ namespace Didit.Internal
             }
 
             return null;
-        }
-
-
-        private void Log(string line)
-        {
-            var logger = _options.Logger ?? (DebugFromEnvironment ? Console.Error.WriteLine : null);
-            logger?.Invoke("didit: " + line);
         }
 
         private static readonly bool DebugFromEnvironment =

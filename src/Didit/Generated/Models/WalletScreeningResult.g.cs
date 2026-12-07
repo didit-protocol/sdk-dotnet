@@ -15,7 +15,7 @@ namespace Didit
     public sealed record WalletScreeningResult
     {
         /// <summary>
-        /// Provider that performed the screening (e.g. <c>merklescience</c>, <c>crystal</c>). When the provider you connected in the Marketplace rejected or failed the screening and that connection's fallback to Didit is on, this names Didit's managed screening, not the provider you connected, and <c>fallback_from_provider</c> names the provider that failed.
+        /// Provider that performed the screening. When the provider you connected in the Marketplace rejected or failed the screening and that connection's fallback to Didit is on, this names Didit's managed screening, not the provider you connected, and <c>fallback_from_provider</c> names the provider that failed.
         /// </summary>
         [JsonPropertyName("provider")]
         public required string Provider { get; set; }
@@ -27,7 +27,7 @@ namespace Didit
         public required WalletScreeningResultScreeningType ScreeningType { get; set; }
 
         /// <summary>
-        /// Normalised 0-100 risk score. Higher means greater exposure to risky entities. Merkle Science grades an address 0-5, which maps to 0, 15, 35, 55, 75 or 95.
+        /// Normalised 0-100 risk score. Higher means greater exposure to risky entities. One provider grades an address 0-5, which maps to 0, 15, 35, 55, 75 or 95.
         /// </summary>
         [JsonPropertyName("risk_score")]
         public required long RiskScore { get; set; }
@@ -138,7 +138,7 @@ namespace Didit
         public required IReadOnlyList<WalletScreeningResultDestinationOfFunds> DestinationOfFunds { get; set; }
 
         /// <summary>
-        /// Entities the provider attributes the screened address to. For Merkle Science these come from the address's own owner and user tags, so the same entity can appear twice, and they carry no fund flows: <c>received_usd</c>, <c>sent_usd</c>, <c>received_hops</c> and <c>sent_hops</c> are <c>null</c> and <c>percentage</c> is 0. Do not route on <c>risk_level</c> or <c>is_direct</c> here: use <c>sanctions_hit</c>, <c>dominant_risk_category</c> and <c>risk_factors[].is_high_risk</c> for the verdict, and <c>exposure_type</c> in <c>source_of_funds</c>/<c>destination_of_funds</c> for directness.
+        /// Entities the provider attributes the screened address to. For some providers these come from the address's own owner and user tags, so the same entity can appear twice, and they carry no fund flows: <c>received_usd</c>, <c>sent_usd</c>, <c>received_hops</c> and <c>sent_hops</c> are <c>null</c> and <c>percentage</c> is 0. Do not route on <c>risk_level</c> or <c>is_direct</c> here: use <c>sanctions_hit</c>, <c>dominant_risk_category</c> and <c>risk_factors[].is_high_risk</c> for the verdict, and <c>exposure_type</c> in <c>source_of_funds</c>/<c>destination_of_funds</c> for directness.
         /// </summary>
         [JsonPropertyName("counterparty_connections")]
         public required IReadOnlyList<WalletScreeningResultCounterpartyConnections> CounterpartyConnections { get; set; }
@@ -178,21 +178,21 @@ namespace Didit
         public required string? DominantRiskCategory { get; set; }
 
         /// <summary>
-        /// Ranked explanation of <c>risk_score</c>: what produced this verdict. Providers grade an address on their own model and return only a verdict (Merkle Science returns an integer 0-5), so the score alone is not actionable. Ordered high-risk first, then by the value that moved through each driver, capped at the five strongest; <c>source_of_funds</c> and <c>destination_of_funds</c> always carry the complete breakdown. A high <c>risk_score</c> with no <c>is_high_risk</c> entry means the provider reported no sanctions or attributed-entity match and graded the address purely on its own exposure model - <c>summary</c> states this explicitly.
+        /// Ranked explanation of <c>risk_score</c>: what produced this verdict. Providers grade an address on their own model and return only a verdict, so the score alone is not actionable. Ordered high-risk first, then by the value that moved through each driver, capped at the five strongest; <c>source_of_funds</c> and <c>destination_of_funds</c> always carry the complete breakdown. A high <c>risk_score</c> with no <c>is_high_risk</c> entry means the provider reported no sanctions or attributed-entity match and graded the address purely on its own exposure model - <c>summary</c> states this explicitly.
         /// </summary>
         [JsonPropertyName("risk_factors")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<IReadOnlyList<WalletScreeningResultRiskFactors>> RiskFactors { get; set; }
 
         /// <summary>
-        /// Set when the provider you connected in the Marketplace rejected or failed this screening and it ran on Didit's managed provider instead, because that connection's Fall back to Didit setting is on: the key of the provider that failed (<c>crystal</c>, <c>chainalysis</c>, <c>elliptic</c> or <c>trmlabs</c>). The screening is billed at the managed rate and the failed call is not billed. <c>null</c> on every other screening.
+        /// Set when the provider you connected in the Marketplace rejected or failed this screening and it ran on Didit's managed provider instead, because that connection's Fall back to Didit setting is on: the key of the provider that failed. The screening is billed at the managed rate and the failed call is not billed. <c>null</c> on every other screening.
         /// </summary>
         [JsonPropertyName("fallback_from_provider")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<string?> FallbackFromProvider { get; set; }
 
         /// <summary>
-        /// Why the provider you connected failed, when <c>fallback_from_provider</c> is set, for example <c>Your Crystal account has reached its call limit. Raise the limit with Crystal to screen with it again.</c> <c>null</c> on every other screening.
+        /// Why the provider you connected failed, when <c>fallback_from_provider</c> is set <c>null</c> on every other screening.
         /// </summary>
         [JsonPropertyName("fallback_reason")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

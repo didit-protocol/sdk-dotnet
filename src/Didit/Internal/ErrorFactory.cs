@@ -25,6 +25,7 @@ namespace Didit.Internal
             foreach (var secret in secrets)
             {
                 rawBody = rawBody is null ? null : Redact(rawBody, secret);
+                requestId = requestId is null ? null : Redact(requestId, secret);
             }
 
             // Parsed from the redacted text, so a credential the server echoes back is not kept in Body either.
@@ -103,7 +104,7 @@ namespace Didit.Internal
                         WriteRedacted(writer, document.RootElement, active);
                     }
 
-                    text = Encoding.UTF8.GetString(stream.ToArray());
+                    text = Encoding.UTF8.GetString(stream.GetBuffer(), 0, checked((int)stream.Length));
                 }
                 catch (Exception ex) when (ex is JsonException or InvalidOperationException or InsufficientExecutionStackException)
                 {

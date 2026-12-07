@@ -431,13 +431,7 @@ namespace Didit
             var keys = new byte[secrets.Count][];
             for (var i = 0; i < secrets.Count; i++)
             {
-                var secret = secrets[i];
-                if (string.IsNullOrEmpty(secret))
-                {
-                    throw new ConfigurationException("The webhook secret must not be empty.");
-                }
-
-                keys[i] = Encoding.UTF8.GetBytes(secret);
+                keys[i] = Encoding.UTF8.GetBytes(RequireSecret(secrets[i]));
             }
 
             return keys;
@@ -447,9 +441,21 @@ namespace Didit
         private static List<string> ToSecretList(IEnumerable<string>? secrets)
         {
             var list = secrets is null ? new List<string>() : new List<string>(secrets);
-            SecretKeys(list);
+            if (list.Count == 0)
+            {
+                throw new ConfigurationException("A webhook secret is required.");
+            }
+
+            foreach (var secret in list)
+            {
+                RequireSecret(secret);
+            }
+
             return list;
         }
+
+        private static string RequireSecret(string secret) =>
+            string.IsNullOrEmpty(secret) ? throw new ConfigurationException("The webhook secret must not be empty.") : secret;
 
         private static TimeSpan ToleranceOrDefault(TimeSpan? tolerance) => tolerance ?? DefaultTolerance;
 

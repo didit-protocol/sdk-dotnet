@@ -29,8 +29,6 @@ namespace Didit.Internal
 
         public byte[] Signature { get; }
 
-        public string? Algorithm => AuthJson.GetString(Header, "alg");
-
         public string? KeyId => AuthJson.GetString(Header, "kid");
 
         public static JsonWebToken Parse(string? token)

@@ -54,7 +54,7 @@ namespace Didit.Internal
 
             try
             {
-                return JsonSupport.Deserialize<SessionDecision>(decision.GetRawText());
+                return decision.Deserialize(JsonSupport.TypeInfo<SessionDecision>());
             }
             catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException or ArgumentException or FormatException or OverflowException)
             {
