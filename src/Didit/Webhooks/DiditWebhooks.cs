@@ -17,7 +17,7 @@ namespace Didit
     /// <c>-Previous</c> variants matches one of the secrets. The deprecated <c>X-Signature-Simple</c> counts only when
     /// <c>allowSimple</c> is <c>true</c>, and then <see cref="DiditEvent.IsBodyAuthenticated"/> is <c>false</c>.
     /// </remarks>
-    public static class DiditWebhooks
+    public static partial class DiditWebhooks
     {
         /// <summary>How far the delivery's <c>timestamp</c> may be from the current time: 300 seconds.</summary>
         public static readonly TimeSpan DefaultTolerance = TimeSpan.FromSeconds(300);
