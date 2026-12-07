@@ -21,7 +21,7 @@ namespace Didit
         public long? Deleted { get; init; }
 
         /// <summary>
-        /// Sessions deleted that had no face embedding.
+        /// Sessions deleted that had no face embedding, including, when retention was requested for a session with a linked User, a face that was never indexed (sandbox, or Face Search off).
         /// </summary>
         [JsonPropertyName("none")]
         public long? None { get; init; }
@@ -33,7 +33,7 @@ namespace Didit
         public long? RetainedWithUser { get; init; }
 
         /// <summary>
-        /// Sessions deleted, with their face embedding, because retention was requested but they had no linked User.
+        /// Sessions deleted, with their face embedding, because retention was requested but they had no linked User. This takes precedence even if the session had no indexed face, except for a KYC session that US state biometric rules cover and whose <c>biometric_retention.deletes_at</c> has already passed, which keeps no template and reports <c>deleted</c> or <c>none</c>.
         /// </summary>
         [JsonPropertyName("ineligible_no_vendor_user")]
         public long? IneligibleNoVendorUser { get; init; }
