@@ -139,7 +139,9 @@ namespace Didit.Tests.Core
         {
             var body = SessionBody(Timestamp);
             var trimmed = rawHeader?.Trim();
-            if (string.IsNullOrEmpty(trimmed) || trimmed == Text(Timestamp))
+            if (string.IsNullOrEmpty(trimmed)
+                || (long.TryParse(trimmed, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var parsed)
+                    && parsed == Timestamp))
             {
                 return true;
             }
@@ -150,6 +152,30 @@ namespace Didit.Tests.Core
                 ["X-Timestamp"] = rawHeader!,
             };
             return Reason(() => VerifyAt(body, headers, Now)) == WebhookVerificationReason.TimestampMismatch;
+        }
+
+        [Fact]
+        public void String_verify_event_survives_pooled_buffer_reuse()
+        {
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var firstBody = "{\"session_id\":\"sess_alpha_0001\",\"status\":\"Approved\",\"webhook_type\":\"status.updated\",\"timestamp\":" + Text(now) + ",\"vendor_data\":\"first-payload-value\"}";
+            var firstHeaders = new Dictionary<string, string> { ["X-Signature"] = Hmac(Secret, firstBody) };
+
+            var firstEvent = Assert.IsType<StatusUpdatedEvent>(DiditWebhooks.Verify(firstBody, firstHeaders, Secret));
+
+            // Subsequent same-size string verifications clear and reuse the pooled UTF-8 buffer.
+            for (var i = 0; i < 8; i++)
+            {
+                var nextBody = "{\"session_id\":\"sess_other_999" + i.ToString(CultureInfo.InvariantCulture) + "\",\"status\":\"Declined\",\"webhook_type\":\"status.updated\",\"timestamp\":" + Text(now) + ",\"vendor_data\":\"other-payload-value\"}";
+                var nextHeaders = new Dictionary<string, string> { ["X-Signature"] = Hmac(Secret, nextBody) };
+                var nextEvent = Assert.IsType<StatusUpdatedEvent>(DiditWebhooks.Verify(nextBody, nextHeaders, Secret));
+                Assert.Equal("Declined", nextEvent.Status);
+            }
+
+            Assert.Equal("sess_alpha_0001", firstEvent.SessionId);
+            Assert.Equal("Approved", firstEvent.Status);
+            Assert.Equal("status.updated", firstEvent.WebhookType);
+            Assert.Equal("first-payload-value", firstEvent.Payload.GetProperty("vendor_data").GetString());
         }
 
         [Property]

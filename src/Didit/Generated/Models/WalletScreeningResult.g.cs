@@ -192,7 +192,7 @@ namespace Didit
         public Optional<string?> FallbackFromProvider { get; set; }
 
         /// <summary>
-        /// Why the provider you connected failed, when <c>fallback_from_provider</c> is set <c>null</c> on every other screening.
+        /// Why the provider you connected failed, when <c>fallback_from_provider</c> is set. <c>null</c> on every other screening.
         /// </summary>
         [JsonPropertyName("fallback_reason")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

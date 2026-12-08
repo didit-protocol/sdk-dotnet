@@ -275,9 +275,10 @@ namespace Didit.Internal
             return properties;
         }
 
-        private static void WriteString(StringBuilder builder, string value)
+        private static void WriteString<TSink>(ref TSink sink, string value)
+            where TSink : struct, ICanonicalSink
         {
-            builder.Append('"');
+            sink.WriteAsciiChar('"');
             var start = 0;
             for (var i = 0; i < value.Length; i++)
             {
@@ -289,34 +290,36 @@ namespace Didit.Internal
 
                 if (i > start)
                 {
-                    builder.Append(value, start, i - start);
+                    sink.WriteSegment(value, start, i - start);
                 }
 
                 switch (c)
                 {
                     case '"':
-                        builder.Append("\\\"");
+                        sink.WriteAscii("\\\"");
                         break;
                     case '\\':
-                        builder.Append("\\\\");
+                        sink.WriteAscii("\\\\");
                         break;
                     case '\n':
-                        builder.Append("\\n");
+                        sink.WriteAscii("\\n");
                         break;
                     case '\r':
-                        builder.Append("\\r");
+                        sink.WriteAscii("\\r");
                         break;
                     case '\t':
-                        builder.Append("\\t");
+                        sink.WriteAscii("\\t");
                         break;
                     case '\b':
-                        builder.Append("\\b");
+                        sink.WriteAscii("\\b");
                         break;
                     case '\f':
-                        builder.Append("\\f");
+                        sink.WriteAscii("\\f");
                         break;
                     default:
-                        builder.Append("\\u00").Append(HexDigits[c >> 4]).Append(HexDigits[c & 0xF]);
+                        sink.WriteAscii("\\u00");
+                        sink.WriteAsciiChar(HexDigits[c >> 4]);
+                        sink.WriteAsciiChar(HexDigits[c & 0xF]);
                         break;
                 }
 
@@ -325,11 +328,110 @@ namespace Didit.Internal
 
             if (start < value.Length)
             {
-                builder.Append(value, start, value.Length - start);
+                sink.WriteSegment(value, start, value.Length - start);
             }
 
-            builder.Append('"');
+            sink.WriteAsciiChar('"');
         }
+
+        private interface ICanonicalSink
+        {
+            void WriteAsciiChar(char c);
+
+            void WriteAscii(string text);
+
+            void WriteSegment(string text, int start, int length);
+        }
+
+        private readonly struct StringBuilderSink : ICanonicalSink
+        {
+            private readonly StringBuilder _builder;
+
+            public StringBuilderSink(StringBuilder builder) => _builder = builder;
+
+            public void WriteAsciiChar(char c) => _builder.Append(c);
+
+            public void WriteAscii(string text) => _builder.Append(text);
+
+            public void WriteSegment(string text, int start, int length) => _builder.Append(text, start, length);
+
+            public override string ToString() => _builder.ToString();
+        }
+
+#if NET8_0_OR_GREATER
+        private struct PooledUtf8Writer : ICanonicalSink
+        {
+            private byte[] _buffer;
+            private int _length;
+
+            public PooledUtf8Writer(int initialCapacity)
+            {
+                _buffer = ArrayPool<byte>.Shared.Rent(initialCapacity);
+                _length = 0;
+            }
+
+            public void WriteAsciiChar(char c)
+            {
+                Ensure(1);
+                _buffer[_length++] = (byte)c;
+            }
+
+            public void WriteAscii(string text)
+            {
+                Ensure(text.Length);
+                for (var i = 0; i < text.Length; i++)
+                {
+                    _buffer[_length++] = (byte)text[i];
+                }
+            }
+
+            public void WriteSegment(string text, int start, int length)
+            {
+                var chars = text.AsSpan(start, length);
+                var needed = chars.Length <= 256
+                    ? Encoding.UTF8.GetMaxByteCount(chars.Length)
+                    : Encoding.UTF8.GetByteCount(chars);
+                Ensure(needed);
+                _length += Encoding.UTF8.GetBytes(chars, _buffer.AsSpan(_length));
+            }
+
+            public byte[] Detach(out int length)
+            {
+                length = _length;
+                var detached = _buffer;
+                _buffer = Array.Empty<byte>();
+                _length = 0;
+                return detached;
+            }
+
+            public void Dispose()
+            {
+                if (_buffer.Length > 0)
+                {
+                    _buffer.AsSpan(0, _length).Clear();
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = Array.Empty<byte>();
+                    _length = 0;
+                }
+            }
+
+            private void Ensure(int additional)
+            {
+                var needed = _length + additional;
+                if (needed <= _buffer.Length)
+                {
+                    return;
+                }
+
+                var nextSize = Math.Max(_buffer.Length * 2, needed);
+                var next = ArrayPool<byte>.Shared.Rent(nextSize);
+                Buffer.BlockCopy(_buffer, 0, next, 0, _length);
+                _buffer.AsSpan(0, _length).Clear();
+                ArrayPool<byte>.Shared.Return(_buffer);
+                _buffer = next;
+            }
+        }
+#endif
 
         private static string ReadString(JsonElement value)
         {
