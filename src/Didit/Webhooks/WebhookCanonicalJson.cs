@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
@@ -17,16 +18,241 @@ namespace Didit.Internal
         // Python's json module has no fixed depth limit; System.Text.Json defaults to 64.
         public static readonly JsonDocumentOptions DocumentOptions = new() { MaxDepth = 512 };
 
+        public static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 512 };
+
         private const string HexDigits = "0123456789abcdef";
 
         private static readonly char[] ExponentChars = { 'E', 'e' };
 
         public static string Canonicalize(JsonElement value)
         {
-            var builder = new StringBuilder();
+            var builder = new StringBuilder(256);
             Write(builder, value);
             return builder.ToString();
         }
+
+#if NET8_0_OR_GREATER
+        /// <summary>
+        /// Writes canonical JSON directly as UTF-8 into a pooled buffer, returning the rented array and written byte count.
+        /// Callers must return the rented array to <see cref="ArrayPool{T}.Shared"/>.
+        /// </summary>
+        public static bool TryCanonicalizeToPooledUtf8(JsonElement value, out byte[] buffer, out int length)
+        {
+            var writer = new PooledUtf8Writer(512);
+            try
+            {
+                WriteUtf8(ref writer, value);
+                buffer = writer.Detach(out length);
+                return true;
+            }
+            catch (JsonException)
+            {
+                writer.Dispose();
+                buffer = Array.Empty<byte>();
+                length = 0;
+                return false;
+            }
+            catch
+            {
+                writer.Dispose();
+                throw;
+            }
+        }
+
+        private static void WriteUtf8(ref PooledUtf8Writer writer, JsonElement value)
+        {
+            switch (value.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    WriteObjectUtf8(ref writer, value);
+                    break;
+                case JsonValueKind.Array:
+                    writer.WriteByte((byte)'[');
+                    var first = true;
+                    foreach (var item in value.EnumerateArray())
+                    {
+                        if (!first)
+                        {
+                            writer.WriteByte((byte)',');
+                        }
+
+                        first = false;
+                        WriteUtf8(ref writer, item);
+                    }
+
+                    writer.WriteByte((byte)']');
+                    break;
+                case JsonValueKind.String:
+                    WriteStringUtf8(ref writer, ReadString(value));
+                    break;
+                case JsonValueKind.Number:
+                    writer.WriteAscii(FormatNumber(value.GetRawText()));
+                    break;
+                case JsonValueKind.True:
+                    writer.WriteBytes("true"u8);
+                    break;
+                case JsonValueKind.False:
+                    writer.WriteBytes("false"u8);
+                    break;
+                case JsonValueKind.Null:
+                    writer.WriteBytes("null"u8);
+                    break;
+                default:
+                    throw new ArgumentException("The JSON value is undefined.", nameof(value));
+            }
+        }
+
+        private static void WriteObjectUtf8(ref PooledUtf8Writer writer, JsonElement value)
+        {
+            var properties = CollectSortedProperties(value);
+            writer.WriteByte((byte)'{');
+            for (var i = 0; i < properties.Count; i++)
+            {
+                if (i > 0)
+                {
+                    writer.WriteByte((byte)',');
+                }
+
+                WriteStringUtf8(ref writer, properties[i].Key);
+                writer.WriteByte((byte)':');
+                WriteUtf8(ref writer, properties[i].Value);
+            }
+
+            writer.WriteByte((byte)'}');
+        }
+
+        private static void WriteStringUtf8(ref PooledUtf8Writer writer, string value)
+        {
+            writer.WriteByte((byte)'"');
+            var start = 0;
+            for (var i = 0; i < value.Length; i++)
+            {
+                var c = value[i];
+                if (c >= ' ' && c != '"' && c != '\\')
+                {
+                    continue;
+                }
+
+                if (i > start)
+                {
+                    writer.WriteUtf8(value.AsSpan(start, i - start));
+                }
+
+                switch (c)
+                {
+                    case '"':
+                        writer.WriteBytes("\\\""u8);
+                        break;
+                    case '\\':
+                        writer.WriteBytes("\\\\"u8);
+                        break;
+                    case '\n':
+                        writer.WriteBytes("\\n"u8);
+                        break;
+                    case '\r':
+                        writer.WriteBytes("\\r"u8);
+                        break;
+                    case '\t':
+                        writer.WriteBytes("\\t"u8);
+                        break;
+                    case '\b':
+                        writer.WriteBytes("\\b"u8);
+                        break;
+                    case '\f':
+                        writer.WriteBytes("\\f"u8);
+                        break;
+                    default:
+                        writer.WriteBytes("\\u00"u8);
+                        writer.WriteByte((byte)HexDigits[c >> 4]);
+                        writer.WriteByte((byte)HexDigits[c & 0xF]);
+                        break;
+                }
+
+                start = i + 1;
+            }
+
+            if (start < value.Length)
+            {
+                writer.WriteUtf8(value.AsSpan(start));
+            }
+
+            writer.WriteByte((byte)'"');
+        }
+
+        private struct PooledUtf8Writer
+        {
+            private byte[] _buffer;
+            private int _length;
+
+            public PooledUtf8Writer(int initialCapacity)
+            {
+                _buffer = ArrayPool<byte>.Shared.Rent(initialCapacity);
+                _length = 0;
+            }
+
+            public void WriteByte(byte value)
+            {
+                Ensure(1);
+                _buffer[_length++] = value;
+            }
+
+            public void WriteBytes(ReadOnlySpan<byte> bytes)
+            {
+                Ensure(bytes.Length);
+                bytes.CopyTo(_buffer.AsSpan(_length));
+                _length += bytes.Length;
+            }
+
+            public void WriteAscii(string text)
+            {
+                Ensure(text.Length);
+                for (var i = 0; i < text.Length; i++)
+                {
+                    _buffer[_length++] = (byte)text[i];
+                }
+            }
+
+            public void WriteUtf8(ReadOnlySpan<char> chars)
+            {
+                var max = Encoding.UTF8.GetMaxByteCount(chars.Length);
+                Ensure(max);
+                _length += Encoding.UTF8.GetBytes(chars, _buffer.AsSpan(_length));
+            }
+
+            public byte[] Detach(out int length)
+            {
+                length = _length;
+                var detached = _buffer;
+                _buffer = Array.Empty<byte>();
+                _length = 0;
+                return detached;
+            }
+
+            public void Dispose()
+            {
+                if (_buffer.Length > 0)
+                {
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = Array.Empty<byte>();
+                }
+            }
+
+            private void Ensure(int additional)
+            {
+                var needed = _length + additional;
+                if (needed <= _buffer.Length)
+                {
+                    return;
+                }
+
+                var nextSize = Math.Max(_buffer.Length * 2, needed);
+                var next = ArrayPool<byte>.Shared.Rent(nextSize);
+                Buffer.BlockCopy(_buffer, 0, next, 0, _length);
+                ArrayPool<byte>.Shared.Return(_buffer);
+                _buffer = next;
+            }
+        }
+#endif
 
         /// <summary>Compares strings by Unicode code point, the order of Python's <c>sorted()</c> on <c>str</c>.</summary>
         public static int CompareCodePoints(string left, string right)
@@ -165,25 +391,7 @@ namespace Didit.Internal
 
         private static void WriteObject(StringBuilder builder, JsonElement value)
         {
-            // Duplicate keys keep the last value, like a Python dict.
-            var properties = new List<KeyValuePair<string, JsonElement>>();
-            var positions = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var property in value.EnumerateObject())
-            {
-                var name = ReadName(property);
-                if (positions.TryGetValue(name, out var position))
-                {
-                    properties[position] = new KeyValuePair<string, JsonElement>(name, property.Value);
-                }
-                else
-                {
-                    positions[name] = properties.Count;
-                    properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
-                }
-            }
-
-            properties.Sort((left, right) => CompareCodePoints(left.Key, right.Key));
-
+            var properties = CollectSortedProperties(value);
             builder.Append('{');
             for (var i = 0; i < properties.Count; i++)
             {
@@ -200,11 +408,82 @@ namespace Didit.Internal
             builder.Append('}');
         }
 
+        private static List<KeyValuePair<string, JsonElement>> CollectSortedProperties(JsonElement value)
+        {
+            // Duplicate keys keep the last value, like a Python dict.
+            var properties = new List<KeyValuePair<string, JsonElement>>();
+            Dictionary<string, int>? positions = null;
+            foreach (var property in value.EnumerateObject())
+            {
+                var name = ReadName(property);
+                if (positions is not null)
+                {
+                    if (positions.TryGetValue(name, out var position))
+                    {
+                        properties[position] = new KeyValuePair<string, JsonElement>(name, property.Value);
+                    }
+                    else
+                    {
+                        positions[name] = properties.Count;
+                        properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
+                    }
+                }
+                else
+                {
+                    var found = -1;
+                    for (var i = 0; i < properties.Count; i++)
+                    {
+                        if (string.Equals(properties[i].Key, name, StringComparison.Ordinal))
+                        {
+                            found = i;
+                            break;
+                        }
+                    }
+
+                    if (found >= 0)
+                    {
+                        properties[found] = new KeyValuePair<string, JsonElement>(name, property.Value);
+                    }
+                    else
+                    {
+                        properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
+                        if (properties.Count > 8)
+                        {
+                            positions = new Dictionary<string, int>(properties.Count * 2, StringComparer.Ordinal);
+                            for (var i = 0; i < properties.Count; i++)
+                            {
+                                positions[properties[i].Key] = i;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (properties.Count > 1)
+            {
+                properties.Sort((left, right) => CompareCodePoints(left.Key, right.Key));
+            }
+
+            return properties;
+        }
+
         private static void WriteString(StringBuilder builder, string value)
         {
             builder.Append('"');
-            foreach (var c in value)
+            var start = 0;
+            for (var i = 0; i < value.Length; i++)
             {
+                var c = value[i];
+                if (c >= ' ' && c != '"' && c != '\\')
+                {
+                    continue;
+                }
+
+                if (i > start)
+                {
+                    builder.Append(value, start, i - start);
+                }
+
                 switch (c)
                 {
                     case '"':
@@ -229,17 +508,16 @@ namespace Didit.Internal
                         builder.Append("\\f");
                         break;
                     default:
-                        if (c < ' ')
-                        {
-                            builder.Append("\\u00").Append(HexDigits[c >> 4]).Append(HexDigits[c & 0xF]);
-                        }
-                        else
-                        {
-                            builder.Append(c);
-                        }
-
+                        builder.Append("\\u00").Append(HexDigits[c >> 4]).Append(HexDigits[c & 0xF]);
                         break;
                 }
+
+                start = i + 1;
+            }
+
+            if (start < value.Length)
+            {
+                builder.Append(value, start, value.Length - start);
             }
 
             builder.Append('"');

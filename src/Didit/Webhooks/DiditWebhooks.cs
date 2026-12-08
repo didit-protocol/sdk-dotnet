@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -41,8 +42,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, headers, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var lookup = ExtractHeaders(headers);
+            return VerifyStringSingle(NotNull(rawBody, nameof(rawBody)), in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body exactly as received, decoded as UTF-8.</param>
@@ -56,7 +61,8 @@ namespace Didit
         public static DiditEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(Utf8(rawBody, nameof(rawBody)), null, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreMultiple(Utf8(rawBody, nameof(rawBody)), null, in lookup, null, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -71,8 +77,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(string rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, getHeader, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(string rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var empty = default(WebhookHeaders);
+            return VerifyStringSingle(NotNull(rawBody, nameof(rawBody)), in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body exactly as received, decoded as UTF-8.</param>
@@ -89,7 +99,8 @@ namespace Didit
         public static DiditEvent Verify(string rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(Utf8(rawBody, nameof(rawBody)), null, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreMultiple(Utf8(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -101,8 +112,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, headers, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreSingle(NotNull(rawBody, nameof(rawBody)), null, in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body bytes exactly as received.</param>
@@ -116,7 +131,8 @@ namespace Didit
         public static DiditEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(NotNull(rawBody, nameof(rawBody)), null, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreMultiple(NotNull(rawBody, nameof(rawBody)), null, in lookup, null, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -131,8 +147,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(byte[] rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, getHeader, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(byte[] rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreSingle(NotNull(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body bytes exactly as received.</param>
@@ -149,7 +169,8 @@ namespace Didit
         public static DiditEvent Verify(byte[] rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(NotNull(rawBody, nameof(rawBody)), null, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreMultiple(NotNull(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -165,8 +186,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent VerifyParsed(JsonElement payload, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            VerifyParsed(payload, headers, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent VerifyParsed(JsonElement payload, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreSingle(null, payload, in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>
         /// Verifies a webhook delivery from its already parsed JSON body against any of several secrets. Only
@@ -184,7 +209,8 @@ namespace Didit
         public static DiditEvent VerifyParsed(JsonElement payload, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(null, payload, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreMultiple(null, payload, in lookup, null, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -202,8 +228,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent VerifyParsed(JsonElement payload, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            VerifyParsed(payload, getHeader, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent VerifyParsed(JsonElement payload, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreSingle(null, payload, in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>
         /// Verifies a webhook delivery from its already parsed JSON body against any of several secrets. Only
@@ -224,7 +254,8 @@ namespace Didit
         public static DiditEvent VerifyParsed(JsonElement payload, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(null, payload, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreMultiple(null, payload, in empty, NotNull(getHeader, nameof(getHeader)), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -260,15 +291,156 @@ namespace Didit
             bool allowSimple,
             DateTimeOffset now)
         {
-            var keys = SecretKeys(secrets);
-            NotNull(getHeader, nameof(getHeader));
+            if (secrets is null || secrets.Count == 0)
+            {
+                throw new ConfigurationException("A webhook secret is required.");
+            }
+
+            if (secrets.Count == 1)
+            {
+                var secret = RequireSecret(secrets[0]);
+                var empty = default(WebhookHeaders);
+                return VerifyCoreSingle(rawBody, parsed, in empty, NotNull(getHeader, nameof(getHeader)), secret, tolerance, allowSimple, now);
+            }
+
+            var emptyHeaders = default(WebhookHeaders);
+            return VerifyCoreMultiple(rawBody, parsed, in emptyHeaders, NotNull(getHeader, nameof(getHeader)), secrets, tolerance, allowSimple, now);
+        }
+
+        private static DiditEvent VerifyStringSingle(
+            string rawBody,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            string secret,
+            TimeSpan tolerance,
+            bool allowSimple,
+            DateTimeOffset now)
+        {
+#if NET8_0_OR_GREATER
+            var maxBytes = Encoding.UTF8.GetMaxByteCount(rawBody.Length);
+            var rented = ArrayPool<byte>.Shared.Rent(maxBytes);
+            try
+            {
+                var length = Encoding.UTF8.GetBytes(rawBody.AsSpan(), rented);
+                return VerifyCoreSingleSpan(rented.AsSpan(0, length), hasRawBody: true, null, in extracted, getHeader, secret, tolerance, allowSimple, now);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
+#else
+            return VerifyCoreSingle(Encoding.UTF8.GetBytes(rawBody), null, in extracted, getHeader, secret, tolerance, allowSimple, now);
+#endif
+        }
+
+        private static DiditEvent VerifyCoreSingle(
+            byte[]? rawBody,
+            JsonElement? parsed,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            string secret,
+            TimeSpan tolerance,
+            bool allowSimple,
+            DateTimeOffset now)
+        {
+#if NET8_0_OR_GREATER
+            return VerifyCoreSingleSpan(rawBody is null ? ReadOnlySpan<byte>.Empty : rawBody.AsSpan(), rawBody is not null, parsed, in extracted, getHeader, secret, tolerance, allowSimple, now);
+#else
             if (tolerance < TimeSpan.Zero)
             {
                 throw new ArgumentOutOfRangeException(nameof(tolerance), "The tolerance must not be negative.");
             }
 
             var payload = rawBody is not null ? ParseBody(rawBody) : ParsedBody(parsed);
+            var timestamp = VerifyTimestamp(payload, in extracted, getHeader, tolerance, now);
 
+            var keys = new[] { Encoding.UTF8.GetBytes(secret) };
+            var verifiedBy = MatchMultipleKeys(keys, rawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
+            if (verifiedBy is null)
+            {
+                throw anyHeader
+                    ? new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "No webhook signature matches the secret.")
+                    : new WebhookVerificationException(WebhookVerificationReason.MissingSignature, "The webhook has no signature header.");
+            }
+
+            return WebhookEventFactory.Create(payload, verifiedBy.Value);
+#endif
+        }
+
+#if NET8_0_OR_GREATER
+        private static DiditEvent VerifyCoreSingleSpan(
+            ReadOnlySpan<byte> rawBody,
+            bool hasRawBody,
+            JsonElement? parsed,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            string secret,
+            TimeSpan tolerance,
+            bool allowSimple,
+            DateTimeOffset now)
+        {
+            if (tolerance < TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(tolerance), "The tolerance must not be negative.");
+            }
+
+            var payload = hasRawBody ? ParseBody(rawBody) : ParsedBody(parsed);
+            var timestamp = VerifyTimestamp(payload, in extracted, getHeader, tolerance, now);
+
+            Span<byte> stackKey = stackalloc byte[256];
+            ReadOnlySpan<byte> key = secret.Length <= 85
+                ? stackKey.Slice(0, Encoding.UTF8.GetBytes(secret.AsSpan(), stackKey))
+                : Encoding.UTF8.GetBytes(secret);
+
+            var verifiedBy = MatchSingleKey(key, rawBody, hasRawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
+            if (verifiedBy is null)
+            {
+                throw anyHeader
+                    ? new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "No webhook signature matches the secret.")
+                    : new WebhookVerificationException(WebhookVerificationReason.MissingSignature, "The webhook has no signature header.");
+            }
+
+            return WebhookEventFactory.Create(payload, verifiedBy.Value);
+        }
+#endif
+
+        private static DiditEvent VerifyCoreMultiple(
+            byte[]? rawBody,
+            JsonElement? parsed,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            IReadOnlyList<string> secrets,
+            TimeSpan tolerance,
+            bool allowSimple,
+            DateTimeOffset now)
+        {
+            var keys = SecretKeys(secrets);
+            if (tolerance < TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(tolerance), "The tolerance must not be negative.");
+            }
+
+            var payload = rawBody is not null ? ParseBody(rawBody) : ParsedBody(parsed);
+            var timestamp = VerifyTimestamp(payload, in extracted, getHeader, tolerance, now);
+
+            var verifiedBy = MatchMultipleKeys(keys, rawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
+            if (verifiedBy is null)
+            {
+                throw anyHeader
+                    ? new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "No webhook signature matches the secret.")
+                    : new WebhookVerificationException(WebhookVerificationReason.MissingSignature, "The webhook has no signature header.");
+            }
+
+            return WebhookEventFactory.Create(payload, verifiedBy.Value);
+        }
+
+        private static long VerifyTimestamp(
+            JsonElement payload,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            TimeSpan tolerance,
+            DateTimeOffset now)
+        {
             // 1. The body's timestamp, cross-checked with X-Timestamp.
             if (!payload.TryGetProperty("timestamp", out var timestampElement)
                 || timestampElement.ValueKind != JsonValueKind.Number
@@ -277,7 +449,7 @@ namespace Didit
                 throw new WebhookVerificationException(WebhookVerificationReason.MissingTimestamp, "The webhook body has no integer timestamp.");
             }
 
-            var timestampHeader = ReadHeader(getHeader, TimestampHeader, "x-timestamp");
+            var timestampHeader = getHeader is null ? extracted.Timestamp : ReadHeader(getHeader, TimestampHeader, "x-timestamp");
             if (timestampHeader is not null
                 && !(long.TryParse(timestampHeader, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var headerTimestamp) && headerTimestamp == timestamp))
             {
@@ -294,37 +466,7 @@ namespace Didit
                     "The webhook timestamp is outside the tolerance of " + toleranceSeconds.ToString(CultureInfo.InvariantCulture) + " seconds.");
             }
 
-            // 3. Signatures. Malformed values count as present but are never compared.
-            var signature = ReadHeader(getHeader, SignatureHeader, "x-signature");
-            var signaturePrevious = ReadHeader(getHeader, SignaturePreviousHeader, "x-signature-previous");
-            var signatureV2 = ReadHeader(getHeader, SignatureV2Header, "x-signature-v2");
-            var signatureV2Previous = ReadHeader(getHeader, SignatureV2PreviousHeader, "x-signature-v2-previous");
-            var signatureSimple = ReadHeader(getHeader, SignatureSimpleHeader, "x-signature-simple");
-            var signatureSimplePrevious = ReadHeader(getHeader, SignatureSimplePreviousHeader, "x-signature-simple-previous");
-            if (signature is null && signaturePrevious is null && signatureV2 is null && signatureV2Previous is null
-                && signatureSimple is null && signatureSimplePrevious is null)
-            {
-                throw new WebhookVerificationException(WebhookVerificationReason.MissingSignature, "The webhook has no signature header.");
-            }
-
-            var verifiedBy = Match(
-                keys,
-                rawBody,
-                payload,
-                timestamp,
-                allowSimple,
-                WebhookCrypto.ParseSignature(signature),
-                WebhookCrypto.ParseSignature(signaturePrevious),
-                WebhookCrypto.ParseSignature(signatureV2),
-                WebhookCrypto.ParseSignature(signatureV2Previous),
-                WebhookCrypto.ParseSignature(signatureSimple),
-                WebhookCrypto.ParseSignature(signatureSimplePrevious));
-            if (verifiedBy is null)
-            {
-                throw new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "No webhook signature matches the secret.");
-            }
-
-            return WebhookEventFactory.Create(payload, verifiedBy.Value);
+            return timestamp;
         }
 
         /// <summary>The <c>X-Signature-Simple</c> message: <c>"{timestamp}:{session_id}:{status}:{webhook_type}"</c>.</summary>
@@ -338,38 +480,187 @@ namespace Didit
                 ":",
                 SimpleField(payload, "webhook_type"));
 
-        private static WebhookSignature? Match(
+#if NET8_0_OR_GREATER
+        private static WebhookSignature? MatchSingleKey(
+            ReadOnlySpan<byte> key,
+            ReadOnlySpan<byte> rawBody,
+            bool hasRawBody,
+            JsonElement payload,
+            long timestamp,
+            bool allowSimple,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            out bool anyHeader)
+        {
+            anyHeader = false;
+            Span<byte> computed = stackalloc byte[WebhookCrypto.SignatureLength];
+            Span<byte> sigBuf = stackalloc byte[WebhookCrypto.SignatureLength];
+            Span<byte> prevBuf = stackalloc byte[WebhookCrypto.SignatureLength];
+
+            // Fast path: raw body X-Signature / X-Signature-Previous.
+            var signature = getHeader is null ? extracted.Signature : ReadHeader(getHeader, SignatureHeader, "x-signature");
+            if (signature is not null)
+            {
+                anyHeader = true;
+                if (hasRawBody && WebhookCrypto.TryParseSignature(signature.AsSpan(), sigBuf))
+                {
+                    WebhookCrypto.ComputeHmacSha256(key, rawBody, computed);
+                    if (WebhookCrypto.Matches(computed, sigBuf))
+                    {
+                        return WebhookSignature.RawBody;
+                    }
+
+                    // Raw HMAC is already computed; check X-Signature-Previous against it before moving to V2.
+                    var signaturePrev = getHeader is null ? extracted.SignaturePrevious : ReadHeader(getHeader, SignaturePreviousHeader, "x-signature-previous");
+                    if (signaturePrev is not null)
+                    {
+                        if (WebhookCrypto.TryParseSignature(signaturePrev.AsSpan(), prevBuf) && WebhookCrypto.Matches(computed, prevBuf))
+                        {
+                            return WebhookSignature.RawBody;
+                        }
+                    }
+
+                    goto CheckV2;
+                }
+            }
+
+            var signaturePrevious = getHeader is null ? extracted.SignaturePrevious : ReadHeader(getHeader, SignaturePreviousHeader, "x-signature-previous");
+            if (signaturePrevious is not null)
+            {
+                anyHeader = true;
+                if (hasRawBody && WebhookCrypto.TryParseSignature(signaturePrevious.AsSpan(), prevBuf))
+                {
+                    WebhookCrypto.ComputeHmacSha256(key, rawBody, computed);
+                    if (WebhookCrypto.Matches(computed, prevBuf))
+                    {
+                        return WebhookSignature.RawBody;
+                    }
+                }
+            }
+
+        CheckV2:
+            var signatureV2 = getHeader is null ? extracted.SignatureV2 : ReadHeader(getHeader, SignatureV2Header, "x-signature-v2");
+            var signatureV2Previous = getHeader is null ? extracted.SignatureV2Previous : ReadHeader(getHeader, SignatureV2PreviousHeader, "x-signature-v2-previous");
+            if (signatureV2 is not null || signatureV2Previous is not null)
+            {
+                anyHeader = true;
+                var hasV2 = signatureV2 is not null && WebhookCrypto.TryParseSignature(signatureV2.AsSpan(), sigBuf);
+                var hasV2Prev = signatureV2Previous is not null && WebhookCrypto.TryParseSignature(signatureV2Previous.AsSpan(), prevBuf);
+                if (hasV2 || hasV2Prev)
+                {
+                    if (WebhookCanonicalJson.TryCanonicalizeToPooledUtf8(payload, out var canonicalBuffer, out var canonicalLength))
+                    {
+                        try
+                        {
+                            WebhookCrypto.ComputeHmacSha256(key, canonicalBuffer.AsSpan(0, canonicalLength), computed);
+                        }
+                        finally
+                        {
+                            ArrayPool<byte>.Shared.Return(canonicalBuffer);
+                        }
+
+                        if ((hasV2 && WebhookCrypto.Matches(computed, sigBuf)) || (hasV2Prev && WebhookCrypto.Matches(computed, prevBuf)))
+                        {
+                            return WebhookSignature.Canonical;
+                        }
+                    }
+                }
+            }
+
+            var signatureSimple = getHeader is null ? extracted.SignatureSimple : ReadHeader(getHeader, SignatureSimpleHeader, "x-signature-simple");
+            var signatureSimplePrevious = getHeader is null ? extracted.SignatureSimplePrevious : ReadHeader(getHeader, SignatureSimplePreviousHeader, "x-signature-simple-previous");
+            if (signatureSimple is not null || signatureSimplePrevious is not null)
+            {
+                anyHeader = true;
+                if (allowSimple)
+                {
+                    var hasSimple = signatureSimple is not null && WebhookCrypto.TryParseSignature(signatureSimple.AsSpan(), sigBuf);
+                    var hasSimplePrev = signatureSimplePrevious is not null && WebhookCrypto.TryParseSignature(signatureSimplePrevious.AsSpan(), prevBuf);
+                    if (hasSimple || hasSimplePrev)
+                    {
+                        var simpleText = SimpleMessage(payload, timestamp);
+                        var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(simpleText.Length));
+                        try
+                        {
+                            var length = Encoding.UTF8.GetBytes(simpleText.AsSpan(), rented);
+                            WebhookCrypto.ComputeHmacSha256(key, rented.AsSpan(0, length), computed);
+                        }
+                        finally
+                        {
+                            ArrayPool<byte>.Shared.Return(rented);
+                        }
+
+                        if ((hasSimple && WebhookCrypto.Matches(computed, sigBuf)) || (hasSimplePrev && WebhookCrypto.Matches(computed, prevBuf)))
+                        {
+                            return WebhookSignature.Simple;
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+#endif
+
+        private static WebhookSignature? MatchMultipleKeys(
             byte[][] keys,
             byte[]? rawBody,
             JsonElement payload,
             long timestamp,
             bool allowSimple,
-            byte[]? signature,
-            byte[]? signaturePrevious,
-            byte[]? signatureV2,
-            byte[]? signatureV2Previous,
-            byte[]? signatureSimple,
-            byte[]? signatureSimplePrevious)
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            out bool anyHeader)
         {
-            if (rawBody is not null && (signature is not null || signaturePrevious is not null)
-                && AnyMatches(keys, rawBody, signature, signaturePrevious))
+            anyHeader = false;
+            var signature = getHeader is null ? extracted.Signature : ReadHeader(getHeader, SignatureHeader, "x-signature");
+            var signaturePrevious = getHeader is null ? extracted.SignaturePrevious : ReadHeader(getHeader, SignaturePreviousHeader, "x-signature-previous");
+            if (signature is not null || signaturePrevious is not null)
             {
-                return WebhookSignature.RawBody;
-            }
-
-            if (signatureV2 is not null || signatureV2Previous is not null)
-            {
-                var canonical = TryCanonicalBytes(payload);
-                if (canonical is not null && AnyMatches(keys, canonical, signatureV2, signatureV2Previous))
+                anyHeader = true;
+                if (rawBody is not null)
                 {
-                    return WebhookSignature.Canonical;
+                    var parsedSig = WebhookCrypto.ParseSignature(signature);
+                    var parsedPrev = WebhookCrypto.ParseSignature(signaturePrevious);
+                    if ((parsedSig is not null || parsedPrev is not null) && AnyMatches(keys, rawBody, parsedSig, parsedPrev))
+                    {
+                        return WebhookSignature.RawBody;
+                    }
                 }
             }
 
-            if (allowSimple && (signatureSimple is not null || signatureSimplePrevious is not null)
-                && AnyMatches(keys, Encoding.UTF8.GetBytes(SimpleMessage(payload, timestamp)), signatureSimple, signatureSimplePrevious))
+            var signatureV2 = getHeader is null ? extracted.SignatureV2 : ReadHeader(getHeader, SignatureV2Header, "x-signature-v2");
+            var signatureV2Previous = getHeader is null ? extracted.SignatureV2Previous : ReadHeader(getHeader, SignatureV2PreviousHeader, "x-signature-v2-previous");
+            if (signatureV2 is not null || signatureV2Previous is not null)
             {
-                return WebhookSignature.Simple;
+                anyHeader = true;
+                var parsedV2 = WebhookCrypto.ParseSignature(signatureV2);
+                var parsedV2Prev = WebhookCrypto.ParseSignature(signatureV2Previous);
+                if (parsedV2 is not null || parsedV2Prev is not null)
+                {
+                    var canonical = TryCanonicalBytes(payload);
+                    if (canonical is not null && AnyMatches(keys, canonical, parsedV2, parsedV2Prev))
+                    {
+                        return WebhookSignature.Canonical;
+                    }
+                }
+            }
+
+            var signatureSimple = getHeader is null ? extracted.SignatureSimple : ReadHeader(getHeader, SignatureSimpleHeader, "x-signature-simple");
+            var signatureSimplePrevious = getHeader is null ? extracted.SignatureSimplePrevious : ReadHeader(getHeader, SignatureSimplePreviousHeader, "x-signature-simple-previous");
+            if (signatureSimple is not null || signatureSimplePrevious is not null)
+            {
+                anyHeader = true;
+                if (allowSimple)
+                {
+                    var parsedSimple = WebhookCrypto.ParseSignature(signatureSimple);
+                    var parsedSimplePrev = WebhookCrypto.ParseSignature(signatureSimplePrevious);
+                    if ((parsedSimple is not null || parsedSimplePrev is not null)
+                        && AnyMatches(keys, Encoding.UTF8.GetBytes(SimpleMessage(payload, timestamp)), parsedSimple, parsedSimplePrev))
+                    {
+                        return WebhookSignature.Simple;
+                    }
+                }
             }
 
             return null;
@@ -377,6 +668,18 @@ namespace Didit
 
         private static bool AnyMatches(byte[][] keys, byte[] message, byte[]? current, byte[]? previous)
         {
+#if NET8_0_OR_GREATER
+            Span<byte> computed = stackalloc byte[WebhookCrypto.SignatureLength];
+            foreach (var key in keys)
+            {
+                WebhookCrypto.ComputeHmacSha256(key, message, computed);
+                if ((current is not null && WebhookCrypto.Matches(computed, current))
+                    || (previous is not null && WebhookCrypto.Matches(computed, previous)))
+                {
+                    return true;
+                }
+            }
+#else
             foreach (var key in keys)
             {
                 var computed = WebhookCrypto.HmacSha256(key, message);
@@ -385,6 +688,7 @@ namespace Didit
                     return true;
                 }
             }
+#endif
 
             return false;
         }
@@ -459,21 +763,38 @@ namespace Didit
 
         private static TimeSpan ToleranceOrDefault(TimeSpan? tolerance) => tolerance ?? DefaultTolerance;
 
-        private static JsonElement ParseBody(byte[] rawBody)
+        private static JsonElement ParseBody(ReadOnlySpan<byte> rawBody)
         {
-            JsonDocument document;
+            var span = rawBody;
+            if (span.Length >= 3 && span[0] == 0xEF && span[1] == 0xBB && span[2] == 0xBF)
+            {
+                span = span.Slice(3);
+            }
+
             try
             {
-                document = JsonDocument.Parse(rawBody, WebhookCanonicalJson.DocumentOptions);
+                var reader = new Utf8JsonReader(span, WebhookCanonicalJson.ReaderOptions);
+                if (!reader.Read() || !JsonElement.TryParseValue(ref reader, out var element))
+                {
+                    throw new WebhookVerificationException(WebhookVerificationReason.InvalidPayload, "The webhook body is not valid JSON.");
+                }
+
+                if (reader.Read())
+                {
+                    throw new WebhookVerificationException(WebhookVerificationReason.InvalidPayload, "The webhook body is not valid JSON.");
+                }
+
+                var root = element!.Value;
+                if (root.ValueKind != JsonValueKind.Object)
+                {
+                    throw new WebhookVerificationException(WebhookVerificationReason.InvalidPayload, "The webhook body is not a JSON object.");
+                }
+
+                return root;
             }
             catch (JsonException)
             {
                 throw new WebhookVerificationException(WebhookVerificationReason.InvalidPayload, "The webhook body is not valid JSON.");
-            }
-
-            using (document)
-            {
-                return ParsedBody(document.RootElement);
             }
         }
 
@@ -505,20 +826,57 @@ namespace Didit
             return string.IsNullOrWhiteSpace(value) ? null : value!.Trim();
         }
 
-        private static Func<string, string?> HeaderLookup(IEnumerable<KeyValuePair<string, string>> headers)
+        private static WebhookHeaders ExtractHeaders(IEnumerable<KeyValuePair<string, string>> headers)
         {
             NotNull(headers, nameof(headers));
-            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var result = default(WebhookHeaders);
             foreach (var header in headers)
             {
                 // The first non-empty value of a repeated header wins.
-                if (header.Key is not null && !string.IsNullOrWhiteSpace(header.Value) && !values.ContainsKey(header.Key))
+                var key = header.Key;
+                if (key is null || string.IsNullOrWhiteSpace(header.Value))
                 {
-                    values[header.Key] = header.Value;
+                    continue;
+                }
+
+                switch (key.Length)
+                {
+                    case 11 when result.Timestamp is null && string.Equals(key, TimestampHeader, StringComparison.OrdinalIgnoreCase):
+                        result.Timestamp = header.Value.Trim();
+                        break;
+                    case 11 when result.Signature is null && string.Equals(key, SignatureHeader, StringComparison.OrdinalIgnoreCase):
+                        result.Signature = header.Value.Trim();
+                        break;
+                    case 14 when result.SignatureV2 is null && string.Equals(key, SignatureV2Header, StringComparison.OrdinalIgnoreCase):
+                        result.SignatureV2 = header.Value.Trim();
+                        break;
+                    case 18 when result.SignatureSimple is null && string.Equals(key, SignatureSimpleHeader, StringComparison.OrdinalIgnoreCase):
+                        result.SignatureSimple = header.Value.Trim();
+                        break;
+                    case 20 when result.SignaturePrevious is null && string.Equals(key, SignaturePreviousHeader, StringComparison.OrdinalIgnoreCase):
+                        result.SignaturePrevious = header.Value.Trim();
+                        break;
+                    case 23 when result.SignatureV2Previous is null && string.Equals(key, SignatureV2PreviousHeader, StringComparison.OrdinalIgnoreCase):
+                        result.SignatureV2Previous = header.Value.Trim();
+                        break;
+                    case 27 when result.SignatureSimplePrevious is null && string.Equals(key, SignatureSimplePreviousHeader, StringComparison.OrdinalIgnoreCase):
+                        result.SignatureSimplePrevious = header.Value.Trim();
+                        break;
                 }
             }
 
-            return name => values.TryGetValue(name, out var value) ? value : null;
+            return result;
+        }
+
+        private struct WebhookHeaders
+        {
+            public string? Timestamp;
+            public string? Signature;
+            public string? SignaturePrevious;
+            public string? SignatureV2;
+            public string? SignatureV2Previous;
+            public string? SignatureSimple;
+            public string? SignatureSimplePrevious;
         }
 
         private static byte[] Utf8(string value, string parameterName) => Encoding.UTF8.GetBytes(NotNull(value, parameterName));

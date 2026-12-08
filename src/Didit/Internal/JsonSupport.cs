@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -16,15 +17,20 @@ namespace Didit.Internal
 
         public static JsonTypeInfo<T> TypeInfo<T>(JsonSerializerOptions options) => (JsonTypeInfo<T>)options.GetTypeInfo(typeof(T));
 
-        public static JsonTypeInfo<T> TypeInfo<T>() => TypeInfo<T>(Options);
+        public static JsonTypeInfo<T> TypeInfo<T>() => TypeInfoCache<T>.Value;
 
-        public static byte[] SerializeToUtf8Bytes<T>(T value) => JsonSerializer.SerializeToUtf8Bytes(value, TypeInfo<T>());
+        public static byte[] SerializeToUtf8Bytes<T>(T value) => JsonSerializer.SerializeToUtf8Bytes(value, TypeInfoCache<T>.Value);
 
-        public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, TypeInfo<T>());
+        public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, TypeInfoCache<T>.Value);
 
-        public static T? Deserialize<T>(byte[] utf8Json) => JsonSerializer.Deserialize(utf8Json, TypeInfo<T>());
+        public static T? Deserialize<T>(byte[] utf8Json) => JsonSerializer.Deserialize((ReadOnlySpan<byte>)utf8Json, TypeInfoCache<T>.Value);
 
-        public static T? Deserialize<T>(string json) => JsonSerializer.Deserialize(json, TypeInfo<T>());
+        public static T? Deserialize<T>(string json) => JsonSerializer.Deserialize(json, TypeInfoCache<T>.Value);
+
+        private static class TypeInfoCache<T>
+        {
+            public static readonly JsonTypeInfo<T> Value = (JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T));
+        }
 
         private static JsonSerializerOptions Create()
         {
@@ -125,6 +131,15 @@ namespace Didit.Internal
                 case JsonTokenType.False:
                     return "false";
                 case JsonTokenType.Number:
+                    if (!reader.HasValueSequence)
+                    {
+#if NET8_0_OR_GREATER
+                        return Encoding.UTF8.GetString(reader.ValueSpan);
+#else
+                        return Encoding.UTF8.GetString(reader.ValueSpan.ToArray());
+#endif
+                    }
+
                     using (var document = JsonDocument.ParseValue(ref reader))
                     {
                         return document.RootElement.GetRawText();
