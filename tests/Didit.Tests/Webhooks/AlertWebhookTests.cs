@@ -560,7 +560,7 @@ namespace Didit.Tests.Webhooks
 
             var prefix = Encoding.ASCII.GetBytes(Text(SignedAt) + ".");
             using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(Secret));
-            var signature = BitConverter.ToString(hmac.ComputeHash(prefix.Concat(bytes).ToArray())).Replace("-", "").ToLowerInvariant();
+            var signature = string.Concat(hmac.ComputeHash(prefix.Concat(bytes).ToArray()).Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
             var headers = new Dictionary<string, string> { ["X-Timestamp"] = Text(SignedAt), ["X-Signature-V2"] = signature };
 
             var error = Assert.Throws<WebhookVerificationException>(() => DiditWebhooks.VerifyAlertCore(
