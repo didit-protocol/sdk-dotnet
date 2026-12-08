@@ -28,7 +28,7 @@ namespace Didit.Resources
         /// <remarks>
         /// Add an entry to one of the application's phone lists. <c>list_id</c> is <c>allow</c> or <c>block</c>, and <c>value</c> is a number, a prefix, a country code or a network, which <c>type</c> names (<c>number</c>, <c>prefix</c>, <c>country</c> or <c>network</c>).
         /// <para/>
-        /// An <c>expires_at</c> makes a temporary entry that ends on its own; <c>note</c> records why it was listed. <c>POST /v3/phone/lists/check/</c> answers with the entries that match a number, and the fraud rules read both lists.
+        /// An <c>expires_at</c> makes a temporary entry that ends on its own; <c>note</c> records why it was listed. <c>POST /v3/phone/lists/check/</c> answers with the entries that match a number, and the fraud rules read both lists. A phone verification send to a number on the block list (by its number, prefix, network or country) is refused: it answers <c>Blocked</c> with the reason <c>blocked_by_list</c> and costs nothing.
         /// <para/>
         /// Authentication. Send your application's API key in <c>x-api-key</c>.
         /// <para/>

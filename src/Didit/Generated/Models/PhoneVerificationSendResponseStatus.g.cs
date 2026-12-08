@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>Success</c> — OTP sent to a new verification. <c>Retry</c> — OTP re-sent for the pending verification created by a previous send. <c>Blocked</c> — the anti-fraud layer refused to send; the verification is immediately finalized as <c>Declined</c> and nothing is billed.
+    /// <c>Success</c> — OTP sent to a new verification. <c>Retry</c> — OTP re-sent for the pending verification created by a previous send. <c>Blocked</c> — the send was refused, by the anti-fraud layer or because the number is on your block list; the verification is immediately finalized as <c>Declined</c> and nothing is billed.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneVerificationSendResponseStatus.EnumJsonConverter))]
