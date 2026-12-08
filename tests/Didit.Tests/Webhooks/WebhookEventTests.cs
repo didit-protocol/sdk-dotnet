@@ -229,6 +229,45 @@ namespace Didit.Tests.Webhooks
             Assert.Equal(WebhookVerificationReason.InvalidSignature, Reason(() => VerifyAt(tampered, headers)));
         }
 
+        [Theory]
+        [InlineData("92.0")]
+        [InlineData("9.2e1")]
+        public void WalletAlertTriggeredReadsAReEncodedWholeRiskScore(string reEncoded)
+        {
+            // Signed as Didit sends it, then re-encoded by middleware before the receiver verifies the parsed JSON.
+            var body = Body("wallet.alert.triggered", WalletAlertFields);
+            var headers = SignedHeaders(body);
+            var reEncodedBody = body.Replace("\"risk_score\":92", "\"risk_score\":" + reEncoded);
+            Assert.NotEqual(body, reEncodedBody);
+
+            var parsed = Assert.IsType<WalletAlertTriggeredEvent>(VerifyParsedAt(reEncodedBody, headers));
+            Assert.Equal(WebhookSignature.Canonical, parsed.VerifiedBy);
+            Assert.Equal(92L, parsed.RiskScore);
+
+            var raw = Assert.IsType<WalletAlertTriggeredEvent>(VerifyAt(reEncodedBody, headers));
+            Assert.Equal(WebhookSignature.Canonical, raw.VerifiedBy);
+            Assert.Equal(92L, raw.RiskScore);
+        }
+
+        [Fact]
+        public void WalletAlertTriggeredNeverRoundsAFractionalRiskScore()
+        {
+            var fields = WalletAlertFields.Replace("\"risk_score\":92", "\"risk_score\":92.5");
+
+            var alert = Assert.IsType<WalletAlertTriggeredEvent>(SignAndVerify(Body("wallet.alert.triggered", fields)));
+            Assert.Null(alert.RiskScore);
+            Assert.Equal(92.5, alert.Payload.GetProperty("risk_score").GetDouble());
+        }
+
+        [Fact]
+        public void WholeNumberFieldsAcceptADecimalSpelling()
+        {
+            var verified = SignAndVerify(Body("status.updated", "\"session_id\":\"s-1\",\"status\":\"Approved\",\"workflow_version\":3.0"));
+
+            var session = Assert.IsType<SessionStatusUpdatedEvent>(verified);
+            Assert.Equal(3, session.WorkflowVersion);
+        }
+
         [Fact]
         public void ActivityCreatedKeepsItsFieldsInThePayload()
         {

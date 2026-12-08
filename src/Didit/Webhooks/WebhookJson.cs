@@ -9,10 +9,35 @@ namespace Didit.Internal
         public static string? GetString(JsonElement payload, string name) =>
             TryGet(payload, name, out var value) && value.ValueKind == JsonValueKind.String ? ReadString(value) : null;
 
-        public static long? GetInt64(JsonElement payload, string name) =>
-            TryGet(payload, name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number)
-                ? number
-                : null;
+        /// <summary>
+        /// A whole number. <c>92</c>, <c>92.0</c> and <c>9.2e1</c> all read as 92, because V2 canonicalization signs them as the
+        /// same value; a fraction (<c>92.5</c>) or a value outside the <see cref="long"/> range reads as <c>null</c>, never rounded.
+        /// </summary>
+        public static long? GetInt64(JsonElement payload, string name)
+        {
+            if (!TryGet(payload, name, out var value) || value.ValueKind != JsonValueKind.Number)
+            {
+                return null;
+            }
+
+            if (value.TryGetInt64(out var number))
+            {
+                return number;
+            }
+
+            // Not an integer token: accept it when it is a whole number, the same equality the canonical form uses.
+            if (value.TryGetDouble(out var real)
+                && !double.IsNaN(real)
+                && !double.IsInfinity(real)
+                && Math.Floor(real) == real
+                && real >= -9223372036854775808.0
+                && real < 9223372036854775808.0)
+            {
+                return (long)real;
+            }
+
+            return null;
+        }
 
         public static double? GetDouble(JsonElement payload, string name) =>
             TryGet(payload, name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number)
