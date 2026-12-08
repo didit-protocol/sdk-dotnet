@@ -85,6 +85,13 @@ namespace Didit
         public Optional<string> IdentificationNumber { get; set; }
 
         /// <summary>
+        /// Which kind of number <c>identification_number</c> is, for countries whose ID-number lookup accepts more than one (Nigeria: <c>NIN</c> or <c>BVN</c>). It names the kind of number only: it is not compared with what the person submits, so it never raises a mismatch warning. Send <c>null</c> or omit it for none. Unknown values are rejected with <c>400</c>.
+        /// </summary>
+        [JsonPropertyName("identification_number_type")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<SessionsCreateParamsExpectedDetailsIdentificationNumberType?> IdentificationNumberType { get; set; }
+
+        /// <summary>
         /// Expected IP address for the session, in IPv4 or IPv6 format. If the actual IP address differs from this value, a warning will be logged. For example, <c>192.168.1.100</c> or <c>2001:db8::1</c>.
         /// </summary>
         [JsonPropertyName("ip_address")]
