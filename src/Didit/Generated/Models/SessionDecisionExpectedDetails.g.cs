@@ -63,6 +63,12 @@ namespace Didit
         public string? IdentificationNumber { get; init; }
 
         /// <summary>
+        /// Which kind of number <c>identification_number</c> is (Nigeria: <c>NIN</c> or <c>BVN</c>), or <c>null</c> when none was sent.
+        /// </summary>
+        [JsonPropertyName("identification_number_type")]
+        public SessionDecisionExpectedDetailsIdentificationNumberType? IdentificationNumberType { get; init; }
+
+        /// <summary>
         /// Expected IP address for the session. If the actual IP address differs from this value, a warning will be logged. For example, <c>192.168.1.100</c>.
         /// </summary>
         [JsonPropertyName("ip_address")]
