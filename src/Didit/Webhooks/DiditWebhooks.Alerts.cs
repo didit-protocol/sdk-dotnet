@@ -219,6 +219,15 @@ namespace Didit
             }
 
             // 5. Only now parse the authenticated body. It must be an object with a string webhook_type.
+            try
+            {
+                _ = new UTF8Encoding(false, true).GetString(body);
+            }
+            catch (ArgumentException)
+            {
+                throw new WebhookVerificationException(WebhookVerificationReason.InvalidPayload, "The alert body is not valid UTF-8.");
+            }
+
             var payload = ParseBody(body);
             if (!payload.TryGetProperty("webhook_type", out var webhookType) || webhookType.ValueKind != JsonValueKind.String)
             {

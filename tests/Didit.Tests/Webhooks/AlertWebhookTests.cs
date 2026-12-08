@@ -543,6 +543,31 @@ namespace Didit.Tests.Webhooks
             Assert.Throws<ConfigurationException>(() => DiditWebhooks.VerifyAlert(body, new Dictionary<string, string>(), Secret, TimeSpan.FromSeconds(-1)));
         }
 
+        [Theory]
+        [InlineData("{\"webhook_type\":\"alert.te\u0000st\"}")]
+        [InlineData("{\"webhook_type\":\"alert.test\",\"data\":{\"label\":\"x\u0000\"}}")]
+        [InlineData("\u0000")]
+        public void SignedBodyWithInvalidUtf8IsInvalidPayload(string template)
+        {
+            var bytes = Encoding.UTF8.GetBytes(template.Replace("\u0000", "\u0001"));
+            for (var i = 0; i < bytes.Length; i++)
+            {
+                if (bytes[i] == 0x01)
+                {
+                    bytes[i] = 0xFF;
+                }
+            }
+
+            var prefix = Encoding.ASCII.GetBytes(Text(SignedAt) + ".");
+            using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(Secret));
+            var signature = BitConverter.ToString(hmac.ComputeHash(prefix.Concat(bytes).ToArray())).Replace("-", "").ToLowerInvariant();
+            var headers = new Dictionary<string, string> { ["X-Timestamp"] = Text(SignedAt), ["X-Signature-V2"] = signature };
+
+            var error = Assert.Throws<WebhookVerificationException>(() => DiditWebhooks.VerifyAlertCore(
+                bytes, Lookup(headers), new[] { Secret }, Tolerance, DateTimeOffset.FromUnixTimeSeconds(VerifiedAt)));
+            Assert.Equal(WebhookVerificationReason.InvalidPayload, error.Reason);
+        }
+
         private static string AlertSignature(string body, long timestamp, string secret = Secret) => Hmac(secret, Text(timestamp) + "." + body);
 
         private static Dictionary<string, string> AlertHeaders(string body, long timestamp = SignedAt, string secret = Secret) =>
