@@ -11,19 +11,13 @@ namespace Didit.Internal
     /// <summary>A successful (2xx) response from the issuer.</summary>
     internal sealed class AuthHttpResponse
     {
-        public AuthHttpResponse(int status, byte[] body, IReadOnlyDictionary<string, IReadOnlyList<string>> headers, CacheControlHeaderValue? cacheControl)
+        public AuthHttpResponse(byte[] body, CacheControlHeaderValue? cacheControl)
         {
-            Status = status;
             Body = body;
-            Headers = headers;
             CacheControl = cacheControl;
         }
 
-        public int Status { get; }
-
         public byte[] Body { get; }
-
-        public IReadOnlyDictionary<string, IReadOnlyList<string>> Headers { get; }
 
         public CacheControlHeaderValue? CacheControl { get; }
     }
