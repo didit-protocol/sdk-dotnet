@@ -422,16 +422,21 @@ namespace Didit.Internal
 
         private ResolvedSettings Resolve(ApiRequest request, RequestOptions? requestOptions)
         {
-            var settings = new ResolvedSettings
-            {
-                BaseUrl = request.Host == ApiHost.Account
-                    ? requestOptions?.AccountBaseUrl ?? _options.AccountBaseUrl
-                    : requestOptions?.BaseUrl ?? _options.BaseUrl,
-                ApiKey = NullIfEmpty(requestOptions?.ApiKey) ?? NullIfEmpty(_options.ApiKey),
-                AccountToken = NullIfEmpty(requestOptions?.AccountToken) ?? NullIfEmpty(_options.AccountToken),
-                OrganizationId = NullIfEmpty(requestOptions?.OrganizationId) ?? NullIfEmpty(_options.OrganizationId),
-                ApplicationId = NullIfEmpty(requestOptions?.ApplicationId) ?? NullIfEmpty(_options.ApplicationId),
-            };
+            var baseUrl = request.Host == ApiHost.Account
+                ? requestOptions?.AccountBaseUrl ?? _options.AccountBaseUrl
+                : requestOptions?.BaseUrl ?? _options.BaseUrl;
+            var baseUrlPrefix = ReferenceEquals(baseUrl, _options.BaseUrl)
+                ? _baseUrlPrefix
+                : ReferenceEquals(baseUrl, _options.AccountBaseUrl)
+                    ? _accountBaseUrlPrefix
+                    : baseUrl.GetLeftPart(UriPartial.Path).TrimEnd('/');
+            var settings = new ResolvedSettings(
+                baseUrl,
+                baseUrlPrefix,
+                NullIfEmpty(requestOptions?.ApiKey) ?? NullIfEmpty(_options.ApiKey),
+                NullIfEmpty(requestOptions?.AccountToken) ?? NullIfEmpty(_options.AccountToken),
+                NullIfEmpty(requestOptions?.OrganizationId) ?? NullIfEmpty(_options.OrganizationId),
+                NullIfEmpty(requestOptions?.ApplicationId) ?? NullIfEmpty(_options.ApplicationId));
 
             switch (request.Auth)
             {
@@ -455,7 +460,7 @@ namespace Didit.Internal
             return settings;
         }
 
-        private static Uri BuildUrl(ApiRequest request, ResolvedSettings settings)
+        private static Uri BuildUrl(ApiRequest request, in ResolvedSettings settings)
         {
             if (request.AbsoluteUrl is not null)
             {
@@ -473,12 +478,21 @@ namespace Didit.Internal
                 path = "/v3/organization/" + Uri.EscapeDataString(settings.OrganizationId!) + "/application/" + Uri.EscapeDataString(settings.ApplicationId!) + "/" + path.Substring(ApplicationPrefix.Length);
             }
 
-            var baseText = settings.BaseUrl.GetLeftPart(UriPartial.Path).TrimEnd('/');
-            return new Uri(baseText + path + request.Query.Encode(), UriKind.Absolute);
+            var uriText = request.HasQuery
+                ? settings.BaseUrlPrefix + path + request.Query.Encode()
+                : settings.BaseUrlPrefix + path;
+            return new Uri(uriText, UriKind.Absolute);
         }
 
-        private async Task<HttpRequestMessage> BuildMessageAsync(ApiRequest request, Uri url, ResolvedSettings settings, RequestOptions? requestOptions, string? idempotencyKey, CancellationToken cancellationToken)
+        private HttpRequestMessage BuildMessageSync(
+            ApiRequest request,
+            Uri url,
+            in ResolvedSettings settings,
+            RequestOptions? requestOptions,
+            string? idempotencyKey,
+            out RequestBody? pendingBody)
         {
+            pendingBody = null;
             var message = new HttpRequestMessage(request.Method, url);
             try
             {
@@ -487,12 +501,11 @@ namespace Didit.Internal
                 headers.TryAddWithoutValidation("X-Didit-Client", UserAgent.ClientHeader);
                 headers.TryAddWithoutValidation("Accept", "application/json");
 
-                foreach (var header in _options.DefaultHeaders)
+                var hasCustomHeaders = false;
+                for (var i = 0; i < _defaultHeaders.Length; i++)
                 {
-                    if (!IsIdempotencyKeyHeader(header.Key))
-                    {
-                        SetHeader(message, header.Key, header.Value);
-                    }
+                    hasCustomHeaders = true;
+                    SetHeader(message, _defaultHeaders[i].Key, _defaultHeaders[i].Value);
                 }
 
                 if (requestOptions?.Headers is not null)
@@ -501,19 +514,20 @@ namespace Didit.Internal
                     {
                         if (!IsIdempotencyKeyHeader(header.Key))
                         {
+                            hasCustomHeaders = true;
                             SetHeader(message, header.Key, header.Value);
                         }
                     }
+
+                    // A key in RequestOptions.Headers is never sent to another API.
+                    headers.Remove("x-api-key");
                 }
 
                 if (idempotencyKey is not null)
                 {
-                    SetHeader(message, "Idempotency-Key", idempotencyKey);
+                    headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
                 }
 
-
-                // A key in DefaultHeaders or RequestOptions.Headers is never sent to another API.
-                message.Headers.Remove("x-api-key");
                 switch (request.Auth)
                 {
                     case AuthKind.ApiKey:
@@ -522,16 +536,32 @@ namespace Didit.Internal
                             throw new DiditException("Refusing to send the API key to an origin other than the configured base URL.");
                         }
 
-                        SetHeader(message, "x-api-key", settings.ApiKey!);
+                        headers.TryAddWithoutValidation("x-api-key", settings.ApiKey!);
                         break;
                     case AuthKind.AccountToken:
-                        SetHeader(message, "Authorization", "Bearer " + settings.AccountToken);
+                        if (hasCustomHeaders)
+                        {
+                            SetHeader(message, "Authorization", "Bearer " + settings.AccountToken);
+                        }
+                        else
+                        {
+                            headers.TryAddWithoutValidation("Authorization", "Bearer " + settings.AccountToken);
+                        }
+
                         break;
                 }
 
                 if (request.Body is not null)
                 {
-                    message.Content = await request.Body.CreateContentAsync(cancellationToken).ConfigureAwait(false);
+                    var syncContent = request.Body.TryCreateContentSync();
+                    if (syncContent is not null)
+                    {
+                        message.Content = syncContent;
+                    }
+                    else
+                    {
+                        pendingBody = request.Body;
+                    }
                 }
 
                 return message;
@@ -558,21 +588,67 @@ namespace Didit.Internal
 
         private static IReadOnlyDictionary<string, IReadOnlyList<string>> CollectHeaders(HttpResponseMessage response)
         {
-            var headers = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+#if NET8_0_OR_GREATER
+            var responseHeaders = response.Headers.NonValidated;
+            var contentHeaders = response.Content?.Headers.NonValidated;
+            var total = responseHeaders.Count + (contentHeaders?.Count ?? 0);
+            if (total == 0)
+            {
+                return EmptyHeaders;
+            }
+
+            var headers = new Dictionary<string, IReadOnlyList<string>>(total, StringComparer.OrdinalIgnoreCase);
+            foreach (var header in responseHeaders)
+            {
+                headers[header.Key] = ToValues(header.Value);
+            }
+
+            if (contentHeaders is { } content)
+            {
+                foreach (var header in content)
+                {
+                    headers[header.Key] = ToValues(header.Value);
+                }
+            }
+
+            return headers;
+
+            static IReadOnlyList<string> ToValues(System.Net.Http.Headers.HeaderStringValues values)
+            {
+                if (values.Count == 1)
+                {
+                    foreach (var single in values)
+                    {
+                        return new[] { single };
+                    }
+                }
+
+                var result = new string[values.Count];
+                var index = 0;
+                foreach (var item in values)
+                {
+                    result[index++] = item;
+                }
+
+                return result;
+            }
+#else
+            Dictionary<string, IReadOnlyList<string>>? headers = null;
             foreach (var header in response.Headers)
             {
-                headers[header.Key] = header.Value.ToList();
+                (headers ??= new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase))[header.Key] = header.Value.ToArray();
             }
 
             if (response.Content is not null)
             {
                 foreach (var header in response.Content.Headers)
                 {
-                    headers[header.Key] = header.Value.ToList();
+                    (headers ??= new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase))[header.Key] = header.Value.ToArray();
                 }
             }
 
-            return headers;
+            return headers ?? EmptyHeaders;
+#endif
         }
 
         private static string? FindRequestId(IReadOnlyDictionary<string, IReadOnlyList<string>> headers)
@@ -593,17 +669,48 @@ namespace Didit.Internal
 
         private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
 
-        private sealed class ResolvedSettings
+        private readonly struct RawHttpResult
         {
-            public Uri BaseUrl { get; set; } = DiditClientOptions.DefaultBaseUrl;
+            public RawHttpResult(int status, IReadOnlyDictionary<string, IReadOnlyList<string>> headers, string? requestId, byte[] body)
+            {
+                Status = status;
+                Headers = headers;
+                RequestId = requestId;
+                Body = body;
+            }
 
-            public string? ApiKey { get; set; }
+            public int Status { get; }
 
-            public string? AccountToken { get; set; }
+            public IReadOnlyDictionary<string, IReadOnlyList<string>> Headers { get; }
 
-            public string? OrganizationId { get; set; }
+            public string? RequestId { get; }
 
-            public string? ApplicationId { get; set; }
+            public byte[] Body { get; }
+        }
+
+        private readonly struct ResolvedSettings
+        {
+            public ResolvedSettings(Uri baseUrl, string baseUrlPrefix, string? apiKey, string? accountToken, string? organizationId, string? applicationId)
+            {
+                BaseUrl = baseUrl;
+                BaseUrlPrefix = baseUrlPrefix;
+                ApiKey = apiKey;
+                AccountToken = accountToken;
+                OrganizationId = organizationId;
+                ApplicationId = applicationId;
+            }
+
+            public Uri BaseUrl { get; }
+
+            public string BaseUrlPrefix { get; }
+
+            public string? ApiKey { get; }
+
+            public string? AccountToken { get; }
+
+            public string? OrganizationId { get; }
+
+            public string? ApplicationId { get; }
         }
 
         private static class SharedRandom
