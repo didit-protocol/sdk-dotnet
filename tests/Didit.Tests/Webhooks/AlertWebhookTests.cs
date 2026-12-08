@@ -250,6 +250,7 @@ namespace Didit.Tests.Webhooks
         [InlineData("cc7ffb2bf68c8282dca23ee1bb26697a68a759fb851fc48e5e355659ec316f740")]
         [InlineData("zz7ffb2bf68c8282dca23ee1bb26697a68a759fb851fc48e5e355659ec316f74")]
         [InlineData("sha256=cc7ffb2bf68c8282dca23ee1bb26697a68a759fb851fc48e5e355659ec316f74")]
+        [InlineData("   ")]
         public void MalformedSignatureIsInvalid(string signature)
         {
             var body = AlertExamples.All["alert.verification.in_review"];
@@ -261,7 +262,6 @@ namespace Didit.Tests.Webhooks
         [Theory]
         [InlineData(null)]
         [InlineData("")]
-        [InlineData("   ")]
         public void MissingSignatureIsReported(string? signature)
         {
             var body = AlertExamples.All["alert.test"];
@@ -298,6 +298,8 @@ namespace Didit.Tests.Webhooks
         [InlineData("1795594502.0")]
         [InlineData("1795594502e0")]
         [InlineData("99999999999999999999")]
+        [InlineData("   ")]
+        [InlineData("1795594502\n")]
         public void MissingOrMalformedTimestampIsReported(string? timestamp)
         {
             var body = AlertExamples.All["alert.test"];
@@ -415,15 +417,42 @@ namespace Didit.Tests.Webhooks
             Assert.Null(alert.Title);
         }
 
-        [Fact]
-        public void MissingWebhookTypeIsAnUnknownAlert()
+        [Theory]
+        [InlineData("{\"data\":\"x\"}")]
+        [InlineData("{\"webhook_type\":null}")]
+        [InlineData("{\"webhook_type\":7}")]
+        public void BodyWithoutAStringWebhookTypeIsInvalidPayload(string body)
         {
-            const string Body = "{\"data\":\"x\"}";
+            Assert.Equal(WebhookVerificationReason.InvalidPayload, Reason(() => VerifyAlertAt(body, AlertHeaders(body))));
+        }
 
-            var alert = Assert.IsType<UnknownAlert>(VerifyAlertAt(Body, AlertHeaders(Body)));
+        [Fact]
+        public void PaddedTimestampIsRejectedEvenWhenTheTrimmedValueIsSigned()
+        {
+            var body = AlertExamples.All["alert.test"];
+            foreach (var padded in new[] { " " + Text(SignedAt), Text(SignedAt) + " ", "\t" + Text(SignedAt) })
+            {
+                var headers = AlertHeaders(body);
+                headers["X-Timestamp"] = padded;
 
-            Assert.Equal(string.Empty, alert.WebhookType);
-            Assert.Null(alert.Data);
+                Assert.Equal(WebhookVerificationReason.MissingTimestamp, Reason(() => VerifyAlertAt(body, headers)));
+                Assert.Equal(WebhookVerificationReason.MissingTimestamp, Reason(() => DiditWebhooks.VerifyAlert(body, headers, Secret, TimeSpan.FromDays(36500))));
+            }
+        }
+
+        [Fact]
+        public void PaddedSignatureIsRejectedEvenWhenTheTrimmedValueMatches()
+        {
+            var body = AlertExamples.All["alert.test"];
+            var signature = AlertSignature(body, SignedAt);
+            foreach (var padded in new[] { " " + signature, signature + " ", signature + "\r\n" })
+            {
+                var headers = AlertHeaders(body);
+                headers["X-Signature-V2"] = padded;
+
+                Assert.Equal(WebhookVerificationReason.InvalidSignature, Reason(() => VerifyAlertAt(body, headers)));
+                Assert.Equal(WebhookVerificationReason.InvalidSignature, Reason(() => DiditWebhooks.VerifyAlert(body, headers, Secret, TimeSpan.FromDays(36500))));
+            }
         }
 
         [Fact]
@@ -506,11 +535,12 @@ namespace Didit.Tests.Webhooks
         }
 
         [Fact]
-        public void NegativeToleranceThrows()
+        public void NegativeToleranceIsAConfigurationError()
         {
             var body = AlertExamples.All["alert.test"];
 
-            Assert.Throws<ArgumentOutOfRangeException>(() => VerifyAlertAt(body, AlertHeaders(body), tolerance: TimeSpan.FromSeconds(-1)));
+            Assert.Throws<ConfigurationException>(() => VerifyAlertAt(body, AlertHeaders(body), tolerance: TimeSpan.FromSeconds(-1)));
+            Assert.Throws<ConfigurationException>(() => DiditWebhooks.VerifyAlert(body, new Dictionary<string, string>(), Secret, TimeSpan.FromSeconds(-1)));
         }
 
         private static string AlertSignature(string body, long timestamp, string secret = Secret) => Hmac(secret, Text(timestamp) + "." + body);

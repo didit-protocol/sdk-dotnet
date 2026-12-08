@@ -236,7 +236,8 @@ Receivers: [ASP.NET Core minimal API](examples/WebhookMinimalApi) and [ASP.NET C
 Team alerts (`alert.*`, configured in Organization settings > Team notifications) are signed differently from the webhooks above, so verify them with `DiditWebhooks.VerifyAlert`, never with `Verify`. Their `X-Signature-V2` is the hex HMAC-SHA256 of `X-Timestamp`, a period and the raw body bytes, keyed with the full signing secret including `whsec_`.
 
 - Pass the raw body bytes: the signature covers the exact bytes, so a re-encoded body fails.
-- `X-Timestamp` must be within `tolerance` (5 minutes) of now; it is checked before the signature, and the body is parsed only after the signature matches.
+- Headers are checked exactly as received, before the body is touched: `X-Timestamp` must be ASCII digits within `tolerance` (5 minutes) of now, and `X-Signature-V2` exactly 64 lowercase hex characters. The body is parsed only after the signature matches, and must be a JSON object with a string `webhook_type`.
+- A negative `tolerance` or an empty secret throws `ConfigurationException`.
 - Failures throw `WebhookVerificationException` with the same reasons (`missing_timestamp`, `timestamp_out_of_tolerance`, `missing_signature`, `invalid_signature`, `invalid_payload`). Answer a failed check with `400`: Didit marks a destination that answers `401`, `403`, `404` or `410` for reconnection.
 - Rotating the secret replaces it at once, with no previous-secret signature: deploy the new secret immediately.
 - Retries carry the same `AlertId`: use it to ignore duplicates, and answer within 5 seconds.
@@ -244,15 +245,19 @@ Team alerts (`alert.*`, configured in Organization settings > Team notifications
 Alerts: `VerificationInReviewAlert`, `BusinessVerificationInReviewAlert`, `TransactionHeldAlert`, `AmlMonitoringHitAlert`, `BillingLowBalanceAlert`, `BillingBankConnectionsEndingAlert`, `BillingAutorefillFailedAlert` (`Paused`), `BillingBackupCardChargedAlert`, `WebhookDeliveryFailingAlert`, `ServiceDegradedAlert` and `ServiceRecoveredAlert` (both `ServiceStatusAlert`, with the incident's `Service`, `Status`, `IncidentId`, `StartedAt`, `ResolvedAt`, `DurationMinutes` and more), `TestAlert`, and `UnknownAlert` for any other type. Every alert has `WebhookType`, `AlertId`, `CreatedAt`, `Severity`, `Organization`, `Title`, `Subtitle`, `Data` (`Event`, `Label`, `Value` and the raw `data` object), `Url` and the raw `Payload`.
 
 ```csharp
+// Map the route only when the secret is configured, and cap the body size (see the example for ReadBodyAsync).
 app.MapPost("/webhooks/didit-alerts", async (HttpRequest request) =>
 {
-    using var buffer = new MemoryStream();
-    await request.Body.CopyToAsync(buffer);
+    var body = await ReadBodyAsync(request); // null when larger than 256 KiB
+    if (body is null)
+    {
+        return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+    }
 
     DiditAlert alert;
     try
     {
-        alert = DiditWebhooks.VerifyAlert(buffer.ToArray(), name => request.Headers[name].FirstOrDefault(), alertSecret);
+        alert = DiditWebhooks.VerifyAlert(body, name => request.Headers[name].FirstOrDefault(), alertSecret);
     }
     catch (WebhookVerificationException)
     {
