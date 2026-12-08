@@ -27,6 +27,23 @@ _LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
 _BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 
 
+# Keep the API's field semantics in IntelliSense while describing provider-dependent
+# behavior generically. These substitutions apply only to documentation, never wire values.
+_SCREENING_COPY = {
+    "an Elliptic or Chainalysis BYOK connection": "a supported BYOK connection",
+    "a connected TRM Labs account": "a supported connected provider account",
+    " (e.g. `merklescience`, `crystal`)": "",
+    "Merkle Science grades": "One provider grades",
+    "For Merkle Science these": "For some providers these",
+    "For Merkle Science it": "For some providers it",
+    "Always `null` for Merkle Science, which reports": "Null for providers that report",
+    "Always `true` for Merkle Science, whose connections are": "True for providers whose connections are",
+    " (Merkle Science returns an integer 0-5)": "",
+    " (`crystal`, `chainalysis`, `elliptic` or `trmlabs`)": "",
+    ", for example `Your Crystal account has reached its call limit. Raise the limit with Crystal to screen with it again.`": ".",
+}
+
+
 def xml_escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -36,6 +53,8 @@ def doc_text(text: str | None) -> list[str]:
     if not text:
         return []
     text = text.replace("\r\n", "\n").strip()
+    for original, public in _SCREENING_COPY.items():
+        text = text.replace(original, public)
     text = xml_escape(text)
     text = _CODE_RE.sub(lambda m: f"<c>{m.group(1)}</c>", text)
     text = _LINK_RE.sub(lambda m: f'<see href="{m.group(2)}">{m.group(1)}</see>', text)

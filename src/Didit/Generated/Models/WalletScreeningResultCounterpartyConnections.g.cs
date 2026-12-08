@@ -36,7 +36,7 @@ namespace Didit
         public Optional<string?> EntitySubtype { get; set; }
 
         /// <summary>
-        /// Lowercase and provider-dependent. For Merkle Science it is the address's own 0-5 risk grade (<c>no_risk</c>, <c>low</c>, <c>medium_low</c>, <c>medium</c>, <c>high</c>, <c>critical</c>), raised to <c>high</c> when the entity's category is high risk; it is not a separate grade of the entity.
+        /// Lowercase and provider-dependent. For some providers it is the address's own 0-5 risk grade (<c>no_risk</c>, <c>low</c>, <c>medium_low</c>, <c>medium</c>, <c>high</c>, <c>critical</c>), raised to <c>high</c> when the entity's category is high risk; it is not a separate grade of the entity.
         /// </summary>
         [JsonPropertyName("risk_level")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -85,7 +85,7 @@ namespace Didit
         public Optional<double> Percentage { get; set; }
 
         /// <summary>
-        /// Always <c>true</c> for Merkle Science, whose connections are attributions rather than counterparties.
+        /// True for providers whose connections are attributions rather than counterparties.
         /// </summary>
         [JsonPropertyName("is_direct")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

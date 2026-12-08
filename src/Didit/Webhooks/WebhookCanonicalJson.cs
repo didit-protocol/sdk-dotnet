@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
@@ -17,16 +18,47 @@ namespace Didit.Internal
         // Python's json module has no fixed depth limit; System.Text.Json defaults to 64.
         public static readonly JsonDocumentOptions DocumentOptions = new() { MaxDepth = 512 };
 
+        public static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 512 };
+
         private const string HexDigits = "0123456789abcdef";
 
         private static readonly char[] ExponentChars = { 'E', 'e' };
 
         public static string Canonicalize(JsonElement value)
         {
-            var builder = new StringBuilder();
-            Write(builder, value);
-            return builder.ToString();
+            var sink = new StringBuilderSink(new StringBuilder(256));
+            Write(ref sink, value);
+            return sink.ToString();
         }
+
+#if NET8_0_OR_GREATER
+        /// <summary>
+        /// Writes canonical JSON directly as UTF-8 into a pooled buffer, returning the rented array and written byte count.
+        /// Callers must return the rented array to <see cref="ArrayPool{T}.Shared"/>.
+        /// </summary>
+        public static bool TryCanonicalizeToPooledUtf8(JsonElement value, out byte[] buffer, out int length)
+        {
+            var writer = new PooledUtf8Writer(512);
+            try
+            {
+                Write(ref writer, value);
+                buffer = writer.Detach(out length);
+                return true;
+            }
+            catch (JsonException)
+            {
+                writer.Dispose();
+                buffer = Array.Empty<byte>();
+                length = 0;
+                return false;
+            }
+            catch
+            {
+                writer.Dispose();
+                throw;
+            }
+        }
+#endif
 
         /// <summary>Compares strings by Unicode code point, the order of Python's <c>sorted()</c> on <c>str</c>.</summary>
         public static int CompareCodePoints(string left, string right)
@@ -120,130 +152,286 @@ namespace Didit.Internal
             return builder.ToString();
         }
 
-        private static void Write(StringBuilder builder, JsonElement value)
+        private static void Write<TSink>(ref TSink sink, JsonElement value)
+            where TSink : struct, ICanonicalSink
         {
             switch (value.ValueKind)
             {
                 case JsonValueKind.Object:
-                    WriteObject(builder, value);
+                    WriteObject(ref sink, value);
                     break;
                 case JsonValueKind.Array:
-                    builder.Append('[');
+                    sink.WriteAsciiChar('[');
                     var first = true;
                     foreach (var item in value.EnumerateArray())
                     {
                         if (!first)
                         {
-                            builder.Append(',');
+                            sink.WriteAsciiChar(',');
                         }
 
                         first = false;
-                        Write(builder, item);
+                        Write(ref sink, item);
                     }
 
-                    builder.Append(']');
+                    sink.WriteAsciiChar(']');
                     break;
                 case JsonValueKind.String:
-                    WriteString(builder, ReadString(value));
+                    WriteString(ref sink, ReadString(value));
                     break;
                 case JsonValueKind.Number:
-                    builder.Append(FormatNumber(value.GetRawText()));
+                    sink.WriteAscii(FormatNumber(value.GetRawText()));
                     break;
                 case JsonValueKind.True:
-                    builder.Append("true");
+                    sink.WriteAscii("true");
                     break;
                 case JsonValueKind.False:
-                    builder.Append("false");
+                    sink.WriteAscii("false");
                     break;
                 case JsonValueKind.Null:
-                    builder.Append("null");
+                    sink.WriteAscii("null");
                     break;
                 default:
                     throw new ArgumentException("The JSON value is undefined.", nameof(value));
             }
         }
 
-        private static void WriteObject(StringBuilder builder, JsonElement value)
+        private static void WriteObject<TSink>(ref TSink sink, JsonElement value)
+            where TSink : struct, ICanonicalSink
         {
-            // Duplicate keys keep the last value, like a Python dict.
-            var properties = new List<KeyValuePair<string, JsonElement>>();
-            var positions = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var property in value.EnumerateObject())
-            {
-                var name = ReadName(property);
-                if (positions.TryGetValue(name, out var position))
-                {
-                    properties[position] = new KeyValuePair<string, JsonElement>(name, property.Value);
-                }
-                else
-                {
-                    positions[name] = properties.Count;
-                    properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
-                }
-            }
-
-            properties.Sort((left, right) => CompareCodePoints(left.Key, right.Key));
-
-            builder.Append('{');
+            var properties = CollectSortedProperties(value);
+            sink.WriteAsciiChar('{');
             for (var i = 0; i < properties.Count; i++)
             {
                 if (i > 0)
                 {
-                    builder.Append(',');
+                    sink.WriteAsciiChar(',');
                 }
 
-                WriteString(builder, properties[i].Key);
-                builder.Append(':');
-                Write(builder, properties[i].Value);
+                WriteString(ref sink, properties[i].Key);
+                sink.WriteAsciiChar(':');
+                Write(ref sink, properties[i].Value);
             }
 
-            builder.Append('}');
+            sink.WriteAsciiChar('}');
         }
 
-        private static void WriteString(StringBuilder builder, string value)
+        private static List<KeyValuePair<string, JsonElement>> CollectSortedProperties(JsonElement value)
         {
-            builder.Append('"');
-            foreach (var c in value)
+            // Duplicate keys keep the last value, like a Python dict.
+            var properties = new List<KeyValuePair<string, JsonElement>>();
+            Dictionary<string, int>? positions = null;
+            foreach (var property in value.EnumerateObject())
             {
+                var name = ReadName(property);
+                if (positions is not null)
+                {
+                    if (positions.TryGetValue(name, out var position))
+                    {
+                        properties[position] = new KeyValuePair<string, JsonElement>(name, property.Value);
+                    }
+                    else
+                    {
+                        positions[name] = properties.Count;
+                        properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
+                    }
+                }
+                else
+                {
+                    var found = -1;
+                    for (var i = 0; i < properties.Count; i++)
+                    {
+                        if (string.Equals(properties[i].Key, name, StringComparison.Ordinal))
+                        {
+                            found = i;
+                            break;
+                        }
+                    }
+
+                    if (found >= 0)
+                    {
+                        properties[found] = new KeyValuePair<string, JsonElement>(name, property.Value);
+                    }
+                    else
+                    {
+                        properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
+                        if (properties.Count > 8)
+                        {
+                            positions = new Dictionary<string, int>(properties.Count * 2, StringComparer.Ordinal);
+                            for (var i = 0; i < properties.Count; i++)
+                            {
+                                positions[properties[i].Key] = i;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (properties.Count > 1)
+            {
+                properties.Sort((left, right) => CompareCodePoints(left.Key, right.Key));
+            }
+
+            return properties;
+        }
+
+        private static void WriteString<TSink>(ref TSink sink, string value)
+            where TSink : struct, ICanonicalSink
+        {
+            sink.WriteAsciiChar('"');
+            var start = 0;
+            for (var i = 0; i < value.Length; i++)
+            {
+                var c = value[i];
+                if (c >= ' ' && c != '"' && c != '\\')
+                {
+                    continue;
+                }
+
+                if (i > start)
+                {
+                    sink.WriteSegment(value, start, i - start);
+                }
+
                 switch (c)
                 {
                     case '"':
-                        builder.Append("\\\"");
+                        sink.WriteAscii("\\\"");
                         break;
                     case '\\':
-                        builder.Append("\\\\");
+                        sink.WriteAscii("\\\\");
                         break;
                     case '\n':
-                        builder.Append("\\n");
+                        sink.WriteAscii("\\n");
                         break;
                     case '\r':
-                        builder.Append("\\r");
+                        sink.WriteAscii("\\r");
                         break;
                     case '\t':
-                        builder.Append("\\t");
+                        sink.WriteAscii("\\t");
                         break;
                     case '\b':
-                        builder.Append("\\b");
+                        sink.WriteAscii("\\b");
                         break;
                     case '\f':
-                        builder.Append("\\f");
+                        sink.WriteAscii("\\f");
                         break;
                     default:
-                        if (c < ' ')
-                        {
-                            builder.Append("\\u00").Append(HexDigits[c >> 4]).Append(HexDigits[c & 0xF]);
-                        }
-                        else
-                        {
-                            builder.Append(c);
-                        }
-
+                        sink.WriteAscii("\\u00");
+                        sink.WriteAsciiChar(HexDigits[c >> 4]);
+                        sink.WriteAsciiChar(HexDigits[c & 0xF]);
                         break;
+                }
+
+                start = i + 1;
+            }
+
+            if (start < value.Length)
+            {
+                sink.WriteSegment(value, start, value.Length - start);
+            }
+
+            sink.WriteAsciiChar('"');
+        }
+
+        private interface ICanonicalSink
+        {
+            void WriteAsciiChar(char c);
+
+            void WriteAscii(string text);
+
+            void WriteSegment(string text, int start, int length);
+        }
+
+        private readonly struct StringBuilderSink : ICanonicalSink
+        {
+            private readonly StringBuilder _builder;
+
+            public StringBuilderSink(StringBuilder builder) => _builder = builder;
+
+            public void WriteAsciiChar(char c) => _builder.Append(c);
+
+            public void WriteAscii(string text) => _builder.Append(text);
+
+            public void WriteSegment(string text, int start, int length) => _builder.Append(text, start, length);
+
+            public override string ToString() => _builder.ToString();
+        }
+
+#if NET8_0_OR_GREATER
+        private struct PooledUtf8Writer : ICanonicalSink
+        {
+            private byte[] _buffer;
+            private int _length;
+
+            public PooledUtf8Writer(int initialCapacity)
+            {
+                _buffer = ArrayPool<byte>.Shared.Rent(initialCapacity);
+                _length = 0;
+            }
+
+            public void WriteAsciiChar(char c)
+            {
+                Ensure(1);
+                _buffer[_length++] = (byte)c;
+            }
+
+            public void WriteAscii(string text)
+            {
+                Ensure(text.Length);
+                for (var i = 0; i < text.Length; i++)
+                {
+                    _buffer[_length++] = (byte)text[i];
                 }
             }
 
-            builder.Append('"');
+            public void WriteSegment(string text, int start, int length)
+            {
+                var chars = text.AsSpan(start, length);
+                var needed = chars.Length <= 256
+                    ? Encoding.UTF8.GetMaxByteCount(chars.Length)
+                    : Encoding.UTF8.GetByteCount(chars);
+                Ensure(needed);
+                _length += Encoding.UTF8.GetBytes(chars, _buffer.AsSpan(_length));
+            }
+
+            public byte[] Detach(out int length)
+            {
+                length = _length;
+                var detached = _buffer;
+                _buffer = Array.Empty<byte>();
+                _length = 0;
+                return detached;
+            }
+
+            public void Dispose()
+            {
+                if (_buffer.Length > 0)
+                {
+                    _buffer.AsSpan(0, _length).Clear();
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = Array.Empty<byte>();
+                    _length = 0;
+                }
+            }
+
+            private void Ensure(int additional)
+            {
+                var needed = _length + additional;
+                if (needed <= _buffer.Length)
+                {
+                    return;
+                }
+
+                var nextSize = Math.Max(_buffer.Length * 2, needed);
+                var next = ArrayPool<byte>.Shared.Rent(nextSize);
+                Buffer.BlockCopy(_buffer, 0, next, 0, _length);
+                _buffer.AsSpan(0, _length).Clear();
+                ArrayPool<byte>.Shared.Return(_buffer);
+                _buffer = next;
+            }
         }
+#endif
 
         private static string ReadString(JsonElement value)
         {

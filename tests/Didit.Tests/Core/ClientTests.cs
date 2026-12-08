@@ -1,8 +1,13 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
+using Didit.Internal;
 using Didit.Tests.Support;
 using Xunit;
 
@@ -209,6 +214,20 @@ namespace Didit.Tests.Core
         }
 
         [Fact]
+        public async Task A_credential_echoed_as_request_id_is_redacted_from_errors_and_logs()
+        {
+            var lines = new List<string>();
+            var handler = new MockHttpHandler();
+            handler.Enqueue(401, "{", headers: new Dictionary<string, string> { ["X-Request-Id"] = TestClients.ApiKey });
+            using var client = TestClients.Create(handler, o => o.Logger = lines.Add);
+
+            var error = await Assert.ThrowsAsync<AuthenticationException>(() => client.Sessions.ListAsync());
+
+            Assert.Equal("[redacted]", error.RequestId);
+            Assert.DoesNotContain(TestClients.ApiKey, Assert.Single(lines));
+        }
+
+        [Fact]
         public async Task Debug_logger_gets_method_path_status_and_request_id_but_no_secrets_or_bodies()
         {
             var lines = new List<string>();
@@ -224,6 +243,90 @@ namespace Didit.Tests.Core
             Assert.DoesNotContain(TestClients.ApiKey, line);
             Assert.DoesNotContain("user-42", line);
             Assert.DoesNotContain("secret-workflow", line);
+        }
+
+        [Fact]
+        public async Task Headerless_response_headers_are_read_only_across_clients()
+        {
+            using var firstClient = new DiditClient(new DiditClientOptions
+            {
+                ApiKey = TestClients.ApiKey,
+                HttpClient = new HttpClient(new HeaderlessNoContentHandler()),
+            });
+            using var secondClient = new DiditClient(new DiditClientOptions
+            {
+                ApiKey = TestClients.ApiKey,
+                HttpClient = new HttpClient(new HeaderlessNoContentHandler()),
+            });
+
+            var first = await firstClient.WithRawResponse.Webhooks.Destinations.DeleteAsync("d-1");
+            Assert.Empty(first.Headers);
+
+            var generic = Assert.IsAssignableFrom<IDictionary<string, IReadOnlyList<string>>>(first.Headers);
+            Assert.Throws<NotSupportedException>(() => generic.Add("X-Request-Id", new[] { "poisoned" }));
+            Assert.Throws<NotSupportedException>(() => generic["X-Request-Id"] = new[] { "poisoned" });
+
+            var nonGeneric = Assert.IsAssignableFrom<IDictionary>(first.Headers);
+            Assert.Throws<NotSupportedException>(() => nonGeneric.Add("X-Request-Id", new[] { "poisoned" }));
+
+            var second = await secondClient.WithRawResponse.Webhooks.Destinations.DeleteAsync("d-2");
+            Assert.Empty(second.Headers);
+            Assert.Null(second.RequestId);
+            Assert.Null(second.GetHeader("X-Request-Id"));
+        }
+
+        [Fact]
+        public async Task Environment_debug_logger_resolves_console_error_dynamically_after_redirection_and_disposal()
+        {
+            using var firstBuffer = new MemoryStream();
+            var firstWriter = new StreamWriter(firstBuffer);
+            using var secondWriter = new StringWriter();
+            var originalError = Console.Error;
+            try
+            {
+                Console.SetError(firstWriter);
+                var handler = new MockHttpHandler();
+                handler.Enqueue(200, "{}", headers: new Dictionary<string, string> { ["X-Request-Id"] = "req_stderr" });
+                using var httpClient = new HttpClient(handler);
+                var options = new DiditClientOptions
+                {
+                    ApiKey = TestClients.ApiKey,
+                    HttpClient = httpClient,
+                };
+                var pipeline = new HttpPipeline(options, httpClient, debugFromEnvironment: true);
+
+                Console.SetError(secondWriter);
+                firstWriter.Dispose();
+
+                var response = await pipeline.SendNoContentAsync(new ApiRequest(HttpMethod.Get, "/v3/session/"), null, default);
+
+                Assert.Equal(200, response.StatusCode);
+                var output = secondWriter.ToString();
+                Assert.Contains("didit: GET /v3/session/ -> 200", output);
+                Assert.Contains("req_stderr", output);
+            }
+            finally
+            {
+                Console.SetError(originalError);
+                firstWriter.Dispose();
+            }
+        }
+
+        private sealed class HeaderlessNoContentHandler : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent) { Content = new HeaderlessEmptyContent() });
+
+            private sealed class HeaderlessEmptyContent : HttpContent
+            {
+                protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => Task.CompletedTask;
+
+                protected override bool TryComputeLength(out long length)
+                {
+                    length = 0;
+                    return false;
+                }
+            }
         }
     }
 }

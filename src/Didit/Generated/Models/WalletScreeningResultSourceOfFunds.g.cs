@@ -57,7 +57,7 @@ namespace Didit
         public Optional<string?> EntitySubtype { get; set; }
 
         /// <summary>
-        /// Number of hops to the entity (1 for a direct counterparty), when the provider reports one. Always <c>null</c> for Merkle Science, which reports only whether exposure is direct or indirect: use <c>exposure_type</c>.
+        /// Number of hops to the entity (1 for a direct counterparty), when the provider reports one. Null for providers that report only whether exposure is direct or indirect: use <c>exposure_type</c>.
         /// </summary>
         [JsonPropertyName("hops")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

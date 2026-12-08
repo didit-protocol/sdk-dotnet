@@ -1,3 +1,4 @@
+using System;
 using System.Security.Cryptography;
 #if !NET8_0_OR_GREATER
 using System.Runtime.CompilerServices;
@@ -8,7 +9,7 @@ namespace Didit.Internal
     /// <summary>HMAC-SHA256, strict hex decoding and constant-time comparison for webhook signatures.</summary>
     internal static class WebhookCrypto
     {
-        private const int SignatureLength = 32;
+        internal const int SignatureLength = 32;
 
         public static byte[] HmacSha256(byte[] key, byte[] data)
         {
@@ -19,6 +20,37 @@ namespace Didit.Internal
             return hmac.ComputeHash(data);
 #endif
         }
+
+#if NET8_0_OR_GREATER
+        public static void ComputeHmacSha256(ReadOnlySpan<byte> key, ReadOnlySpan<byte> data, Span<byte> destination) =>
+            HMACSHA256.HashData(key, data, destination);
+
+        public static bool TryParseSignature(ReadOnlySpan<char> value, Span<byte> destination)
+        {
+            value = value.Trim();
+            if (value.Length != SignatureLength * 2)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < SignatureLength; i++)
+            {
+                var high = HexValue(value[2 * i]);
+                var low = HexValue(value[(2 * i) + 1]);
+                if (high < 0 || low < 0)
+                {
+                    return false;
+                }
+
+                destination[i] = (byte)((high << 4) | low);
+            }
+
+            return true;
+        }
+
+        public static bool Matches(ReadOnlySpan<byte> computed, ReadOnlySpan<byte> expected) =>
+            computed.Length == expected.Length && CryptographicOperations.FixedTimeEquals(computed, expected);
+#endif
 
         /// <summary>
         /// Decodes a signature header. Only a 64-character lowercase hex value is well formed; anything else
@@ -31,6 +63,10 @@ namespace Didit.Internal
                 return null;
             }
 
+#if NET8_0_OR_GREATER
+            var bytes = new byte[SignatureLength];
+            return TryParseSignature(value.AsSpan(), bytes) ? bytes : null;
+#else
             value = value.Trim();
             if (value.Length != SignatureLength * 2)
             {
@@ -51,6 +87,7 @@ namespace Didit.Internal
             }
 
             return bytes;
+#endif
         }
 
         /// <summary>Compares a computed signature with a decoded header value in constant time.</summary>

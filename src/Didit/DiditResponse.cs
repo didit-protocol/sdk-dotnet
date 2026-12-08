@@ -45,6 +45,12 @@ namespace Didit
             Data = data;
         }
 
+        internal DiditResponse(int statusCode, IReadOnlyDictionary<string, IReadOnlyList<string>> headers, string? requestId, byte[] body, T data)
+            : base(statusCode, headers, requestId, body)
+        {
+            Data = data;
+        }
+
         /// <summary>The parsed body.</summary>
         public T Data { get; }
     }
