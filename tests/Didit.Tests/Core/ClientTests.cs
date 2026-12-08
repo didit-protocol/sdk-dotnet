@@ -1,8 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Didit.Internal;
 using Didit.Tests.Support;
 using Xunit;
 
@@ -238,6 +241,69 @@ namespace Didit.Tests.Core
             Assert.DoesNotContain(TestClients.ApiKey, line);
             Assert.DoesNotContain("user-42", line);
             Assert.DoesNotContain("secret-workflow", line);
+        }
+
+        [Fact]
+        public async Task Headerless_response_headers_are_read_only_across_clients()
+        {
+            var firstHandler = new MockHttpHandler();
+            firstHandler.Enqueue(204);
+            var secondHandler = new MockHttpHandler();
+            secondHandler.Enqueue(204);
+            using var firstClient = TestClients.Create(firstHandler);
+            using var secondClient = TestClients.Create(secondHandler);
+
+            var first = await firstClient.WithRawResponse.Webhooks.Destinations.DeleteAsync("d-1");
+            Assert.Empty(first.Headers);
+
+            var generic = Assert.IsAssignableFrom<IDictionary<string, IReadOnlyList<string>>>(first.Headers);
+            Assert.Throws<NotSupportedException>(() => generic.Add("X-Request-Id", new[] { "poisoned" }));
+            Assert.Throws<NotSupportedException>(() => generic["X-Request-Id"] = new[] { "poisoned" });
+
+            var nonGeneric = Assert.IsAssignableFrom<IDictionary>(first.Headers);
+            Assert.Throws<NotSupportedException>(() => nonGeneric.Add("X-Request-Id", new[] { "poisoned" }));
+
+            var second = await secondClient.WithRawResponse.Webhooks.Destinations.DeleteAsync("d-2");
+            Assert.Empty(second.Headers);
+            Assert.Null(second.RequestId);
+            Assert.Null(second.GetHeader("X-Request-Id"));
+        }
+
+        [Fact]
+        public async Task Environment_debug_logger_resolves_console_error_dynamically_after_redirection_and_disposal()
+        {
+            using var firstBuffer = new MemoryStream();
+            var firstWriter = new StreamWriter(firstBuffer);
+            using var secondWriter = new StringWriter();
+            var originalError = Console.Error;
+            try
+            {
+                Console.SetError(firstWriter);
+                var handler = new MockHttpHandler();
+                handler.Enqueue(200, "{}", headers: new Dictionary<string, string> { ["X-Request-Id"] = "req_stderr" });
+                using var httpClient = new HttpClient(handler);
+                var options = new DiditClientOptions
+                {
+                    ApiKey = TestClients.ApiKey,
+                    HttpClient = httpClient,
+                };
+                var pipeline = new HttpPipeline(options, httpClient, debugFromEnvironment: true);
+
+                Console.SetError(secondWriter);
+                firstWriter.Dispose();
+
+                var response = await pipeline.SendNoContentAsync(new ApiRequest(HttpMethod.Get, "/v3/session/"), null, default);
+
+                Assert.Equal(200, response.StatusCode);
+                var output = secondWriter.ToString();
+                Assert.Contains("didit: GET /v3/session/ -> 200", output);
+                Assert.Contains("req_stderr", output);
+            }
+            finally
+            {
+                Console.SetError(originalError);
+                firstWriter.Dispose();
+            }
         }
     }
 }
