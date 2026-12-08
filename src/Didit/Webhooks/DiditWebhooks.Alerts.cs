@@ -149,7 +149,7 @@ namespace Didit
         /// formed and the timestamp is fresh: a malformed header is rejected before the body is encoded, copied or hashed.
         /// </summary>
         private static DiditAlert VerifyAlertCore(
-            byte[]? rawBytes,
+            byte[]? rawBody,
             string? rawText,
             Func<string, string?> getHeader,
             IReadOnlyList<string> secrets,
@@ -162,9 +162,9 @@ namespace Didit
                 throw new ConfigurationException("The webhook tolerance must not be negative.");
             }
 
-            if (rawBytes is null && rawText is null)
+            if (rawBody is null && rawText is null)
             {
-                throw new ArgumentNullException("rawBody");
+                throw new ArgumentNullException(nameof(rawBody));
             }
 
             NotNull(getHeader, nameof(getHeader));
@@ -202,11 +202,11 @@ namespace Didit
             }
 
             // 4. The HMAC of "<X-Timestamp>.<raw body>", compared in constant time against every secret.
-            var rawBody = rawBytes ?? Encoding.UTF8.GetBytes(rawText!);
+            var body = rawBody ?? Encoding.UTF8.GetBytes(rawText!);
             var prefix = Encoding.ASCII.GetBytes(timestampHeader + ".");
-            var message = new byte[prefix.Length + rawBody.Length];
+            var message = new byte[prefix.Length + body.Length];
             Buffer.BlockCopy(prefix, 0, message, 0, prefix.Length);
-            Buffer.BlockCopy(rawBody, 0, message, prefix.Length, rawBody.Length);
+            Buffer.BlockCopy(body, 0, message, prefix.Length, body.Length);
             var matched = false;
             foreach (var key in keys)
             {
@@ -219,7 +219,7 @@ namespace Didit
             }
 
             // 5. Only now parse the authenticated body. It must be an object with a string webhook_type.
-            var payload = ParseBody(rawBody);
+            var payload = ParseBody(body);
             if (!payload.TryGetProperty("webhook_type", out var webhookType) || webhookType.ValueKind != JsonValueKind.String)
             {
                 throw new WebhookVerificationException(WebhookVerificationReason.InvalidPayload, "The alert body has no string webhook_type.");
