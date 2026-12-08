@@ -2,8 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Didit.Internal;
 using Didit.Tests.Support;
@@ -246,12 +248,16 @@ namespace Didit.Tests.Core
         [Fact]
         public async Task Headerless_response_headers_are_read_only_across_clients()
         {
-            var firstHandler = new MockHttpHandler();
-            firstHandler.Enqueue(204);
-            var secondHandler = new MockHttpHandler();
-            secondHandler.Enqueue(204);
-            using var firstClient = TestClients.Create(firstHandler);
-            using var secondClient = TestClients.Create(secondHandler);
+            using var firstClient = new DiditClient(new DiditClientOptions
+            {
+                ApiKey = TestClients.ApiKey,
+                HttpClient = new HttpClient(new HeaderlessNoContentHandler()),
+            });
+            using var secondClient = new DiditClient(new DiditClientOptions
+            {
+                ApiKey = TestClients.ApiKey,
+                HttpClient = new HttpClient(new HeaderlessNoContentHandler()),
+            });
 
             var first = await firstClient.WithRawResponse.Webhooks.Destinations.DeleteAsync("d-1");
             Assert.Empty(first.Headers);
@@ -304,6 +310,12 @@ namespace Didit.Tests.Core
                 Console.SetError(originalError);
                 firstWriter.Dispose();
             }
+        }
+
+        private sealed class HeaderlessNoContentHandler : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
         }
     }
 }
