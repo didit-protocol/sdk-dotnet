@@ -213,7 +213,7 @@ namespace Didit
         public double? CoordsAccuracy { get; init; }
 
         /// <summary>
-        /// Raw device signals collected for the step.
+        /// The device object the session's client sent for the step. Its keys depend on the client. A device fingerprint inside it (<c>fingerprint_v2</c> or <c>fingerprintV2</c>, or an object that is itself a fingerprint) is returned without its <c>evidence</c> member, which Didit reads to decide whether a tool is driving the device. A fingerprint that is not a JSON object, or the JSON text of one, cannot be read and is left out. The object is not a complete copy of the request: the attestation token a native SDK sends inside <c>integrity</c> is not part of it.
         /// </summary>
         [JsonPropertyName("raw_device_data")]
         public JsonElement? RawDeviceData { get; init; }

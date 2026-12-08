@@ -69,7 +69,7 @@ namespace Didit
         public string? UserAgent { get; init; }
 
         /// <summary>
-        /// Device details the SDK or browser reported.
+        /// Device details the SDK or browser reported. A device fingerprint inside it (<c>fingerprint_v2</c> or <c>fingerprintV2</c>, or an object that is itself a fingerprint) is returned without its <c>evidence</c> member, as in a decision's <c>raw_device_data</c>.
         /// </summary>
         [JsonPropertyName("device_info")]
         public JsonElement? DeviceInfo { get; init; }
