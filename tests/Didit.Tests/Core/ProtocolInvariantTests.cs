@@ -1,5 +1,7 @@
 using System;
+#if NET8_0_OR_GREATER
 using System.Buffers;
+#endif
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
