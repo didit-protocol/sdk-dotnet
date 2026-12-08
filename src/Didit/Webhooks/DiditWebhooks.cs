@@ -781,9 +781,9 @@ namespace Didit
 
         private static TimeSpan ToleranceOrDefault(TimeSpan? tolerance) => tolerance ?? DefaultTolerance;
 
-        private static JsonElement ParseBody(byte[] rawBody)
+        private static JsonElement ParseBody(ReadOnlySpan<byte> rawBody)
         {
-            ReadOnlySpan<byte> span = rawBody;
+            var span = rawBody;
             if (span.Length >= 3 && span[0] == 0xEF && span[1] == 0xBB && span[2] == 0xBF)
             {
                 span = span.Slice(3);
