@@ -33,7 +33,7 @@ namespace Didit
         public string? WhiteLabelUsd { get; init; }
 
         /// <summary>
-        /// Didit's fee per SMS segment, excluding the carrier's price. A WhatsApp message's own, lower fee is in <c>message_fee_usd_by_channel</c>.
+        /// Didit's standard fee per SMS segment, excluding the carrier's price; SMS to a few countries carries a lower fee (0.006 to the United States). A WhatsApp message's own, lower fee is in <c>message_fee_usd_by_channel</c>.
         /// </summary>
         [JsonPropertyName("messages_fee_usd")]
         public string? MessagesFeeUsd { get; init; }
