@@ -38,6 +38,7 @@
   <ItemGroup>
     <None Include="../../openapi/*.json" LinkBase="openapi" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Webhooks/bank-webhook-vectors.json" Link="fixtures/bank-webhook-vectors.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Webhooks/alert-webhook-examples.json" Link="fixtures/alert-webhook-examples.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
