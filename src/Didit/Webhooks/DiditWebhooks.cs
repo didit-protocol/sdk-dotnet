@@ -317,15 +317,17 @@ namespace Didit
             DateTimeOffset now)
         {
 #if NET8_0_OR_GREATER
-            var maxBytes = Encoding.UTF8.GetMaxByteCount(rawBody.Length);
-            var rented = ArrayPool<byte>.Shared.Rent(maxBytes);
+            var byteCount = Encoding.UTF8.GetByteCount(rawBody);
+            var rented = ArrayPool<byte>.Shared.Rent(byteCount);
+            var written = 0;
             try
             {
-                var length = Encoding.UTF8.GetBytes(rawBody.AsSpan(), rented);
-                return VerifyCoreSingleSpan(rented.AsSpan(0, length), hasRawBody: true, null, in extracted, getHeader, secret, tolerance, allowSimple, now);
+                written = Encoding.UTF8.GetBytes(rawBody.AsSpan(), rented);
+                return VerifyCoreSingleSpan(rented.AsSpan(0, written), hasRawBody: true, null, in extracted, getHeader, secret, tolerance, allowSimple, now);
             }
             finally
             {
+                rented.AsSpan(0, written).Clear();
                 ArrayPool<byte>.Shared.Return(rented);
             }
 #else
@@ -556,6 +558,7 @@ namespace Didit
                         }
                         finally
                         {
+                            canonicalBuffer.AsSpan(0, canonicalLength).Clear();
                             ArrayPool<byte>.Shared.Return(canonicalBuffer);
                         }
 
@@ -579,14 +582,16 @@ namespace Didit
                     if (hasSimple || hasSimplePrev)
                     {
                         var simpleText = SimpleMessage(payload, timestamp);
-                        var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(simpleText.Length));
+                        var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetByteCount(simpleText));
+                        var written = 0;
                         try
                         {
-                            var length = Encoding.UTF8.GetBytes(simpleText.AsSpan(), rented);
-                            WebhookCrypto.ComputeHmacSha256(key, rented.AsSpan(0, length), computed);
+                            written = Encoding.UTF8.GetBytes(simpleText.AsSpan(), rented);
+                            WebhookCrypto.ComputeHmacSha256(key, rented.AsSpan(0, written), computed);
                         }
                         finally
                         {
+                            rented.AsSpan(0, written).Clear();
                             ArrayPool<byte>.Shared.Return(rented);
                         }
 

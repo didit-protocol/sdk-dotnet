@@ -40,7 +40,7 @@ _SCREENING_COPY = {
     "Always `true` for Merkle Science, whose connections are": "True for providers whose connections are",
     " (Merkle Science returns an integer 0-5)": "",
     " (`crystal`, `chainalysis`, `elliptic` or `trmlabs`)": "",
-    ", for example `Your Crystal account has reached its call limit. Raise the limit with Crystal to screen with it again.`": "",
+    ", for example `Your Crystal account has reached its call limit. Raise the limit with Crystal to screen with it again.`": ".",
 }
 
 
