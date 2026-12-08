@@ -21,7 +21,7 @@ namespace Didit
         public ProofOfAddressVerifyResponsePoaStatus? Status { get; init; }
 
         /// <summary>
-        /// Country the document was issued in, as extracted from the document — usually ISO 3166-1 alpha-3 (e.g. <c>ARG</c>).
+        /// Country that issued the document, ISO 3166-1 alpha-3 (e.g. <c>ARG</c>). For a government-issued document whose issuer names a single country's government, this is that country, even when the holder's address is abroad (a Turkish residence certificate for a holder living in Georgia returns <c>TUR</c>). Otherwise, including when the issuer names no single country or its country cannot be determined, it is the country of the address on the document, or the country of a known issuer when the address country cannot be read. The holder's country of residence is <c>poa_parsed_address.country</c>.
         /// </summary>
         [JsonPropertyName("issuing_state")]
         public string? IssuingState { get; init; }

@@ -57,7 +57,7 @@ namespace Didit
         public string? FullName { get; init; }
 
         /// <summary>
-        /// ISO 3166-1 alpha-3 country associated with the session, resolved in order: ID document issuing state, database-validation issuing state, proof-of-address issuing state, expected details, then the verified phone's country. May differ from nationality.
+        /// ISO 3166-1 alpha-3 country associated with the session, resolved in order: ID document issuing state, database-validation issuing state, the proof-of-address holder's address country (<c>poa_parsed_address.country</c>, not the proof of address <c>issuing_state</c>), expected details, then the verified phone's country. Each source except expected details is used only when the workflow's response attributes expose it; the proof-of-address source needs <c>poa_parsed_address</c> exposed. <c>null</c> when no source applies, for example a proof-of-address-only session whose workflow exposes <c>issuing_state</c> but hides <c>poa_parsed_address</c>. May differ from nationality.
         /// </summary>
         [JsonPropertyName("country")]
         public string? Country { get; init; }

@@ -35,7 +35,7 @@ namespace Didit
         public Optional<string> ExpectedAddress { get; set; }
 
         /// <summary>
-        /// Country to verify against the document (ISO 3166-1 code, e.g. <c>ARG</c> or <c>AR</c>). A mismatch with the document's country adds <c>POA_COUNTRY_MISMATCH_WITH_PROVIDED</c>, governed by <c>poa_address_mismatch_action</c>.
+        /// Country of the holder's address to verify against the document (ISO 3166-1 code, e.g. <c>ARG</c> or <c>AR</c>). It is compared with the country of the address printed on the document (<c>poa_parsed_address.country</c>), not with <c>issuing_state</c>: a different readable address country adds <c>POA_COUNTRY_MISMATCH_WITH_PROVIDED</c>, governed by <c>poa_address_mismatch_action</c>. When the address country cannot be read, no mismatch is raised.
         /// </summary>
         [JsonPropertyName("expected_country")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
