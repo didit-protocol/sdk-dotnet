@@ -161,14 +161,14 @@ namespace Didit.Tests.Core
             var firstBody = "{\"session_id\":\"sess_alpha_0001\",\"status\":\"Approved\",\"webhook_type\":\"status.updated\",\"timestamp\":" + Text(now) + ",\"vendor_data\":\"first-payload-value\"}";
             var firstHeaders = new Dictionary<string, string> { ["X-Signature"] = Hmac(Secret, firstBody) };
 
-            var firstEvent = Assert.IsType<StatusUpdatedEvent>(DiditWebhooks.Verify(firstBody, firstHeaders, Secret));
+            var firstEvent = Assert.IsType<SessionStatusUpdatedEvent>(DiditWebhooks.Verify(firstBody, firstHeaders, Secret));
 
             // Subsequent same-size string verifications clear and reuse the pooled UTF-8 buffer.
             for (var i = 0; i < 8; i++)
             {
                 var nextBody = "{\"session_id\":\"sess_other_999" + i.ToString(CultureInfo.InvariantCulture) + "\",\"status\":\"Declined\",\"webhook_type\":\"status.updated\",\"timestamp\":" + Text(now) + ",\"vendor_data\":\"other-payload-value\"}";
                 var nextHeaders = new Dictionary<string, string> { ["X-Signature"] = Hmac(Secret, nextBody) };
-                var nextEvent = Assert.IsType<StatusUpdatedEvent>(DiditWebhooks.Verify(nextBody, nextHeaders, Secret));
+                var nextEvent = Assert.IsType<SessionStatusUpdatedEvent>(DiditWebhooks.Verify(nextBody, nextHeaders, Secret));
                 Assert.Equal("Declined", nextEvent.Status);
             }
 
