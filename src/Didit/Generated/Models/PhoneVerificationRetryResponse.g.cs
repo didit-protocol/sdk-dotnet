@@ -57,7 +57,7 @@ namespace Didit
         public bool? Charged { get; init; }
 
         /// <summary>
-        /// Returned on a blocked send. May be null when no reason is available.
+        /// Returned on a blocked send, for example <c>suspicious</c> or <c>blocked_by_list</c>. May be null when no reason is available.
         /// </summary>
         [JsonPropertyName("reason")]
         public string? Reason { get; init; }

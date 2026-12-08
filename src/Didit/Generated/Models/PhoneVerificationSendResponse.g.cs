@@ -21,7 +21,7 @@ namespace Didit
         public string? RequestId { get; init; }
 
         /// <summary>
-        /// <c>Success</c> — OTP sent to a new verification. <c>Retry</c> — OTP re-sent for the pending verification created by a previous send. <c>Blocked</c> — the anti-fraud layer refused to send; the verification is immediately finalized as <c>Declined</c> and nothing is billed.
+        /// <c>Success</c> — OTP sent to a new verification. <c>Retry</c> — OTP re-sent for the pending verification created by a previous send. <c>Blocked</c> — the send was refused, by the anti-fraud layer or because the number is on your block list; the verification is immediately finalized as <c>Declined</c> and nothing is billed.
         /// </summary>
         [JsonPropertyName("status")]
         public PhoneVerificationSendResponseStatus? Status { get; init; }
@@ -33,7 +33,7 @@ namespace Didit
         public string? Channel { get; init; }
 
         /// <summary>
-        /// Why a send was <c>Blocked</c> (e.g., <c>repeated_attempts</c>, <c>suspicious</c>, <c>spam</c>). <c>null</c> on <c>Success</c> and <c>Retry</c>.
+        /// Why a send was <c>Blocked</c> (e.g., <c>repeated_attempts</c>, <c>suspicious</c>, <c>spam</c>, <c>blocked_by_list</c>). <c>null</c> on <c>Success</c> and <c>Retry</c>.
         /// </summary>
         [JsonPropertyName("reason")]
         public string? Reason { get; init; }

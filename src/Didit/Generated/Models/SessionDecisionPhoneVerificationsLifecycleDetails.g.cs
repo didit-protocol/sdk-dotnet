@@ -21,7 +21,7 @@ namespace Didit
         public string? Status { get; init; }
 
         /// <summary>
-        /// Send events: why the send was blocked (<c>invalid_phone_number</c>, <c>repeated_attempts</c>, <c>suspicious</c>, <c>spam</c>, <c>unknown</c>), <c>null</c> otherwise. Delivery events on <c>PHONE_DELIVERY_UNDELIVERABLE</c>: <c>expired</c>, <c>rejected</c>, <c>unreachable</c>, <c>blocked</c> or <c>unknown</c> for a message, and <c>unreachable_number</c>, <c>no_answer</c>, <c>busy</c> or <c>undeliverable</c> for a call — a fixed customer-safe word, never the provider's status or error code.
+        /// Send events: why the send was blocked (<c>invalid_phone_number</c>, <c>repeated_attempts</c>, <c>suspicious</c>, <c>spam</c>, <c>blocked_by_list</c>, <c>unknown</c>), <c>null</c> otherwise. Delivery events on <c>PHONE_DELIVERY_UNDELIVERABLE</c>: <c>expired</c>, <c>rejected</c>, <c>unreachable</c>, <c>blocked</c> or <c>unknown</c> for a message, and <c>unreachable_number</c>, <c>no_answer</c>, <c>busy</c> or <c>undeliverable</c> for a call — a fixed customer-safe word, never the provider's status or error code.
         /// </summary>
         [JsonPropertyName("reason")]
         public string? Reason { get; init; }
