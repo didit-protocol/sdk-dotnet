@@ -326,16 +326,9 @@ namespace Didit
 
 #if NET8_0_OR_GREATER
             Span<byte> stackKey = stackalloc byte[256];
-            ReadOnlySpan<byte> key;
-            if (secret.Length <= 85)
-            {
-                var written = Encoding.UTF8.GetBytes(secret.AsSpan(), stackKey);
-                key = stackKey.Slice(0, written);
-            }
-            else
-            {
-                key = Encoding.UTF8.GetBytes(secret);
-            }
+            ReadOnlySpan<byte> key = secret.Length <= 85
+                ? stackKey.Slice(0, Encoding.UTF8.GetBytes(secret.AsSpan(), stackKey))
+                : Encoding.UTF8.GetBytes(secret);
 
             var verifiedBy = MatchSingleKey(key, rawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
 #else
