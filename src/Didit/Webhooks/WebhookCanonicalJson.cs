@@ -17,13 +17,15 @@ namespace Didit.Internal
         // Python's json module has no fixed depth limit; System.Text.Json defaults to 64.
         public static readonly JsonDocumentOptions DocumentOptions = new() { MaxDepth = 512 };
 
+        public static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 512 };
+
         private const string HexDigits = "0123456789abcdef";
 
         private static readonly char[] ExponentChars = { 'E', 'e' };
 
         public static string Canonicalize(JsonElement value)
         {
-            var builder = new StringBuilder();
+            var builder = new StringBuilder(256);
             Write(builder, value);
             return builder.ToString();
         }
