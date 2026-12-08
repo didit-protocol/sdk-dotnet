@@ -18,5 +18,7 @@ Change generated models, resources and operation tests through `codegen/` or
 upstream documents and webhook vectors. Breaking vectors come from sdk-python.
 The rest of `src/Didit/` and the dependency injection library are hand-written.
 
-Use synthetic fixtures and mock HTTP. Release-please owns the changelog.
-Merging its release PR approves publication. Never tag or publish by hand.
+Keep all seven server SDKs and `docs/DESIGN.md` in sync (HARD RULE): core
+behaviour changes land in all seven repos. Use synthetic fixtures and mock HTTP.
+Release-please owns the changelog; merging its PR approves publication. Never
+tag, publish by hand, or store a registry token where trusted publishing works.
