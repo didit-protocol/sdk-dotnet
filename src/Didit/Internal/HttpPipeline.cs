@@ -21,14 +21,41 @@ namespace Didit.Internal
         private static readonly TimeSpan MaxBackoff = TimeSpan.FromSeconds(8);
         private static readonly TimeSpan InitialBackoff = TimeSpan.FromSeconds(0.5);
         private static readonly string[] RequestIdHeaders = { "x-request-id", "request-id", "x-amzn-requestid" };
+        private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> EmptyHeaders =
+            new Dictionary<string, IReadOnlyList<string>>(0, StringComparer.OrdinalIgnoreCase);
 
         private readonly DiditClientOptions _options;
         private readonly HttpClient _httpClient;
+        private readonly string _baseUrlPrefix;
+        private readonly string _accountBaseUrlPrefix;
+        private readonly KeyValuePair<string, string>[] _defaultHeaders;
+        private readonly Action<string>? _logger;
 
         public HttpPipeline(DiditClientOptions options, HttpClient httpClient)
         {
             _options = options;
             _httpClient = httpClient;
+            _baseUrlPrefix = options.BaseUrl.GetLeftPart(UriPartial.Path).TrimEnd('/');
+            _accountBaseUrlPrefix = options.AccountBaseUrl.GetLeftPart(UriPartial.Path).TrimEnd('/');
+            _logger = options.Logger ?? (DebugFromEnvironment ? Console.Error.WriteLine : null);
+
+            if (options.DefaultHeaders.Count == 0)
+            {
+                _defaultHeaders = Array.Empty<KeyValuePair<string, string>>();
+            }
+            else
+            {
+                var list = new List<KeyValuePair<string, string>>(options.DefaultHeaders.Count);
+                foreach (var header in options.DefaultHeaders)
+                {
+                    if (!IsIdempotencyKeyHeader(header.Key) && !string.Equals(header.Key, "x-api-key", StringComparison.OrdinalIgnoreCase))
+                    {
+                        list.Add(header);
+                    }
+                }
+
+                _defaultHeaders = list.Count == 0 ? Array.Empty<KeyValuePair<string, string>>() : list.ToArray();
+            }
         }
 
         /// <summary>Delay between attempts; replaced in tests.</summary>
@@ -42,81 +69,110 @@ namespace Didit.Internal
 
         public async Task<DiditResponse<T>> SendJsonAsync<T>(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken)
         {
-            var raw = await SendAsync(request, requestOptions, cancellationToken).ConfigureAwait(false);
-            return new DiditResponse<T>(raw, ParseJson<T>(raw));
+            var raw = await SendRawAsync(request, requestOptions, cancellationToken).ConfigureAwait(false);
+            return new DiditResponse<T>(raw.Status, raw.Headers, raw.RequestId, raw.Body, ParseJson<T>(raw.Body, raw.RequestId));
         }
 
-        public Task<DiditResponse> SendNoContentAsync(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken) =>
-            SendAsync(request, requestOptions, cancellationToken);
+        public async Task<DiditResponse> SendNoContentAsync(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken)
+        {
+            var raw = await SendRawAsync(request, requestOptions, cancellationToken).ConfigureAwait(false);
+            return new DiditResponse(raw.Status, raw.Headers, raw.RequestId, raw.Body);
+        }
 
         public async Task<DiditResponse<BinaryResponse>> SendBinaryAsync(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken)
         {
-            var raw = await SendAsync(request, requestOptions, cancellationToken).ConfigureAwait(false);
-            var binary = new BinaryResponse(raw.Body, raw.GetHeader("Content-Type"), BinaryResponse.ParseFileName(raw.GetHeader("Content-Disposition")));
-            return new DiditResponse<BinaryResponse>(raw, binary);
+            var raw = await SendRawAsync(request, requestOptions, cancellationToken).ConfigureAwait(false);
+            var response = new DiditResponse(raw.Status, raw.Headers, raw.RequestId, raw.Body);
+            var binary = new BinaryResponse(raw.Body, response.GetHeader("Content-Type"), BinaryResponse.ParseFileName(response.GetHeader("Content-Disposition")));
+            return new DiditResponse<BinaryResponse>(response, binary);
         }
 
         public async Task<DiditResponse<Page<T>>> SendPageAsync<T>(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken)
         {
-            var raw = await SendAsync(request, requestOptions, cancellationToken).ConfigureAwait(false);
-            var body = ParseJson<PageBody<T>>(raw) ?? new PageBody<T>();
+            var raw = await SendRawAsync(request, requestOptions, cancellationToken).ConfigureAwait(false);
+            var body = ParseJson<PageBody<T>>(raw.Body, raw.RequestId) ?? new PageBody<T>();
             var page = new Page<T>(body, async (next, token) =>
             {
                 var nextRequest = request.WithAbsoluteUrl(ResolvePageUrl(next, request.Host, requestOptions));
                 var response = await SendPageAsync<T>(nextRequest, requestOptions, token).ConfigureAwait(false);
                 return response.Data;
             });
-            return new DiditResponse<Page<T>>(raw, page);
+            return new DiditResponse<Page<T>>(raw.Status, raw.Headers, raw.RequestId, raw.Body, page);
         }
 
-        internal static T ParseJson<T>(DiditResponse raw)
+        internal static T ParseJson<T>(byte[] body, string? requestId)
         {
-            if (raw.Body.Length == 0)
+            if (body.Length == 0)
             {
                 return default!;
             }
 
             try
             {
-                return JsonSupport.Deserialize<T>(raw.Body)!;
+                return JsonSupport.Deserialize<T>(body)!;
             }
             catch (JsonException ex)
             {
                 throw new DiditException(
-                    $"Could not parse the response as {typeof(T).Name}: {ex.Message}" + (raw.RequestId is null ? string.Empty : $" (request id {raw.RequestId})"),
+                    $"Could not parse the response as {typeof(T).Name}: {ex.Message}" + (requestId is null ? string.Empty : $" (request id {requestId})"),
                     ex);
             }
         }
 
-        public async Task<DiditResponse> SendAsync(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken)
+        public Task<DiditResponse> SendAsync(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken) =>
+            SendNoContentAsync(request, requestOptions, cancellationToken);
+
+        private async ValueTask<RawHttpResult> SendRawAsync(ApiRequest request, RequestOptions? requestOptions, CancellationToken cancellationToken)
         {
             var settings = Resolve(request, requestOptions);
             var idempotencyKey = ResolveIdempotencyKey(request.Method, requestOptions);
             var retriable = IsIdempotent(request.Method) || (idempotencyKey is not null && IsKeyRetriable(request.Method));
-            var url = BuildUrl(request, settings);
+            var url = BuildUrl(request, in settings);
             var maxRetries = Math.Max(0, requestOptions?.MaxRetries ?? _options.MaxRetries);
             var timeout = requestOptions?.Timeout ?? _options.Timeout;
-            var logger = _options.Logger ?? (DebugFromEnvironment ? Console.Error.WriteLine : null);
+            var logger = _logger;
+            var hasTimeout = timeout > TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan;
 
             for (var attempt = 0; ; attempt++)
             {
                 var canRetry = attempt < maxRetries;
                 var started = logger is null ? null : Stopwatch.StartNew();
-                using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                if (timeout > TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan)
+                CancellationTokenSource? timeoutSource = null;
+                CancellationToken attemptToken;
+                if (hasTimeout)
                 {
-                    timeoutSource.CancelAfter(timeout);
+                    if (cancellationToken.CanBeCanceled)
+                    {
+                        timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        timeoutSource.CancelAfter(timeout);
+                    }
+                    else
+                    {
+                        timeoutSource = new CancellationTokenSource(timeout);
+                    }
+
+                    attemptToken = timeoutSource.Token;
+                }
+                else
+                {
+                    attemptToken = cancellationToken;
                 }
 
                 HttpResponseMessage response;
                 byte[] body;
                 try
                 {
-                    using var message = await BuildMessageAsync(request, url, settings, requestOptions, idempotencyKey, cancellationToken).ConfigureAwait(false);
-                    response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, timeoutSource.Token).ConfigureAwait(false);
+                    using var _ = timeoutSource;
+                    using var message = BuildMessageSync(request, url, in settings, requestOptions, idempotencyKey, out var pendingBody);
+                    if (pendingBody is not null)
+                    {
+                        message.Content = await pendingBody.CreateContentAsync(cancellationToken).ConfigureAwait(false);
+                    }
+
+                    response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, attemptToken).ConfigureAwait(false);
                     try
                     {
-                        body = await ResponseBody.ReadAsync(response, timeoutSource.Token).ConfigureAwait(false);
+                        body = await ResponseBody.ReadAsync(response, attemptToken).ConfigureAwait(false);
                     }
                     catch
                     {
@@ -156,7 +212,7 @@ namespace Didit.Internal
                 {
                     var status = (int)response.StatusCode;
                     var headers = CollectHeaders(response);
-                    var requestId = FindRequestId(headers);
+                    var requestId = headers.Count == 0 ? null : FindRequestId(headers);
                     if (logger is not null)
                     {
                         var safeId = ErrorFactory.Redact(ErrorFactory.Redact(requestId ?? "-", settings.ApiKey), settings.AccountToken);
@@ -165,7 +221,7 @@ namespace Didit.Internal
 
                     if (status >= 200 && status < 300)
                     {
-                        return new DiditResponse(status, headers, requestId, body);
+                        return new RawHttpResult(status, headers, requestId, body);
                     }
 
                     if (canRetry && (ShouldRetryStatus(request.Method, status, idempotencyKey is not null) || (idempotencyKey is not null && IsInProgressConflict(status, body))))
