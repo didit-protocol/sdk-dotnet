@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -45,7 +46,7 @@ namespace Didit
         {
             RequireSecret(secret);
             var lookup = ExtractHeaders(headers);
-            return VerifyCoreSingle(Utf8(rawBody, nameof(rawBody)), null, in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            return VerifyStringSingle(NotNull(rawBody, nameof(rawBody)), in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
@@ -80,7 +81,7 @@ namespace Didit
         {
             RequireSecret(secret);
             var empty = default(WebhookHeaders);
-            return VerifyCoreSingle(Utf8(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            return VerifyStringSingle(NotNull(rawBody, nameof(rawBody)), in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
