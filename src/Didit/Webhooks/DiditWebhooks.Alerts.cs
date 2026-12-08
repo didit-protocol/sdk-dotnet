@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using Didit.Internal;
 
 namespace Didit
@@ -15,7 +16,7 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
+        /// <exception cref="ConfigurationException">The secret is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null) =>
             VerifyAlert(rawBody, headers, new[] { secret }, tolerance);
 
@@ -26,11 +27,11 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
+        /// <exception cref="ConfigurationException">No secret is given, one of them is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyAlertCore(NotNull(rawBody, nameof(rawBody)), HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
+            return VerifyAlertCore(rawBody, null, AlertHeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies an alert webhook delivery and returns its typed alert.</summary>
@@ -43,7 +44,7 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
+        /// <exception cref="ConfigurationException">The secret is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(byte[] rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null) =>
             VerifyAlert(rawBody, getHeader, new[] { secret }, tolerance);
 
@@ -57,11 +58,11 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
+        /// <exception cref="ConfigurationException">No secret is given, one of them is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(byte[] rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyAlertCore(NotNull(rawBody, nameof(rawBody)), getHeader, secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
+            return VerifyAlertCore(rawBody, null, getHeader, secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -74,7 +75,7 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
+        /// <exception cref="ConfigurationException">The secret is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null) =>
             VerifyAlert(rawBody, headers, new[] { secret }, tolerance);
 
@@ -88,11 +89,11 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
+        /// <exception cref="ConfigurationException">No secret is given, one of them is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyAlertCore(Utf8(rawBody, nameof(rawBody)), HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
+            return VerifyAlertCore(null, rawBody, AlertHeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -108,7 +109,7 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
+        /// <exception cref="ConfigurationException">The secret is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(string rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null) =>
             VerifyAlert(rawBody, getHeader, new[] { secret }, tolerance);
 
@@ -125,11 +126,11 @@ namespace Didit
         /// <param name="tolerance">How far <c>X-Timestamp</c> may be from now. Defaults to <see cref="DefaultTolerance"/>.</param>
         /// <returns>The verified alert.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
-        /// <exception cref="ConfigurationException">No secret is given, or one of them is null or empty.</exception>
+        /// <exception cref="ConfigurationException">No secret is given, one of them is null or empty, or the tolerance is negative.</exception>
         public static DiditAlert VerifyAlert(string rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyAlertCore(Utf8(rawBody, nameof(rawBody)), getHeader, secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
+            return VerifyAlertCore(null, rawBody, getHeader, secretList, ToleranceOrDefault(tolerance), DateTimeOffset.UtcNow);
         }
 
         /// <summary>The alert verification itself, with an explicit clock. Nothing is parsed before the signature matches.</summary>
@@ -140,16 +141,36 @@ namespace Didit
             TimeSpan tolerance,
             DateTimeOffset now)
         {
+            return VerifyAlertCore(rawBody, null, getHeader, secrets, tolerance, now);
+        }
+
+        /// <summary>
+        /// The alert verification, given the body as bytes or as text. The body is used only once both headers are well
+        /// formed and the timestamp is fresh: a malformed header is rejected before the body is encoded, copied or hashed.
+        /// </summary>
+        private static DiditAlert VerifyAlertCore(
+            byte[]? rawBytes,
+            string? rawText,
+            Func<string, string?> getHeader,
+            IReadOnlyList<string> secrets,
+            TimeSpan tolerance,
+            DateTimeOffset now)
+        {
             var keys = SecretKeys(secrets);
-            NotNull(rawBody, nameof(rawBody));
-            NotNull(getHeader, nameof(getHeader));
             if (tolerance < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException(nameof(tolerance), "The tolerance must not be negative.");
+                throw new ConfigurationException("The webhook tolerance must not be negative.");
             }
 
-            // 1. X-Timestamp: unix seconds, digits only. The body carries no timestamp.
-            var timestampHeader = ReadHeader(getHeader, TimestampHeader, "x-timestamp");
+            if (rawBytes is null && rawText is null)
+            {
+                throw new ArgumentNullException("rawBody");
+            }
+
+            NotNull(getHeader, nameof(getHeader));
+
+            // 1. X-Timestamp exactly as received: unix seconds, ASCII digits only, nothing trimmed. The body carries no timestamp.
+            var timestampHeader = ReadAlertHeader(getHeader, TimestampHeader, "x-timestamp");
             if (timestampHeader is null
                 || !IsDigits(timestampHeader)
                 || !long.TryParse(timestampHeader, NumberStyles.None, CultureInfo.InvariantCulture, out var timestamp))
@@ -167,14 +188,21 @@ namespace Didit
                     "The alert timestamp is outside the tolerance of " + toleranceSeconds.ToString(CultureInfo.InvariantCulture) + " seconds.");
             }
 
-            // 3. X-Signature-V2 over "<X-Timestamp>.<raw body>". A malformed value counts as present but never matches.
-            var signatureHeader = ReadHeader(getHeader, SignatureV2Header, "x-signature-v2");
+            // 3. X-Signature-V2 exactly as received: 64 lowercase hex characters, or it never matches.
+            var signatureHeader = ReadAlertHeader(getHeader, SignatureV2Header, "x-signature-v2");
             if (signatureHeader is null)
             {
                 throw new WebhookVerificationException(WebhookVerificationReason.MissingSignature, "The alert has no X-Signature-V2 header.");
             }
 
-            var signature = WebhookCrypto.ParseSignature(signatureHeader);
+            var signature = IsLowercaseHexDigest(signatureHeader) ? WebhookCrypto.ParseSignature(signatureHeader) : null;
+            if (signature is null)
+            {
+                throw new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "The alert signature is not 64 lowercase hex characters.");
+            }
+
+            // 4. The HMAC of "<X-Timestamp>.<raw body>", compared in constant time against every secret.
+            var rawBody = rawBytes ?? Encoding.UTF8.GetBytes(rawText!);
             var prefix = Encoding.ASCII.GetBytes(timestampHeader + ".");
             var message = new byte[prefix.Length + rawBody.Length];
             Buffer.BlockCopy(prefix, 0, message, 0, prefix.Length);
@@ -190,8 +218,61 @@ namespace Didit
                 throw new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "The alert signature does not match the secret.");
             }
 
-            // 4. Only now parse the authenticated body.
-            return AlertFactory.Create(ParseBody(rawBody));
+            // 5. Only now parse the authenticated body. It must be an object with a string webhook_type.
+            var payload = ParseBody(rawBody);
+            if (!payload.TryGetProperty("webhook_type", out var webhookType) || webhookType.ValueKind != JsonValueKind.String)
+            {
+                throw new WebhookVerificationException(WebhookVerificationReason.InvalidPayload, "The alert body has no string webhook_type.");
+            }
+
+            return AlertFactory.Create(payload);
+        }
+
+        // A header value exactly as received; only an absent or empty value counts as missing.
+        private static string? ReadAlertHeader(Func<string, string?> getHeader, string name, string lowercaseName)
+        {
+            var value = getHeader(name);
+            if (string.IsNullOrEmpty(value))
+            {
+                value = getHeader(lowercaseName);
+            }
+
+            return string.IsNullOrEmpty(value) ? null : value;
+        }
+
+        // Like HeaderLookup, but keeps values exactly as received, whitespace included.
+        private static Func<string, string?> AlertHeaderLookup(IEnumerable<KeyValuePair<string, string>> headers)
+        {
+            NotNull(headers, nameof(headers));
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var header in headers)
+            {
+                // The first non-empty value of a repeated header wins.
+                if (header.Key is not null && !string.IsNullOrEmpty(header.Value) && !values.ContainsKey(header.Key))
+                {
+                    values[header.Key] = header.Value;
+                }
+            }
+
+            return name => values.TryGetValue(name, out var value) ? value : null;
+        }
+
+        private static bool IsLowercaseHexDigest(string value)
+        {
+            if (value.Length != 64)
+            {
+                return false;
+            }
+
+            foreach (var c in value)
+            {
+                if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool IsDigits(string value)
