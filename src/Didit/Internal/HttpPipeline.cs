@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -22,7 +23,9 @@ namespace Didit.Internal
         private static readonly TimeSpan InitialBackoff = TimeSpan.FromSeconds(0.5);
         private static readonly string[] RequestIdHeaders = { "x-request-id", "request-id", "x-amzn-requestid" };
         private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> EmptyHeaders =
-            new Dictionary<string, IReadOnlyList<string>>(0, StringComparer.OrdinalIgnoreCase);
+            new ReadOnlyDictionary<string, IReadOnlyList<string>>(
+                new Dictionary<string, IReadOnlyList<string>>(0, StringComparer.OrdinalIgnoreCase));
+        private static readonly Action<string> WriteToConsoleError = static line => Console.Error.WriteLine(line);
 
         private readonly DiditClientOptions _options;
         private readonly HttpClient _httpClient;
@@ -32,12 +35,17 @@ namespace Didit.Internal
         private readonly Action<string>? _logger;
 
         public HttpPipeline(DiditClientOptions options, HttpClient httpClient)
+            : this(options, httpClient, DebugFromEnvironment)
+        {
+        }
+
+        internal HttpPipeline(DiditClientOptions options, HttpClient httpClient, bool debugFromEnvironment)
         {
             _options = options;
             _httpClient = httpClient;
             _baseUrlPrefix = options.BaseUrl.GetLeftPart(UriPartial.Path).TrimEnd('/');
             _accountBaseUrlPrefix = options.AccountBaseUrl.GetLeftPart(UriPartial.Path).TrimEnd('/');
-            _logger = options.Logger ?? (DebugFromEnvironment ? Console.Error.WriteLine : null);
+            _logger = options.Logger ?? (debugFromEnvironment ? WriteToConsoleError : null);
 
             if (options.DefaultHeaders.Count == 0)
             {
