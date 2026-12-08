@@ -307,8 +307,70 @@ namespace Didit
             return VerifyCoreMultiple(rawBody, parsed, in emptyHeaders, NotNull(getHeader, nameof(getHeader)), secrets, tolerance, allowSimple, now);
         }
 
+        private static DiditEvent VerifyStringSingle(
+            string rawBody,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            string secret,
+            TimeSpan tolerance,
+            bool allowSimple,
+            DateTimeOffset now)
+        {
+#if NET8_0_OR_GREATER
+            var maxBytes = Encoding.UTF8.GetMaxByteCount(rawBody.Length);
+            var rented = ArrayPool<byte>.Shared.Rent(maxBytes);
+            try
+            {
+                var length = Encoding.UTF8.GetBytes(rawBody.AsSpan(), rented);
+                return VerifyCoreSingleSpan(rented.AsSpan(0, length), hasRawBody: true, null, in extracted, getHeader, secret, tolerance, allowSimple, now);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
+#else
+            return VerifyCoreSingle(Encoding.UTF8.GetBytes(rawBody), null, in extracted, getHeader, secret, tolerance, allowSimple, now);
+#endif
+        }
+
         private static DiditEvent VerifyCoreSingle(
             byte[]? rawBody,
+            JsonElement? parsed,
+            in WebhookHeaders extracted,
+            Func<string, string?>? getHeader,
+            string secret,
+            TimeSpan tolerance,
+            bool allowSimple,
+            DateTimeOffset now)
+        {
+#if NET8_0_OR_GREATER
+            return VerifyCoreSingleSpan(rawBody is null ? ReadOnlySpan<byte>.Empty : rawBody.AsSpan(), rawBody is not null, parsed, in extracted, getHeader, secret, tolerance, allowSimple, now);
+#else
+            if (tolerance < TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(tolerance), "The tolerance must not be negative.");
+            }
+
+            var payload = rawBody is not null ? ParseBody(rawBody) : ParsedBody(parsed);
+            var timestamp = VerifyTimestamp(payload, in extracted, getHeader, tolerance, now);
+
+            var keys = new[] { Encoding.UTF8.GetBytes(secret) };
+            var verifiedBy = MatchMultipleKeys(keys, rawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
+            if (verifiedBy is null)
+            {
+                throw anyHeader
+                    ? new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "No webhook signature matches the secret.")
+                    : new WebhookVerificationException(WebhookVerificationReason.MissingSignature, "The webhook has no signature header.");
+            }
+
+            return WebhookEventFactory.Create(payload, verifiedBy.Value);
+#endif
+        }
+
+#if NET8_0_OR_GREATER
+        private static DiditEvent VerifyCoreSingleSpan(
+            ReadOnlySpan<byte> rawBody,
+            bool hasRawBody,
             JsonElement? parsed,
             in WebhookHeaders extracted,
             Func<string, string?>? getHeader,
@@ -322,20 +384,15 @@ namespace Didit
                 throw new ArgumentOutOfRangeException(nameof(tolerance), "The tolerance must not be negative.");
             }
 
-            var payload = rawBody is not null ? ParseBody(rawBody) : ParsedBody(parsed);
+            var payload = hasRawBody ? ParseBody(rawBody) : ParsedBody(parsed);
             var timestamp = VerifyTimestamp(payload, in extracted, getHeader, tolerance, now);
 
-#if NET8_0_OR_GREATER
             Span<byte> stackKey = stackalloc byte[256];
             ReadOnlySpan<byte> key = secret.Length <= 85
                 ? stackKey.Slice(0, Encoding.UTF8.GetBytes(secret.AsSpan(), stackKey))
                 : Encoding.UTF8.GetBytes(secret);
 
-            var verifiedBy = MatchSingleKey(key, rawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
-#else
-            var keys = new[] { Encoding.UTF8.GetBytes(secret) };
-            var verifiedBy = MatchMultipleKeys(keys, rawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
-#endif
+            var verifiedBy = MatchSingleKey(key, rawBody, hasRawBody, payload, timestamp, allowSimple, in extracted, getHeader, out var anyHeader);
             if (verifiedBy is null)
             {
                 throw anyHeader
@@ -345,6 +402,7 @@ namespace Didit
 
             return WebhookEventFactory.Create(payload, verifiedBy.Value);
         }
+#endif
 
         private static DiditEvent VerifyCoreMultiple(
             byte[]? rawBody,
@@ -425,7 +483,8 @@ namespace Didit
 #if NET8_0_OR_GREATER
         private static WebhookSignature? MatchSingleKey(
             ReadOnlySpan<byte> key,
-            byte[]? rawBody,
+            ReadOnlySpan<byte> rawBody,
+            bool hasRawBody,
             JsonElement payload,
             long timestamp,
             bool allowSimple,
@@ -443,7 +502,7 @@ namespace Didit
             if (signature is not null)
             {
                 anyHeader = true;
-                if (rawBody is not null && WebhookCrypto.TryParseSignature(signature.AsSpan(), sigBuf))
+                if (hasRawBody && WebhookCrypto.TryParseSignature(signature.AsSpan(), sigBuf))
                 {
                     WebhookCrypto.ComputeHmacSha256(key, rawBody, computed);
                     if (WebhookCrypto.Matches(computed, sigBuf))
@@ -469,7 +528,7 @@ namespace Didit
             if (signaturePrevious is not null)
             {
                 anyHeader = true;
-                if (rawBody is not null && WebhookCrypto.TryParseSignature(signaturePrevious.AsSpan(), prevBuf))
+                if (hasRawBody && WebhookCrypto.TryParseSignature(signaturePrevious.AsSpan(), prevBuf))
                 {
                     WebhookCrypto.ComputeHmacSha256(key, rawBody, computed);
                     if (WebhookCrypto.Matches(computed, prevBuf))
@@ -489,10 +548,20 @@ namespace Didit
                 var hasV2Prev = signatureV2Previous is not null && WebhookCrypto.TryParseSignature(signatureV2Previous.AsSpan(), prevBuf);
                 if (hasV2 || hasV2Prev)
                 {
-                    var canonical = TryCanonicalBytes(payload);
+                    var canonical = TryCanonicalString(payload);
                     if (canonical is not null)
                     {
-                        WebhookCrypto.ComputeHmacSha256(key, canonical, computed);
+                        var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(canonical.Length));
+                        try
+                        {
+                            var length = Encoding.UTF8.GetBytes(canonical.AsSpan(), rented);
+                            WebhookCrypto.ComputeHmacSha256(key, rented.AsSpan(0, length), computed);
+                        }
+                        finally
+                        {
+                            ArrayPool<byte>.Shared.Return(rented);
+                        }
+
                         if ((hasV2 && WebhookCrypto.Matches(computed, sigBuf)) || (hasV2Prev && WebhookCrypto.Matches(computed, prevBuf)))
                         {
                             return WebhookSignature.Canonical;
@@ -512,8 +581,18 @@ namespace Didit
                     var hasSimplePrev = signatureSimplePrevious is not null && WebhookCrypto.TryParseSignature(signatureSimplePrevious.AsSpan(), prevBuf);
                     if (hasSimple || hasSimplePrev)
                     {
-                        var simpleBytes = Encoding.UTF8.GetBytes(SimpleMessage(payload, timestamp));
-                        WebhookCrypto.ComputeHmacSha256(key, simpleBytes, computed);
+                        var simpleText = SimpleMessage(payload, timestamp);
+                        var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(simpleText.Length));
+                        try
+                        {
+                            var length = Encoding.UTF8.GetBytes(simpleText.AsSpan(), rented);
+                            WebhookCrypto.ComputeHmacSha256(key, rented.AsSpan(0, length), computed);
+                        }
+                        finally
+                        {
+                            ArrayPool<byte>.Shared.Return(rented);
+                        }
+
                         if ((hasSimple && WebhookCrypto.Matches(computed, sigBuf)) || (hasSimplePrev && WebhookCrypto.Matches(computed, prevBuf)))
                         {
                             return WebhookSignature.Simple;
@@ -616,6 +695,21 @@ namespace Didit
 
             return false;
         }
+
+#if NET8_0_OR_GREATER
+        private static string? TryCanonicalString(JsonElement payload)
+        {
+            try
+            {
+                return WebhookCanonicalJson.Canonicalize(payload);
+            }
+            catch (JsonException)
+            {
+                // Not representable (a lone surrogate); the backend cannot have signed it either.
+                return null;
+            }
+        }
+#endif
 
         private static byte[]? TryCanonicalBytes(JsonElement payload)
         {
