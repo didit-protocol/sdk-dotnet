@@ -169,22 +169,57 @@ namespace Didit.Internal
         {
             // Duplicate keys keep the last value, like a Python dict.
             var properties = new List<KeyValuePair<string, JsonElement>>();
-            var positions = new Dictionary<string, int>(StringComparer.Ordinal);
+            Dictionary<string, int>? positions = null;
             foreach (var property in value.EnumerateObject())
             {
                 var name = ReadName(property);
-                if (positions.TryGetValue(name, out var position))
+                if (positions is not null)
                 {
-                    properties[position] = new KeyValuePair<string, JsonElement>(name, property.Value);
+                    if (positions.TryGetValue(name, out var position))
+                    {
+                        properties[position] = new KeyValuePair<string, JsonElement>(name, property.Value);
+                    }
+                    else
+                    {
+                        positions[name] = properties.Count;
+                        properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
+                    }
                 }
                 else
                 {
-                    positions[name] = properties.Count;
-                    properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
+                    var found = -1;
+                    for (var i = 0; i < properties.Count; i++)
+                    {
+                        if (string.Equals(properties[i].Key, name, StringComparison.Ordinal))
+                        {
+                            found = i;
+                            break;
+                        }
+                    }
+
+                    if (found >= 0)
+                    {
+                        properties[found] = new KeyValuePair<string, JsonElement>(name, property.Value);
+                    }
+                    else
+                    {
+                        properties.Add(new KeyValuePair<string, JsonElement>(name, property.Value));
+                        if (properties.Count > 8)
+                        {
+                            positions = new Dictionary<string, int>(properties.Count * 2, StringComparer.Ordinal);
+                            for (var i = 0; i < properties.Count; i++)
+                            {
+                                positions[properties[i].Key] = i;
+                            }
+                        }
+                    }
                 }
             }
 
-            properties.Sort((left, right) => CompareCodePoints(left.Key, right.Key));
+            if (properties.Count > 1)
+            {
+                properties.Sort((left, right) => CompareCodePoints(left.Key, right.Key));
+            }
 
             builder.Append('{');
             for (var i = 0; i < properties.Count; i++)
@@ -205,8 +240,20 @@ namespace Didit.Internal
         private static void WriteString(StringBuilder builder, string value)
         {
             builder.Append('"');
-            foreach (var c in value)
+            var start = 0;
+            for (var i = 0; i < value.Length; i++)
             {
+                var c = value[i];
+                if (c >= ' ' && c != '"' && c != '\\')
+                {
+                    continue;
+                }
+
+                if (i > start)
+                {
+                    builder.Append(value, start, i - start);
+                }
+
                 switch (c)
                 {
                     case '"':
@@ -231,17 +278,16 @@ namespace Didit.Internal
                         builder.Append("\\f");
                         break;
                     default:
-                        if (c < ' ')
-                        {
-                            builder.Append("\\u00").Append(HexDigits[c >> 4]).Append(HexDigits[c & 0xF]);
-                        }
-                        else
-                        {
-                            builder.Append(c);
-                        }
-
+                        builder.Append("\\u00").Append(HexDigits[c >> 4]).Append(HexDigits[c & 0xF]);
                         break;
                 }
+
+                start = i + 1;
+            }
+
+            if (start < value.Length)
+            {
+                builder.Append(value, start, value.Length - start);
             }
 
             builder.Append('"');
