@@ -41,8 +41,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, headers, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreSingle(Utf8(rawBody, nameof(rawBody)), null, in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body exactly as received, decoded as UTF-8.</param>
@@ -56,7 +60,8 @@ namespace Didit
         public static DiditEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(Utf8(rawBody, nameof(rawBody)), null, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreMultiple(Utf8(rawBody, nameof(rawBody)), null, in lookup, null, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -71,8 +76,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(string rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, getHeader, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(string rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreSingle(Utf8(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body exactly as received, decoded as UTF-8.</param>
@@ -89,7 +98,8 @@ namespace Didit
         public static DiditEvent Verify(string rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(Utf8(rawBody, nameof(rawBody)), null, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreMultiple(Utf8(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -101,8 +111,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, headers, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreSingle(NotNull(rawBody, nameof(rawBody)), null, in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body bytes exactly as received.</param>
@@ -116,7 +130,8 @@ namespace Didit
         public static DiditEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(NotNull(rawBody, nameof(rawBody)), null, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreMultiple(NotNull(rawBody, nameof(rawBody)), null, in lookup, null, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>Verifies a webhook delivery and returns its typed event.</summary>
@@ -131,8 +146,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent Verify(byte[] rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            Verify(rawBody, getHeader, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent Verify(byte[] rawBody, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreSingle(NotNull(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>Verifies a webhook delivery against any of several secrets (during a rotation) and returns its typed event.</summary>
         /// <param name="rawBody">The request body bytes exactly as received.</param>
@@ -149,7 +168,8 @@ namespace Didit
         public static DiditEvent Verify(byte[] rawBody, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(NotNull(rawBody, nameof(rawBody)), null, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreMultiple(NotNull(rawBody, nameof(rawBody)), null, in empty, NotNull(getHeader, nameof(getHeader)), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -165,8 +185,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent VerifyParsed(JsonElement payload, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            VerifyParsed(payload, headers, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent VerifyParsed(JsonElement payload, IEnumerable<KeyValuePair<string, string>> headers, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreSingle(null, payload, in lookup, null, secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>
         /// Verifies a webhook delivery from its already parsed JSON body against any of several secrets. Only
@@ -184,7 +208,8 @@ namespace Didit
         public static DiditEvent VerifyParsed(JsonElement payload, IEnumerable<KeyValuePair<string, string>> headers, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(null, payload, HeaderLookup(headers), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var lookup = ExtractHeaders(headers);
+            return VerifyCoreMultiple(null, payload, in lookup, null, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
@@ -202,8 +227,12 @@ namespace Didit
         /// <returns>The verified event.</returns>
         /// <exception cref="WebhookVerificationException">The delivery failed verification; see <see cref="WebhookVerificationException.Reason"/>.</exception>
         /// <exception cref="ConfigurationException">The secret is null or empty.</exception>
-        public static DiditEvent VerifyParsed(JsonElement payload, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false) =>
-            VerifyParsed(payload, getHeader, new[] { secret }, tolerance, allowSimple);
+        public static DiditEvent VerifyParsed(JsonElement payload, Func<string, string?> getHeader, string secret, TimeSpan? tolerance = null, bool allowSimple = false)
+        {
+            RequireSecret(secret);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreSingle(null, payload, in empty, NotNull(getHeader, nameof(getHeader)), secret, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+        }
 
         /// <summary>
         /// Verifies a webhook delivery from its already parsed JSON body against any of several secrets. Only
@@ -224,7 +253,8 @@ namespace Didit
         public static DiditEvent VerifyParsed(JsonElement payload, Func<string, string?> getHeader, IEnumerable<string> secrets, TimeSpan? tolerance = null, bool allowSimple = false)
         {
             var secretList = ToSecretList(secrets);
-            return VerifyCore(null, payload, getHeader, secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
+            var empty = default(WebhookHeaders);
+            return VerifyCoreMultiple(null, payload, in empty, NotNull(getHeader, nameof(getHeader)), secretList, ToleranceOrDefault(tolerance), allowSimple, DateTimeOffset.UtcNow);
         }
 
         /// <summary>
