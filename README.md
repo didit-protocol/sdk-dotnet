@@ -212,7 +212,7 @@ var session = response.Data;
 - Didit retries failed deliveries: use `EventId` to ignore duplicates, and answer quickly.
 - The KYB registry search callback (`kyb.registry_search.resolved`) is delivered unsigned today, so `Verify` rejects it with `missing_signature`; re-fetch the business session from the API instead.
 
-Events: `SessionStatusUpdatedEvent`, `SessionDataUpdatedEvent`, `UserStatusUpdatedEvent`, `UserDataUpdatedEvent`, `BusinessStatusUpdatedEvent`, `BusinessDataUpdatedEvent`, `ActivityCreatedEvent`, `TransactionCreatedEvent`, `TransactionStatusUpdatedEvent`, `TravelRuleStatusUpdatedEvent`, `WorkflowComplianceChangedEvent`, `KybRegistrySearchResolvedEvent`, and `UnknownEvent` for any other type. Every event has `EventId`, `WebhookType`, `Timestamp`, `CreatedAt`, `ApplicationId`, `Environment` and the raw `Payload`.
+Events: `SessionStatusUpdatedEvent`, `SessionDataUpdatedEvent`, `UserStatusUpdatedEvent`, `UserDataUpdatedEvent`, `BusinessStatusUpdatedEvent`, `BusinessDataUpdatedEvent`, `ActivityCreatedEvent`, `TransactionCreatedEvent`, `TransactionStatusUpdatedEvent`, `TravelRuleStatusUpdatedEvent`, `WalletAlertTriggeredEvent`, `WorkflowComplianceChangedEvent`, `KybRegistrySearchResolvedEvent`, and `UnknownEvent` for any other type. Every event has `EventId`, `WebhookType`, `Timestamp`, `CreatedAt`, `ApplicationId`, `Environment` and the raw `Payload`.
 
 ```csharp
 switch (DiditWebhooks.Verify(body, headers, secret))
