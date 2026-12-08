@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.74.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.73.0...v1.74.0) (2026-12-08)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-08 ([63eb101](https://github.com/didit-protocol/sdk-dotnet/commit/63eb101f4ba834e6e67bc4aeea4720eb6f8ed18a))
+* **webhooks:** type alert webhooks and verify their signatures ([d71d090](https://github.com/didit-protocol/sdk-dotnet/commit/d71d09087cd179e09645b2a80fee68e3e8b66845))
+
 ## [1.73.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.72.0...v1.73.0) (2026-12-08)
 
 
