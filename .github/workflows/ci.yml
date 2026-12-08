@@ -73,13 +73,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, tfm: net8.0, coverage: true }
-          - { os: ubuntu-latest, tfm: net9.0, coverage: false }
-          - { os: ubuntu-latest, tfm: net10.0, coverage: false }
-          - { os: windows-latest, tfm: net8.0, coverage: false }
+          - { os: ubuntu-latest, tfm: net8.0, coverage: true, dotnet_versions: "8.0.x\n10.0.x" }
+          - { os: ubuntu-latest, tfm: net9.0, coverage: false, dotnet_versions: "9.0.x\n10.0.x" }
+          - { os: ubuntu-latest, tfm: net10.0, coverage: false, dotnet_versions: "10.0.x" }
+          - { os: windows-latest, tfm: net8.0, coverage: false, dotnet_versions: "8.0.x\n10.0.x" }
           # .NET Framework exercises the netstandard2.0 build of the library.
-          - { os: windows-latest, tfm: net472, coverage: false }
-          - { os: macos-latest, tfm: net8.0, coverage: false }
+          - { os: windows-latest, tfm: net472, coverage: false, dotnet_versions: "10.0.x" }
+          - { os: macos-latest, tfm: net8.0, coverage: false, dotnet_versions: "8.0.x\n10.0.x" }
     defaults:
       run:
         shell: bash
@@ -87,13 +87,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ matrix.coverage && 2 || 1 }}
+          fetch-depth: ${{ matrix.coverage && 0 || 1 }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
+          dotnet-version: ${{ matrix.dotnet_versions }}
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -152,10 +149,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: |
+            examples/**/*.csproj
+            src/**/*.csproj
+            Directory.Build.props
+            global.json
       - name: Build every project under examples/
         run: |
           mapfile -t projects < <(find examples -name '*.csproj' 2>/dev/null | sort)
@@ -179,10 +179,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
       - name: dotnet format --verify-no-changes
         run: dotnet format Didit.sln --verify-no-changes --exclude src/Didit/Generated tests/Didit.Tests/Generated
 
@@ -196,10 +198,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: |
+            src/**/*.csproj
+            Directory.Build.props
+            global.json
       - name: Pack (never pushed from CI)
         run: |
           dotnet pack src/Didit/Didit.csproj -c Release -o artifacts
