@@ -11,19 +11,13 @@ namespace Didit.Internal
     /// <summary>A successful (2xx) response from the issuer.</summary>
     internal sealed class AuthHttpResponse
     {
-        public AuthHttpResponse(int status, byte[] body, IReadOnlyDictionary<string, IReadOnlyList<string>> headers, CacheControlHeaderValue? cacheControl)
+        public AuthHttpResponse(byte[] body, CacheControlHeaderValue? cacheControl)
         {
-            Status = status;
             Body = body;
-            Headers = headers;
             CacheControl = cacheControl;
         }
 
-        public int Status { get; }
-
         public byte[] Body { get; }
-
-        public IReadOnlyDictionary<string, IReadOnlyList<string>> Headers { get; }
 
         public CacheControlHeaderValue? CacheControl { get; }
     }
@@ -130,7 +124,6 @@ namespace Didit.Internal
                 using (response)
                 {
                     var status = (int)response.StatusCode;
-                    var headers = CollectHeaders(response);
                     var reason = response.ReasonPhrase;
                     if (status >= 200 && status < 300)
                     {
@@ -138,7 +131,7 @@ namespace Didit.Internal
                         // error, and the parser's message would quote it: parse the sanitized copy instead.
                         if (redactStructurally && !IsJsonObject(body))
                         {
-                            var copy = ErrorFactory.Sanitize(reason, body, headers, secrets);
+                            var copy = ErrorFactory.Sanitize(reason, body, CollectHeaders(response), secrets);
                             // The parser's error is never kept as the inner exception.
                             string? parseFailure = null;
                             try
@@ -156,9 +149,10 @@ namespace Didit.Internal
                             }
                         }
 
-                        return new AuthHttpResponse(status, body, headers, response.Headers.CacheControl);
+                        return new AuthHttpResponse(body, response.Headers.CacheControl);
                     }
 
+                    var headers = CollectHeaders(response);
                     var errorSecrets = secrets;
                     if (redactStructurally)
                     {

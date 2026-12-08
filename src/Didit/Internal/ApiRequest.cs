@@ -28,6 +28,8 @@ namespace Didit.Internal
     /// <summary>One API call, as built by the generated resources.</summary>
     internal sealed class ApiRequest
     {
+        private QueryString? _query;
+
         public ApiRequest(HttpMethod method, string path)
         {
             Method = method;
@@ -49,7 +51,9 @@ namespace Didit.Internal
 
         public bool ApplicationScoped { get; set; }
 
-        public QueryString Query { get; } = new();
+        public QueryString Query => _query ??= new QueryString();
+
+        internal bool HasQuery => _query is not null && _query.HasPairs;
 
         public RequestBody? Body { get; set; }
 
@@ -66,15 +70,15 @@ namespace Didit.Internal
     /// <summary>Query string builder used by the generated code.</summary>
     internal sealed class QueryString
     {
-        private readonly List<KeyValuePair<string, string>> _pairs = new();
+        private List<KeyValuePair<string, string>>? _pairs;
 
-        public IReadOnlyList<KeyValuePair<string, string>> Pairs => _pairs;
+        internal bool HasPairs => _pairs is not null && _pairs.Count > 0;
 
         public void Add(string name, string? value)
         {
             if (value is not null)
             {
-                _pairs.Add(new KeyValuePair<string, string>(name, value));
+                (_pairs ??= new List<KeyValuePair<string, string>>()).Add(new KeyValuePair<string, string>(name, value));
             }
         }
 
@@ -115,7 +119,7 @@ namespace Didit.Internal
 
         public string Encode()
         {
-            if (_pairs.Count == 0)
+            if (_pairs is null || _pairs.Count == 0)
             {
                 return string.Empty;
             }
@@ -134,6 +138,8 @@ namespace Didit.Internal
     /// <summary>A request body that can be rebuilt for every attempt.</summary>
     internal abstract class RequestBody
     {
+        public virtual HttpContent? TryCreateContentSync() => null;
+
         public abstract Task<HttpContent> CreateContentAsync(CancellationToken cancellationToken);
     }
 
@@ -149,12 +155,15 @@ namespace Didit.Internal
 
         public static JsonRequestBody Create<T>(T value) => new(JsonSupport.SerializeToUtf8Bytes(value));
 
-        public override Task<HttpContent> CreateContentAsync(CancellationToken cancellationToken)
+        public override HttpContent TryCreateContentSync()
         {
             var content = new ByteArrayContent(_utf8);
-            content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
-            return Task.FromResult<HttpContent>(content);
+            content.Headers.TryAddWithoutValidation("Content-Type", "application/json; charset=utf-8");
+            return content;
         }
+
+        public override Task<HttpContent> CreateContentAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(TryCreateContentSync());
     }
 
     /// <summary>A multipart/form-data body. Scalars become text parts, objects and arrays of objects JSON text parts.</summary>
