@@ -391,6 +391,25 @@ namespace Didit.Internal
 
         private static void WriteObject(StringBuilder builder, JsonElement value)
         {
+            var properties = CollectSortedProperties(value);
+            builder.Append('{');
+            for (var i = 0; i < properties.Count; i++)
+            {
+                if (i > 0)
+                {
+                    builder.Append(',');
+                }
+
+                WriteString(builder, properties[i].Key);
+                builder.Append(':');
+                Write(builder, properties[i].Value);
+            }
+
+            builder.Append('}');
+        }
+
+        private static List<KeyValuePair<string, JsonElement>> CollectSortedProperties(JsonElement value)
+        {
             // Duplicate keys keep the last value, like a Python dict.
             var properties = new List<KeyValuePair<string, JsonElement>>();
             Dictionary<string, int>? positions = null;
@@ -445,20 +464,7 @@ namespace Didit.Internal
                 properties.Sort((left, right) => CompareCodePoints(left.Key, right.Key));
             }
 
-            builder.Append('{');
-            for (var i = 0; i < properties.Count; i++)
-            {
-                if (i > 0)
-                {
-                    builder.Append(',');
-                }
-
-                WriteString(builder, properties[i].Key);
-                builder.Append(':');
-                Write(builder, properties[i].Value);
-            }
-
-            builder.Append('}');
+            return properties;
         }
 
         private static void WriteString(StringBuilder builder, string value)

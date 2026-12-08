@@ -548,18 +548,15 @@ namespace Didit
                 var hasV2Prev = signatureV2Previous is not null && WebhookCrypto.TryParseSignature(signatureV2Previous.AsSpan(), prevBuf);
                 if (hasV2 || hasV2Prev)
                 {
-                    var canonical = TryCanonicalString(payload);
-                    if (canonical is not null)
+                    if (WebhookCanonicalJson.TryCanonicalizeToPooledUtf8(payload, out var canonicalBuffer, out var canonicalLength))
                     {
-                        var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(canonical.Length));
                         try
                         {
-                            var length = Encoding.UTF8.GetBytes(canonical.AsSpan(), rented);
-                            WebhookCrypto.ComputeHmacSha256(key, rented.AsSpan(0, length), computed);
+                            WebhookCrypto.ComputeHmacSha256(key, canonicalBuffer.AsSpan(0, canonicalLength), computed);
                         }
                         finally
                         {
-                            ArrayPool<byte>.Shared.Return(rented);
+                            ArrayPool<byte>.Shared.Return(canonicalBuffer);
                         }
 
                         if ((hasV2 && WebhookCrypto.Matches(computed, sigBuf)) || (hasV2Prev && WebhookCrypto.Matches(computed, prevBuf)))
@@ -695,21 +692,6 @@ namespace Didit
 
             return false;
         }
-
-#if NET8_0_OR_GREATER
-        private static string? TryCanonicalString(JsonElement payload)
-        {
-            try
-            {
-                return WebhookCanonicalJson.Canonicalize(payload);
-            }
-            catch (JsonException)
-            {
-                // Not representable (a lone surrogate); the backend cannot have signed it either.
-                return null;
-            }
-        }
-#endif
 
         private static byte[]? TryCanonicalBytes(JsonElement payload)
         {
