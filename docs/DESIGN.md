@@ -170,6 +170,7 @@ Every response exposes the raw HTTP response (status, headers, request id) throu
 `webhooks.verify(raw_body, headers, secret, tolerance = 300, allow_simple = false)` returns the typed event or raises `WebhookVerificationError`.
 `secret` may be one secret or a list (rotation).
 A second entry point, `webhooks.verify_parsed(payload, headers, secret)`, exists for frameworks that only expose the parsed JSON body; it can check `X-Signature-V2` only.
+Alert webhooks have their own verifier, `webhooks.verify_alert` (9.5).
 Ship the verifier in the core with no framework dependency; framework examples (FastAPI, Django, Flask, Express, Next.js, Gin, Spring Boot, Laravel, Symfony, Rails, ASP.NET Core) live in `examples/`, not in the package.
 
 ### 9.1 What Didit sends
@@ -218,27 +219,23 @@ Section 16.3 lists the Bank events. The four `bank.link.*` events carry their fi
 
 ### 9.5 Alert webhooks
 
-Team alerts (`alert.*`, `AlertWebhookPayload` and the `alert.*` entries of `x-webhooks` in `openapi-25.json`, page `integration/alert-webhooks`) go to Alert webhook destinations with their own secret and their own signature.
-They are verified by a separate entry point, `webhooks.verify_alert(raw_body, headers, secret, tolerance = 300)`, which returns the typed alert or raises `WebhookVerificationError`; `webhooks.verify` never accepts an alert and `verify_alert` never accepts a verification webhook.
-There is no parsed-body variant: the signature covers the raw bytes.
+Alert webhooks are the team alerts Didit sends to an Alert webhook destination (Organization settings > Team notifications). They are not verification webhooks: they have their own payload, signing secret and signature, and send no `X-Signature`, no `X-Signature-Simple` and no `-Previous` header. The contract is `AlertWebhookPayload` and the `alert.*` entries under `x-webhooks` in `openapi-25.json`, and the page `integration/alert-webhooks`.
 
-What Didit sends: a compact JSON body with sorted keys, `User-Agent: Didit-Alerts/1.0`, `X-Timestamp` (unix seconds, new on every attempt) and `X-Signature-V2`, the lowercase hex HMAC-SHA256 of the ASCII `X-Timestamp` value, a literal `.` and the exact raw body bytes, keyed with the UTF-8 bytes of the full secret including its `whsec_` prefix.
-There is no `X-Signature`, no `X-Signature-Simple`, no `-Previous` header and no `timestamp` in the body; a rotation replaces the secret at once.
+`webhooks.verify_alert(raw_body, headers, secret, tolerance = 300)` returns the typed alert or raises `WebhookVerificationError`. It is independent of `webhooks.verify`: neither accepts the other's deliveries. `secret` is the destination's full signing secret, including its `whsec_` prefix; the HMAC key is its UTF-8 bytes. A list of secrets is accepted like in section 9, although Didit sends no signature made with a previous secret. There is no parsed-body variant, because the signature covers the exact body bytes.
 
-Rules, in this order, so nothing is parsed before the signature matches:
+The checks, in this order:
 
-1. An empty secret, or no secret, is a `ConfigurationError`. `secret` may be one secret or a list.
-2. `X-Timestamp` absent, empty or not only ASCII digits is `missing_timestamp`.
-3. `|now - X-Timestamp| > tolerance` is `timestamp_out_of_tolerance`.
-4. No `X-Signature-V2` is `missing_signature`; other signature headers are ignored.
-5. Compare in constant time, only a well-formed 64-character lowercase hex value; no match for any secret is `invalid_signature`.
-6. Parse the body; a body that is not a JSON object is `invalid_payload`.
+1. `X-Timestamp` must be present and unix seconds (ASCII digits only), otherwise `missing_timestamp`.
+2. Reject when `|now - X-Timestamp| > tolerance` (`timestamp_out_of_tolerance`). Didit signs every attempt, including retries, with a fresh timestamp.
+3. No non-empty `X-Signature-V2` is `missing_signature`.
+4. `X-Signature-V2` must equal the lowercase hex HMAC-SHA256 of the bytes of `X-Timestamp`, a literal `.`, then the raw body bytes, compared in constant time; anything else is `invalid_signature`.
+5. Only then parse the body. A body that is not UTF-8 JSON, not an object, or has no string `webhook_type` is `invalid_payload`.
 
-Typed alerts: a discriminated union on `webhook_type` with `alert.verification.in_review`, `alert.business_verification.in_review`, `alert.transaction.held`, `alert.aml.monitoring_hit`, `alert.billing.low_balance`, `alert.billing.bank_connections_ending`, `alert.billing.autorefill_failed`, `alert.billing.backup_card_charged`, `alert.webhook.delivery_failing`, `alert.service.degraded`, `alert.service.recovered` and `alert.test`, named after their schemas (`VerificationInReviewAlert`, ..., `TestAlert`), plus an `UnknownAlert` that keeps the raw payload for any other type.
-Fields on every alert: `webhook_type`, `alert_id`, `created_at`, `severity` (`info`, `warning`, `critical`), `organization` (`id`, `name`), `title`, `subtitle`, `data` (`event`, `label`, `value`, with every other `data` key kept readable) and `url`, plus the raw payload.
-`alert.billing.autorefill_failed` adds `data.paused`; `alert.service.degraded` and `alert.service.recovered` add the incident keys of `data`: `service`, `status`, `incident_id`, `service_name`, `state`, `affected`, `country_name`, `started_at`, `resolved_at`, `duration_minutes`, `title` and `body`.
-Unknown alert types and unknown keys never raise.
-Every SDK test suite signs each published example and checks it parses as its type, and covers changed bytes, a re-encoded body, a wrong secret, a secret without `whsec_`, a malformed or missing signature, a missing, malformed, stale or future timestamp, a stale body that is not JSON (`timestamp_out_of_tolerance`, not `invalid_payload`), and unknown alert types and `data` keys.
+An empty secret or an invalid tolerance is a `ConfigurationError`, as in section 9.3.
+
+Parse the verified body into a discriminated union on `webhook_type`: `alert.verification.in_review`, `alert.business_verification.in_review`, `alert.transaction.held`, `alert.aml.monitoring_hit`, `alert.billing.low_balance`, `alert.billing.bank_connections_ending`, `alert.billing.autorefill_failed`, `alert.billing.backup_card_charged`, `alert.webhook.delivery_failing`, `alert.service.degraded`, `alert.service.recovered`, `alert.test`, plus an `UnknownAlert` that keeps the raw payload for any other type. Type names follow the schema names (`VerificationInReviewAlert`, ..., `TestAlert`).
+Fields on every alert: `webhook_type`, `alert_id`, `created_at`, `severity` (`info`, `warning`, `critical`), `organization` (`id`, `name`), `title`, `subtitle`, `data` and `url`. `data` always has `event`, `label` and `value`; `alert.billing.autorefill_failed` adds `paused`; `alert.service.degraded` and `alert.service.recovered` add `service`, `status`, `incident_id`, `service_name`, `state`, `affected`, `country_name`, `started_at`, `resolved_at`, `duration_minutes`, `title` and `body`. Unknown fields and `data` keys are kept as sent, never rejected.
+Tests run every published example through the verifier, and cover changed bytes, a wrong signature or secret, stale and future timestamps at and beyond the tolerance, the order of the checks, and unknown alert types and `data` keys.
 
 ## 10. Authentication (Didit customer authentication)
 
