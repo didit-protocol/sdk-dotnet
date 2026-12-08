@@ -315,7 +315,18 @@ namespace Didit.Tests.Core
         private sealed class HeaderlessNoContentHandler : HttpMessageHandler
         {
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-                Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent) { Content = new HeaderlessEmptyContent() });
+
+            private sealed class HeaderlessEmptyContent : HttpContent
+            {
+                protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => Task.CompletedTask;
+
+                protected override bool TryComputeLength(out long length)
+                {
+                    length = 0;
+                    return false;
+                }
+            }
         }
     }
 }
