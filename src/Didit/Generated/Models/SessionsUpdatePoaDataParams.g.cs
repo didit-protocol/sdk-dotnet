@@ -15,7 +15,7 @@ namespace Didit
     public sealed record SessionsUpdatePoaDataParams
     {
         /// <summary>
-        /// Country that issued the POA document, ISO 3166-1 alpha-3. Case-insensitive (normalized to uppercase); invalid codes return <c>400</c>.
+        /// Country that issued the POA document, ISO 3166-1 alpha-3. Case-insensitive (normalized to uppercase); invalid codes return <c>400</c>. Correcting only the issuing state keeps the holder's address country (<c>poa_parsed_address.country</c>) unchanged.
         /// </summary>
         [JsonPropertyName("issuing_state")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

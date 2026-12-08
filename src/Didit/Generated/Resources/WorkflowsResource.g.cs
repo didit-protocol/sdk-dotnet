@@ -44,7 +44,7 @@ namespace Didit.Resources
         /// Delete workflow
         /// </summary>
         /// <remarks>
-        /// Permanently delete one workflow version (no undo). Existing sessions keep their verification results but their workflow reference is cleared; other versions in the same <c>workflow_id</c> group are not deleted.
+        /// Permanently delete one unused workflow version (no undo). A version that an import job, a bulk session creation job or a verification session uses cannot be deleted: the request returns <c>409</c> with code <c>workflow_in_use</c>, nothing changes, and you archive the workflow in the Business Console instead. Other versions in the same <c>workflow_id</c> group are not deleted.
         /// <para/>
         /// <c>DELETE /v3/workflows/{settings_uuid}/</c> (<c>workflows.delete</c>).
         /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
