@@ -75,7 +75,7 @@ namespace Didit
         public long? Attempts { get; init; }
 
         /// <summary>
-        /// Why the connection is not simply <c>connected</c>, for example <c>USER_CANCELLED</c>, <c>INSTITUTION_DOWN</c>, <c>ACCOUNT_NOT_FOUND</c>, <c>REFERENCE_IDENTITY_MISSING</c> or <c>VERIFICATION_COMPLETED</c>.
+        /// Why the connection is not simply <c>connected</c>, for example <c>USER_CANCELLED</c>, <c>INSTITUTION_DOWN</c>, <c>ACCOUNT_NOT_FOUND</c>, <c>REFERENCE_IDENTITY_MISSING</c> or <c>VERIFICATION_COMPLETED</c> (<c>revoked</c> with <c>VERIFICATION_COMPLETED</c> is also set when a connected attempt finishes a bank step that has no reference identity to compare against).
         /// </summary>
         [JsonPropertyName("reason_code")]
         public string? ReasonCode { get; init; }
