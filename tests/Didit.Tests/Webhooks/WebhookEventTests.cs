@@ -260,6 +260,24 @@ namespace Didit.Tests.Webhooks
         }
 
         [Fact]
+        public void WalletAlertTriggeredNeverRoundsAReEncodedNearWholeRiskScore()
+        {
+            // Re-encoded to a value that canonicalizes like 92 (so the signature holds) but is not exactly 92.
+            var body = Body("wallet.alert.triggered", WalletAlertFields);
+            var headers = SignedHeaders(body);
+            var reEncodedBody = body.Replace("\"risk_score\":92", "\"risk_score\":92.000000000000001");
+            Assert.NotEqual(body, reEncodedBody);
+
+            var parsed = Assert.IsType<WalletAlertTriggeredEvent>(VerifyParsedAt(reEncodedBody, headers));
+            Assert.Equal(WebhookSignature.Canonical, parsed.VerifiedBy);
+            Assert.Null(parsed.RiskScore);
+
+            var raw = Assert.IsType<WalletAlertTriggeredEvent>(VerifyAt(reEncodedBody, headers));
+            Assert.Equal(WebhookSignature.Canonical, raw.VerifiedBy);
+            Assert.Null(raw.RiskScore);
+        }
+
+        [Fact]
         public void WholeNumberFieldsAcceptADecimalSpelling()
         {
             var verified = SignAndVerify(Body("status.updated", "\"session_id\":\"s-1\",\"status\":\"Approved\",\"workflow_version\":3.0"));
