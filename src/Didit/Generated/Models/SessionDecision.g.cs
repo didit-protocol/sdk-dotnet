@@ -195,7 +195,7 @@ namespace Didit
         public IReadOnlyList<AMLScreening>? AmlScreenings { get; init; }
 
         /// <summary>
-        /// Array of Device &amp; IP Analysis reports — always a JSON array, never a singular <c>ip_analysis</c> object. <c>null</c> until at least one IP-analysis step has produced data. Each item is the full report, including <c>node_id</c>, feature-level <c>status</c>, IP and geolocation data, device fingerprint, and <c>warnings[]</c>. Entries with duplicate <c>(node_id, ip_address, device_fingerprint)</c> are deduplicated server-side.
+        /// Array of Device &amp; IP Analysis reports — always a JSON array, never a singular <c>ip_analysis</c> object. <c>null</c> until at least one IP-analysis step has produced data. Each item is the full report, including <c>node_id</c>, feature-level <c>status</c>, IP and geolocation data, device fingerprint, and <c>warnings[]</c>. Entries with duplicate <c>(node_id, ip_address, device_fingerprint)</c> are deduplicated server-side: the entry kept is the most recent observation, in this decision and in the webhooks that carry it, for user and Business Verification sessions alike.
         /// </summary>
         [JsonPropertyName("ip_analyses")]
         public IReadOnlyList<SessionDecisionIpAnalyses>? IpAnalyses { get; init; }
