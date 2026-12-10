@@ -45,7 +45,7 @@ namespace Didit
         public DatabaseValidationValidateResponseDatabaseValidationMatchType? MatchType { get; init; }
 
         /// <summary>
-        /// Shape depends on <c>save_api_request</c>. <c>true</c> (default): an array of per-service objects (<c>service_id</c>, <c>service_name</c>, <c>validation</c>, <c>outcome_code</c>, <c>outcome_detail</c>, <c>source_data</c>). <c>false</c>: a single flat object merging the field-level results of all services (<c>{"full_name": "full_match", ...}</c>).
+        /// Shape depends on <c>save_api_request</c>. <c>true</c> (default): an array of per-service objects (<c>service_id</c>, <c>service_name</c>, <c>validation</c>, <c>outcome_code</c>, <c>outcome_detail</c>, <c>source_data</c>). <c>false</c>: a single flat object merging the field-level results of all services (<c>{"full_name": "full_match", ...}</c>). For Costa Rica (<c>cri_cedula</c>), a DIMEX or a cédula the electoral roll does not hold is looked up in the national taxpayer registry. When it holds the number, <c>source_data</c> carries the holder's <c>full_name</c> from the registry and <c>identification_number</c>, the identifier used for the lookup (no separate <c>first_name</c> or <c>last_name</c>). When neither register holds it, the service ends <c>INCONCLUSIVE</c> with empty <c>source_data</c>: the check goes to review and is not billed. It can also end <c>INVALID_DOCUMENT_FORMAT</c> (the registry rejected the number) or <c>REGISTRY_UNAVAILABLE</c> (no answer, not billed).
         /// </summary>
         [JsonPropertyName("validations")]
         public JsonElement? Validations { get; init; }

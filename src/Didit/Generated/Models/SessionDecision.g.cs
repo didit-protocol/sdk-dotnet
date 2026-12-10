@@ -225,7 +225,7 @@ namespace Didit
         /// <para/>
         /// COL (Colombia): screened_data: {personal_number, date_of_issue, first_name, last_name}. source_data: {identification_number, first_name, last_name, cedula_status}
         /// <para/>
-        /// CRI (Costa Rica): screened_data: {personal_number, first_name, last_name}. source_data: {identification_number, first_name, last_name, full_name}
+        /// CRI (Costa Rica): screened_data: {personal_number, first_name, last_name}; <c>personal_number</c> is the 9-digit cédula as submitted, after surrounding spaces are trimmed (<c>123456789</c>, <c>1-2345-6789</c> or <c>1 2345 6789</c>), or an 11-12 digit DIMEX. source_data: {identification_number, first_name, last_name, full_name}; a DIMEX, or a cédula the electoral roll does not hold, is looked up in the national taxpayer registry: when it holds the number, source_data carries the holder's <c>full_name</c> from the registry and <c>identification_number</c>, the identifier used for the lookup (no separate <c>first_name</c> or <c>last_name</c>); when neither register holds it, the check ends <c>INCONCLUSIVE</c> with empty source_data, goes to review and is not billed. Besides the match outcomes it can end <c>INVALID_DOCUMENT_FORMAT</c> (the registry rejected the number) or <c>REGISTRY_UNAVAILABLE</c> (no answer, not billed)
         /// <para/>
         /// DOM (Dominican Republic): screened_data: {personal_number}. source_data: {identification_number} (returns valid/invalid only)
         /// <para/>
