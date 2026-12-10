@@ -561,7 +561,7 @@ namespace Didit
         public Optional<string> CountryOfResidence { get; set; }
 
         /// <summary>
-        /// What a <c>partial_match</c> does to <c>database_validation.status</c>. Defaults to <c>NO_ACTION</c> (status stays <c>Approved</c>, with a warning). When the registry confirmed the identification number but returned a different name, <c>NO_ACTION</c> answers <c>In Review</c> instead of <c>Approved</c>; <c>DECLINE</c> still declines.
+        /// What a <c>partial_match</c> does to <c>database_validation.status</c>. Defaults to <c>NO_ACTION</c> (the partial-match warning does not change the status). When the partial-match warning carries a name mismatch from a registry that returns the holder's own name (<c>per_dni</c> or <c>bra_cpf</c> confirmed the identification number but returned a different name), <c>NO_ACTION</c> sends it to review instead; otherwise <c>NO_ACTION</c> records the warning without changing the status. A name so different that the aggregate <c>match_type</c> is <c>no_match</c> raises the no-match warning instead, which follows <c>no_match_action</c>. The final status still follows every other warning in the response (an inconclusive or unavailable service can send it to <c>In Review</c>). <c>DECLINE</c> still declines.
         /// </summary>
         [JsonPropertyName("partial_match_action")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
