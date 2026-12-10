@@ -92,7 +92,7 @@ namespace Didit
         public Optional<string> DateOfBirth { get; set; }
 
         /// <summary>
-        /// Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI, DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider <c>identification_number</c> instead.
+        /// Government-issued unique personal identifier. Used by: CHL (RUT), COL (Cédula), CRI (after surrounding spaces are trimmed: a 9-digit cédula written <c>123456789</c>, <c>1-2345-6789</c> or <c>1 2345 6789</c>, or an 11-12 digit DIMEX; any other spelling is refused with <c>400</c> before a lookup), DOM, ECU, ESP (DNI/NIE), MEX (CURP), PAN (Cédula), PER (DNI), URY. Consider <c>identification_number</c> instead.
         /// </summary>
         [JsonPropertyName("personal_number")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
