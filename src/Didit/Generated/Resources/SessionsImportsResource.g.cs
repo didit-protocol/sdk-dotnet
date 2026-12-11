@@ -253,7 +253,7 @@ namespace Didit.Resources
         /// Retry a migration
         /// </summary>
         /// <remarks>
-        /// Supply read-only provider credentials again when retrying an API migration. Didit erases credentials when a job ends. Retrying a failed Sumsub migration keeps the same job ID and continues its preview or import from the saved position. Other eligible retries create a new job with the original migration settings and skip previously imported records.
+        /// Supply read-only provider credentials again when retrying an API migration. Didit erases credentials when a job ends. Retrying a failed Sumsub migration with the original app token keeps the same job ID and continues its preview or import from the saved position (a legacy Sumsub dry run that hit Didit's legacy importer pagination limit resets and restarts in windowed mode on the same job ID). A mismatched or missing token identity returns HTTP 400 (<c>source_identity</c>), and a legacy Sumsub write that hit Didit's legacy importer pagination limit returns HTTP 400 (<c>status</c>) requiring a fresh import (records already in Didit are skipped). Other eligible retries create a new job with the original migration settings and skip previously imported records.
         /// <para/>
         /// <c>POST /v3/session/imports/{importId}/retry/</c> (<c>sessions.imports.retry</c>).
         /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
