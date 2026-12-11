@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// One webhook delivery attempt recorded for a verification session, with the exact request headers and body Didit sent.
+    /// One webhook delivery attempt recorded for a verification session, with the request headers and body recorded for it; <c>request_body_as_sent</c> says whether the API shows them unchanged.
     /// </summary>
     public sealed record SessionWebhookDelivery
     {
@@ -51,16 +51,22 @@ namespace Didit
         public WebhookEvent? WebhookType { get; init; }
 
         /// <summary>
-        /// JSON text (a string) of the request headers Didit sent: <c>Content-Type</c>, <c>X-Signature</c>, <c>X-Signature-V2</c>, <c>X-Signature-Simple</c>, <c>X-Timestamp</c> and <c>User-Agent</c>. Parse it with a JSON parser. It holds signatures, never the signing secret.
+        /// JSON text (a string) of the request headers recorded for the attempt: <c>Content-Type</c>, <c>X-Signature</c>, <c>X-Signature-V2</c>, <c>X-Signature-Simple</c>, <c>X-Timestamp</c> and <c>User-Agent</c>. Parse it with a JSON parser. It holds signatures, never the signing secret. When the body shown was rewritten (a delivery recorded before an internal document name was removed from webhook payloads, or one whose biometric data was erased), the <c>X-Signature*</c> headers are left out, because they signed the body as sent. The signatures cover the body only, not headers such as <c>User-Agent</c>.
         /// </summary>
         [JsonPropertyName("request_header")]
         public string? RequestHeader { get; init; }
 
         /// <summary>
-        /// JSON text (a string) of the exact payload Didit sent, keys sorted, including <c>event_id</c> and <c>timestamp</c>. Parse it with a JSON parser; see <see href="https://docs.didit.me/integration/webhooks#payload-shape">Payload shape</see>. For a scoped key without <c>media: read</c>, media URLs inside it are <c>null</c>; without <c>sessions: write</c>, session tokens and hosted verification links are <c>null</c>. A body changed that way no longer matches its signatures. Didit does not record the response body your endpoint returned.
+        /// JSON text (a string) of the payload recorded for the attempt, keys sorted, including <c>event_id</c> and <c>timestamp</c>, unless <c>request_body_as_sent</c> is <c>false</c>. Parse it with a JSON parser; see <see href="https://docs.didit.me/integration/webhooks#payload-shape">Payload shape</see>. For a scoped key without <c>media: read</c>, media URLs inside it are <c>null</c>; without <c>sessions: write</c>, session tokens and hosted verification links are <c>null</c>; <c>request_body_as_sent</c> is then <c>false</c> and the copy cannot verify the original full payload. Didit does not record the response body your endpoint returned.
         /// </summary>
         [JsonPropertyName("request_body")]
         public string? RequestBody { get; init; }
+
+        /// <summary>
+        /// <c>true</c> when the API shows the recorded <c>request_body</c> and <c>request_header</c> unchanged. It does not show that your endpoint received the request (a queued attempt has not been sent yet, and sandbox example deliveries are never sent), and the signatures cover the body only, not headers such as <c>User-Agent</c>. <c>false</c> when the body shown was rewritten after it was sent, so the copy cannot verify the original full payload: for a delivery recorded before an internal document name was removed from webhook payloads (its <c>X-Signature*</c> headers are left out too), for a delivery whose biometric data was erased afterwards (its <c>X-Signature*</c> headers are left out too), and for a scoped key whose permissions null media URLs or session links inside it (the signature headers stay, and <c>X-Signature-Simple</c> can still match, but it cannot authenticate the redacted body). Verify signatures against the raw bytes your endpoint received, never against this copy.
+        /// </summary>
+        [JsonPropertyName("request_body_as_sent")]
+        public bool? RequestBodyAsSent { get; init; }
 
         /// <summary>
         /// When the delivery was created.
