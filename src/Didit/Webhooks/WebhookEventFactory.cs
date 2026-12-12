@@ -19,6 +19,7 @@ namespace Didit.Internal
                 "transaction.created" => new TransactionCreatedEvent(payload, verifiedBy),
                 "transaction.status.updated" => new TransactionStatusUpdatedEvent(payload, verifiedBy),
                 "travel_rule.status.updated" => new TravelRuleStatusUpdatedEvent(payload, verifiedBy),
+                "wallet.alert.triggered" => new WalletAlertTriggeredEvent(payload, verifiedBy),
                 "workflow.compliance_changed" => new WorkflowComplianceChangedEvent(payload, verifiedBy),
                 "kyb.registry_search.resolved" => new KybRegistrySearchResolvedEvent(payload, verifiedBy),
                 "bank.link.completed" => new BankLinkCompletedEvent(payload, verifiedBy),
