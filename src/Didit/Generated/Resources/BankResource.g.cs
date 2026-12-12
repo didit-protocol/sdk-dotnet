@@ -56,7 +56,7 @@ namespace Didit.Resources
         /// Cancel a bank link
         /// </summary>
         /// <remarks>
-        /// Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers <c>200</c> and returns it unchanged, so it is safe to repeat. A completed link keeps its connection.
+        /// Cancels a link that is not completed yet; its url and token stop working. Cancelling a link that is already cancelled, expired, failed or completed answers <c>200</c> and returns it unchanged, so it is safe to repeat. A completed link keeps its connection. On a link created with <c>allow_multiple_institutions</c> that already connected at least one bank, cancelling, expiring or failing it completes it instead (<c>status</c> <c>completed</c>, <c>bank.link.completed</c>, <c>connection_ids</c> of the banks already connected): what the person shared is never undone.
         /// <para/>
         /// <c>POST /v3/bank/links/{id}/cancel/</c> (<c>bank.cancel_link</c>).
         /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
@@ -511,9 +511,9 @@ namespace Didit.Resources
         /// Simulate a bank link (sandbox)
         /// </summary>
         /// <remarks>
-        /// Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (<c>persona</c>) and how the link ends (<c>outcome</c>). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the <c>bank.*</c> webhooks happen exactly as they would for a real person. Answers the link, so read <c>status</c> and <c>connection_id</c>.
+        /// Finishes a link of your sandbox application in one call, as if the person had gone through the Didit Test Bank: you choose the Test Bank customer (<c>persona</c>) and how the link ends (<c>outcome</c>). The link goes through the same completion code as a real bank sign-in, so the connection, its accounts, the first sync and the <c>bank.*</c> webhooks happen exactly as they would for a real person. Answers the link, so read <c>status</c>, <c>connection_id</c> and <c>connection_ids</c>.
         /// <para/>
-        /// <c>outcome</c> is <c>completed</c> (the default: the person agrees and the connection is created), <c>cancelled</c> (the person leaves, the link ends <c>cancelled</c>), <c>failed</c> (the link ends <c>failed</c>; <c>error_code</c> picks the reason, <c>bank_unavailable</c> by default), <c>duplicate_conflict</c> (the person already has a connection with the same bank), <c>reduced_grant</c> (the person shares less than you asked for) or <c>renewal_login_mismatch</c> (a renewal with another bank login; on a connect link it ends as the failure it is). <c>error_code</c> is only accepted with <c>outcome: failed</c>.
+        /// <c>outcome</c> is <c>completed</c> (the default: the person agrees and the connection is created), <c>cancelled</c> (the person leaves; the link ends <c>cancelled</c>, or <c>completed</c> if a multi-bank link has already connected at least one bank), <c>failed</c> (the link ends <c>failed</c>, or <c>completed</c> if a multi-bank link has already connected at least one bank; <c>error_code</c> picks the reason, <c>bank_unavailable</c> by default), <c>duplicate_conflict</c> (the person already has a connection with the same bank), <c>reduced_grant</c> (the person shares less than you asked for) or <c>renewal_login_mismatch</c> (a renewal with another bank login; on a connect link it ends as the failure it is). <c>error_code</c> is only accepted with <c>outcome: failed</c>.
         /// <para/>
         /// A link that allows the one-time fallback and meets a bank that cannot keep access open accepts the reduced access and finishes in the same call. A link that is no longer open (completed, cancelled, expired or failed) is returned unchanged, so the call is safe to repeat.
         /// <para/>
