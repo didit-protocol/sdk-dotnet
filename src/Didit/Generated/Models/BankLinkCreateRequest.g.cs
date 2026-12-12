@@ -162,6 +162,13 @@ namespace Didit
         public Optional<bool> AcceptReducedGrant { get; set; }
 
         /// <summary>
+        /// Let the person share more than one bank through this link (at most 10, each billed on its own: the link's quote applies to each bank). Each connected bank keeps the link open until the person chooses Done sharing, and the link then completes with every connection (<c>connection_ids</c>). <c>connection_id</c> stays the first bank. Not for <c>mode: renew</c>. Default <c>false</c>: the link completes after one bank. If the last surviving bank of a link that is still open is erased, the link ends <c>cancelled</c> (<c>bank.link.cancelled</c>, <c>connection_ids</c> empty); a link that already completed stays <c>completed</c>.
+        /// </summary>
+        [JsonPropertyName("allow_multiple_institutions")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<bool> AllowMultipleInstitutions { get; set; }
+
+        /// <summary>
         /// Sandbox applications only: picks the Didit Test Bank customer. A live application that sends it, with any key, answers <c>400 invalid_request</c> with <c>field: sandbox</c> and no link is created.
         /// </summary>
         [JsonPropertyName("sandbox")]

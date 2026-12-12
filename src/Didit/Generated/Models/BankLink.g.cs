@@ -33,7 +33,7 @@ namespace Didit
         public BankLinkAccess? Access { get; init; }
 
         /// <summary>
-        /// State of the link. <c>completed</c>, <c>cancelled</c>, <c>expired</c> and <c>failed</c> are final. A person who cancels or declines at the bank, whose bank cannot be reached or does not accept the sign-in, or who meets an unexpected error while the connection is completed, does not end the link: it stays <c>opened</c> and the person can try again. A first connection returns to the list of banks. A renewal returns to its own step, where the person can try the same bank again or choose Not now, which ends the link as <c>cancelled</c>. The link ends <c>failed</c> when the tries are used up (the fifth attempt at the bank) or when the failure cannot be fixed by trying again.
+        /// State of the link. <c>completed</c>, <c>cancelled</c>, <c>expired</c> and <c>failed</c> are final. If the last surviving bank of a link that is still open is erased, the link ends <c>cancelled</c> (<c>bank.link.cancelled</c>, <c>connection_ids</c> empty). A link that already completed stays <c>completed</c> after the erasure of its last bank, and its <c>connection_ids</c> falls back to <c>[connection_id]</c>. A person who cancels or declines at the bank, whose bank cannot be reached or does not accept the sign-in, or who meets an unexpected error while the connection is completed, does not end the link: it stays <c>opened</c> and the person can try again. A first connection returns to the list of banks. A renewal returns to its own step, where the person can try the same bank again or choose Not now, which ends the link as <c>cancelled</c>. The link ends <c>failed</c> when the tries are used up (the fifth attempt at the bank) or when the failure cannot be fixed by trying again - except on a multi-bank link (<c>allow_multiple_institutions: true</c>) that already connected at least one bank, where cancelling, expiring, exhausting tries or hitting an unrecoverable error on a later bank completes the link instead (<c>completed</c>, keeping every already-connected bank in <c>connection_ids</c>).
         /// </summary>
         [JsonPropertyName("status")]
         public BankLinkStatus? Status { get; init; }
@@ -61,6 +61,18 @@ namespace Didit
         /// </summary>
         [JsonPropertyName("connection_id")]
         public string? ConnectionId { get; init; }
+
+        /// <summary>
+        /// Every connection the link produced, first one first. <c>[connection_id]</c> for a link that shares one bank; one per bank for a link created with <c>allow_multiple_institutions</c>. Empty until the link completes, and for an open link whose last surviving bank was erased (it ends <c>cancelled</c>). A completed link whose banks were all erased lists only <c>[connection_id]</c>, the first connection (a deleted one).
+        /// </summary>
+        [JsonPropertyName("connection_ids")]
+        public IReadOnlyList<string>? ConnectionIds { get; init; }
+
+        /// <summary>
+        /// Whether the person may share several banks through this link. A link that already connected a bank completes with what was shared when it is cancelled, expires or fails; erasing the last surviving bank of a link that is still open ends it <c>cancelled</c> (<c>bank.link.cancelled</c>, <c>connection_ids</c> empty), and a link that already completed stays <c>completed</c> with <c>connection_ids</c> <c>[connection_id]</c>.
+        /// </summary>
+        [JsonPropertyName("allow_multiple_institutions")]
+        public bool? AllowMultipleInstitutions { get; init; }
 
         /// <summary>
         /// The connection a renewal link (<c>mode: renew</c>) targets, set when the link is created; <c>null</c> on a link that renews nothing. Always present. <c>connection_id</c> stays <c>null</c> until the link completes.

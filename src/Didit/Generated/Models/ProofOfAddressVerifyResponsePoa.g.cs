@@ -51,7 +51,7 @@ namespace Didit
         public string? Issuer { get; init; }
 
         /// <summary>
-        /// Document issue date (<c>YYYY-MM-DD</c>). <c>null</c> when it could not be extracted — that declines with <c>UNABLE_TO_EXTRACT_ISSUE_DATE</c> on this endpoint.
+        /// Document issue date (<c>YYYY-MM-DD</c>). When a utility bill, bank statement, or other POA document omits an explicit issuance date, falls back in order to the billing/service/statement period end date (or the commencement/effective date on a lease, rental, or insurance agreement), the first day of the billing/reference month (<c>YYYY-MM-01</c>), or (for utility bills only) a conservative estimate 30 days before the payment due date. <c>null</c> when no usable date could be extracted (declines with <c>UNABLE_TO_EXTRACT_ISSUE_DATE</c>, or <c>FUTURE_ISSUE_DATE</c> when a fallback date is more than 7 days in the future; an explicit issue date more than 7 days in the future also declines with <c>FUTURE_ISSUE_DATE</c>).
         /// </summary>
         [JsonPropertyName("issue_date")]
         public string? IssueDate { get; init; }

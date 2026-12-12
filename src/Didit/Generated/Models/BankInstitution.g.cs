@@ -15,7 +15,7 @@ namespace Didit
     public sealed record BankInstitution
     {
         /// <summary>
-        /// Didit's identifier of the bank, a stable slug.
+        /// Didit's identifier of the bank, a stable slug. A bank published earlier under a slug that carried a supplier's name is returned as a neutral alias (the same bank, a slug ending in a short hex digest); the earlier id is still accepted wherever <c>institution_id</c> is sent, and the alias is the id to store.
         /// </summary>
         [JsonPropertyName("id")]
         public string? Id { get; init; }
