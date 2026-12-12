@@ -100,6 +100,32 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Get phone verification and message prices by country (public, unauthenticated)
+        /// </summary>
+        /// <remarks>
+        /// Returns, for each destination in Didit's phone catalog, a list quote for one phone verification code on each channel and for one transactional message: an SMS segment and a WhatsApp message. Use it to quote phone verification or Messages before you build a workflow, or to show phone prices in your own product.
+        /// <para/>
+        /// The response is keyed by the catalog's two-letter destination code: ISO 3166-1 alpha-2 country codes, plus <c>XK</c> for Kosovo. A country the catalog does not list (for example <c>AX</c>) has no entry, so check that a key exists before you read it.
+        /// <para/>
+        /// Public: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for five minutes, may be served stale for five more while it refreshes, and carries an <c>ETag</c>. A server-side client can send it back in <c>If-None-Match</c> to get a <c>304 Not Modified</c> when nothing changed. From a browser, make a normal <c>GET</c> and let the browser's HTTP cache revalidate it: a page's JavaScript cannot read <c>ETag</c> or send <c>If-None-Match</c> to this endpoint across origins. The same response is served at <c>/v1/organization/phone-verification-pricing/</c>.
+        /// <para/>
+        /// Each price is a total in USD and EUR: the carrier's part, passed through at cost, plus Didit's fee. <c>channels</c> is a list quote per channel, not the settled charge of a code: the carrier part of a quote can be a recent average for the route in use, and a code that falls back from one channel to another (WhatsApp to SMS, for example) can be charged for both attempts. To reconcile what a code cost, read <c>attempts[].price</c> on <c>GET /v3/phone/verifications/{verification_id}/</c> and rely on <c>price.amount</c> only once <c>price.final</c> is <c>true</c>: until billing has recorded the attempt's charge, the amount is provisional. The <c>fee</c> of a send event in the phone verification report is the same amount without that flag, so it can still be the estimate. Under a contract, your invoice prices each code at the contract's rate, which the attempt amount does not show. A channel with <c>available: false</c> cannot send a code to that destination, and its prices are <c>null</c>.
+        /// <para/>
+        /// <c>messages</c> quotes one message at list: <c>sms_per_segment</c> is a list quote for one SMS segment, and <c>whatsapp_per_message</c> is one WhatsApp message from Didit's number in the utility category, at the applicable WhatsApp utility rate plus Didit's fee. These quotes are not the settled charge. At standard pricing, a sent SMS is billed its carrier cost plus Didit's fee for each of its segments, and the total is rounded after that. The carrier cost is the delivery cost the carrier reports for the whole message when there is one; otherwise it is the list carrier rate multiplied by the segment count. Didit's fee applies per segment in both cases, so a longer text can differ from this quote times its segments. A negotiated or contract SMS price is a rate per segment instead: the charge is that rate multiplied by the segment count, with no separate fee, whatever the carrier reports. Where Didit does not know the carrier's or WhatsApp's price for a destination, for example before a WhatsApp rate card is in effect, that entry is still present and both of its fields are <c>null</c> (<c>{"price_usd": null, "price_eur": null}</c>); no estimate is published.
+        /// <para/>
+        /// These are list prices before your plan discount, which applies to Didit's fee only. A negotiated or contract price replaces the list price for your organization.
+        /// <para/>
+        /// <c>GET /v3/organization/phone-verification-pricing/</c> (<c>pricing.phone_verification</c>).
+        /// </remarks>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<IReadOnlyDictionary<string, PhoneVerificationCountryPricing>> PhoneVerificationAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.PhoneVerificationAsync(requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
         /// Get the price book (public, unauthenticated)
         /// </summary>
         /// <remarks>
@@ -190,6 +216,21 @@ namespace Didit.Resources
                 ApplicationScoped = false,
             };
             return _pipeline.SendJsonAsync<IReadOnlyDictionary<string, KYBRegistryCountryPricing>>(request, requestOptions, cancellationToken);
+        }
+
+        /// <summary>
+        /// Get phone verification and message prices by country (public, unauthenticated)
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="PricingResource.PhoneVerificationAsync"/>.</remarks>
+        public Task<DiditResponse<IReadOnlyDictionary<string, PhoneVerificationCountryPricing>>> PhoneVerificationAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var request = new ApiRequest(HttpMethods.Get, "/v3/organization/phone-verification-pricing/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.None,
+                ApplicationScoped = false,
+            };
+            return _pipeline.SendJsonAsync<IReadOnlyDictionary<string, PhoneVerificationCountryPricing>>(request, requestOptions, cancellationToken);
         }
 
         /// <summary>

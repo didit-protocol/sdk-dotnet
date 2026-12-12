@@ -98,6 +98,25 @@ namespace Didit.Tests.Generated
         }
 
         [Fact]
+        public async Task Pricing_PhoneVerification()
+        {
+            var handler = new MockHttpHandler();
+            // Response body from the spec's example.
+            handler.Enqueue(200, "{\"ES\": {\"name\": \"Spain\", \"channels\": {\"sms\": {\"available\": true, \"price_usd\": \"0.0482\", \"price_eur\": \"0.0445\"}, \"whatsapp\": {\"available\": true, \"price_usd\": \"0.0380\", \"price_eur\": \"0.0351\"}, \"telegram\": {\"available\": true, \"price_usd\": \"0.0300\", \"price_eur\": \"0.0277\"}, \"viber\": {\"available\": true, \"price_usd\": \"0.0276\", \"price_eur\": \"0.0255\"}, \"voice\": {\"available\": true, \"price_usd\": \"0.1175\", \"price_eur\": \"0.1085\"}}, \"messages\": {\"sms_per_segment\": {\"price_usd\": \"0.0407\", \"price_eur\": \"0.0376\"}, \"whatsapp_per_message\": {\"price_usd\": \"0.0240\", \"price_eur\": \"0.0222\"}}}, \"LI\": {\"name\": \"Liechtenstein\", \"channels\": {\"sms\": {\"available\": false, \"price_usd\": null, \"price_eur\": null}, \"whatsapp\": {\"available\": false, \"price_usd\": null, \"price_eur\": null}, \"telegram\": {\"available\": true, \"price_usd\": \"0.0300\", \"price_eur\": \"0.0277\"}, \"viber\": {\"available\": true, \"price_usd\": \"0.0276\", \"price_eur\": \"0.0255\"}}, \"messages\": {\"sms_per_segment\": {\"price_usd\": null, \"price_eur\": null}, \"whatsapp_per_message\": {\"price_usd\": \"0.0117\", \"price_eur\": \"0.0108\"}}}}");
+            using var client = TestClients.Create(handler);
+            var result = await client.Pricing.PhoneVerificationAsync();
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("GET", request.Method);
+            Assert.Equal("verification.didit.me", request.Uri.Host);
+            Assert.Equal("/v3/organization/phone-verification-pricing/", request.Path);
+            Assert.Equal("", request.Query);
+            Assert.Null(request.Header("x-api-key"));
+            Assert.Null(request.Header("Authorization"));
+            Assert.Empty(request.Body);
+        }
+
+        [Fact]
         public async Task Pricing_PriceBook()
         {
             var handler = new MockHttpHandler();
