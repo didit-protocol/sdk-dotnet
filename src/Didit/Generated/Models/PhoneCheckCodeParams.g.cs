@@ -48,7 +48,7 @@ namespace Didit
         public Optional<PhoneCheckCodeParamsVoipNumberAction> VoipNumberAction { get; set; }
 
         /// <summary>
-        /// When <c>true</c>, also run phone intelligence on the number: a risk score, the line type, whether it was recently ported and a trust index. Billed as one <c>phone_intelligence_api</c> unit per request ($0.05 at list price) in addition to this endpoint's own price. The request returns <c>403</c> when your balance cannot cover it.
+        /// When <c>true</c>, also run phone intelligence on the number: a risk score, the line type, whether it was recently ported and a trust index. Billed as one <c>phone_intelligence_api</c> unit per request ($0.05 at list price) in addition to this endpoint's own price. The request returns <c>403</c> when neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers it.
         /// </summary>
         [JsonPropertyName("enable_enrichment")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

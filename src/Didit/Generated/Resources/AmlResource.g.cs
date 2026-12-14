@@ -58,7 +58,7 @@ namespace Didit.Resources
         /// <para/>
         /// Idempotency. Send an <c>Idempotency-Key</c> header when retrying after a timeout or transient error. The key is scoped to your application and the exact request body. The first completed request stores its response; later identical retries return that same response and do not run or bill another AML screening. If the original request is still running, retry later with the same key. If the same key is reused with a different body, the API returns <c>409</c>.
         /// <para/>
-        /// Billing. One AML API credit is charged after the first successful screening. Replayed idempotent responses are not charged again; an insufficient balance returns <c>403</c> before any new screening happens.
+        /// Billing. One AML API credit is charged after the first successful screening. Replayed idempotent responses are not charged again; the API returns <c>403</c> if neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers the call before any new screening happens.
         /// <para/>
         /// Sandbox. Keys from sandbox applications skip screening and billing entirely and return a mocked result — <c>Approved</c> with zero hits unless you pass <c>sandbox_scenario</c>. <c>save_api_request</c> works the same as on live keys, so a saved sandbox screening is retrievable through <c>GET /v3/session/{sessionId}/decision/</c> and <c>GET /v3/session/{sessionId}/generate-pdf/</c>.
         /// <para/>

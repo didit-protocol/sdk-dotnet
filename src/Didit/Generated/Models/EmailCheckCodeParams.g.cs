@@ -48,7 +48,7 @@ namespace Didit
         public Optional<EmailCheckCodeParamsDisposableEmailAction> DisposableEmailAction { get; set; }
 
         /// <summary>
-        /// When <c>true</c>, also run email intelligence on the address: a risk score and its breach history. Billed as one <c>email_intelligence_api</c> unit per request ($0.05 at list price) in addition to this endpoint's own price. The request returns <c>403</c> when your balance cannot cover it.
+        /// When <c>true</c>, also run email intelligence on the address: a risk score and its breach history. Billed as one <c>email_intelligence_api</c> unit per request ($0.05 at list price) in addition to this endpoint's own price. The request returns <c>403</c> when neither eligible credit nor available [AWS Marketplace funding](/console/billing#pay-through-aws-marketplace) covers it.
         /// </summary>
         [JsonPropertyName("enable_enrichment")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
