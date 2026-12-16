@@ -36,7 +36,7 @@ namespace Didit
         public Optional<SessionsImportsCreateParamsSourceFormat> SourceFormat { get; set; }
 
         /// <summary>
-        /// HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Required for a file import and for a provider migration whose provider is read from uploaded record IDs or an export file (<c>GET /v3/session/imports/providers/</c> gives each provider's mode). Not needed when <c>source</c> is <c>provider</c> and Didit reads the account with <c>credentials</c>.
+        /// HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Required for a file import and for a provider migration whose provider is read from uploaded record IDs or an export file (<c>GET /v3/session/imports/providers/</c> gives each provider's mode). Not needed when <c>source</c> is <c>provider</c> and Didit reads the account with <c>credentials</c>.
         /// </summary>
         [JsonPropertyName("source_file_url")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
