@@ -27,13 +27,13 @@ namespace Didit
         public required WalletScreeningResultScreeningType ScreeningType { get; set; }
 
         /// <summary>
-        /// Normalised 0-100 risk score. Higher means greater exposure to risky entities. One provider grades an address 0-5, which maps to 0, 15, 35, 55, 75 or 95.
+        /// Normalised 0-100 risk score: the screening provider's own risk grade for the screened address (a 0-5 grade maps to 0, 15, 35, 55, 75 or 95). Higher means higher risk. Exposure to sanctioned or other risky entities through the address's funds is reported separately, in <c>sanctions_hit</c>, <c>source_of_funds</c> and <c>destination_of_funds</c>, and a small indirect exposure may not raise the grade: an address can score 0 and still have <c>sanctions_hit</c> true.
         /// </summary>
         [JsonPropertyName("risk_score")]
         public required long RiskScore { get; set; }
 
         /// <summary>
-        /// Risk bucket derived from <c>risk_score</c>: <c>0-9</c> UNKNOWN, <c>10-39</c> LOW, <c>40-69</c> MEDIUM, <c>70-89</c> HIGH, <c>90-100</c> CRITICAL. <c>UNKNOWN</c> is the lowest band, not a separate no-data state: <c>risk_score</c> 0 (the common clean-address case) means no adverse assessment, while a non-zero score in the 1-9 range is a real but sub-LOW signal - read the <c>risk_score</c>, not just the band. Never treat <c>UNKNOWN</c> as an affirmative low-risk or clear rating; do not display it as a pass.
+        /// Risk bucket derived from <c>risk_score</c>: <c>0-9</c> UNKNOWN, <c>10-39</c> LOW, <c>40-69</c> MEDIUM, <c>70-89</c> HIGH, <c>90-100</c> CRITICAL. <c>UNKNOWN</c> is the lowest band, not a separate no-data state: <c>risk_score</c> 0 (the common clean-address case) means no adverse assessment, while a non-zero score in the 1-9 range is a real but sub-LOW signal - read the <c>risk_score</c>, not just the band. Never treat <c>UNKNOWN</c> as an affirmative low-risk or clear rating; do not display it as a pass. A low band with <c>sanctions_hit</c> true is a sanctions hit, not a clear. On this result <c>sanctions_hit</c> alone does not tell a wallet that is itself sanctioned from one exposed to a sanctioned entity through its funds. This endpoint creates no transaction, so no rule runs on its result. When an address is screened on a recorded transaction, the preset rules make that distinction with the transaction's <c>custom_values.wallet_sanctioned</c>: Sanctions counterparty declines the transaction when it is true, and Sanctions exposure sends it to review when <c>sanctions_hit</c> is true and <c>custom_values.wallet_sanctioned</c> is not true.
         /// </summary>
         [JsonPropertyName("severity")]
         public required WalletScreeningResultSeverity Severity { get; set; }
