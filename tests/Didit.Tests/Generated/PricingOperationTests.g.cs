@@ -79,6 +79,27 @@ namespace Didit.Tests.Generated
         }
 
         [Fact]
+        public async Task Pricing_IdVerificationMethods()
+        {
+            var handler = new MockHttpHandler();
+            // Response body from the spec's example.
+            handler.Enqueue(200, "{\"currency\": \"USD\", \"document\": {\"price_usd\": 0.15, \"free_tier_monthly\": 0}, \"wallets\": [{\"id\": \"mitid\", \"name\": \"MitID\", \"countries\": [\"DNK\"], \"availability\": \"available\", \"level_of_assurance\": \"substantial\", \"price_usd\": 0.25, \"price_is_placeholder\": false}, {\"id\": \"eudi\", \"name\": \"EUDI Wallet\", \"countries\": [\"AUT\", \"BEL\", \"BGR\", \"HRV\", \"CYP\", \"CZE\", \"DNK\", \"EST\", \"FIN\", \"FRA\", \"DEU\", \"GRC\", \"HUN\", \"IRL\", \"ITA\", \"LVA\", \"LTU\", \"LUX\", \"MLT\", \"NLD\", \"POL\", \"PRT\", \"ROU\", \"SVK\", \"SVN\", \"ESP\", \"SWE\", \"ISL\", \"LIE\", \"NOR\"], \"availability\": \"coming_soon\", \"level_of_assurance\": \"high\", \"price_usd\": 0.15, \"price_is_placeholder\": false}]}");
+            using var client = TestClients.Create(handler);
+            var result = await client.Pricing.IdVerificationMethodsAsync();
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("GET", request.Method);
+            Assert.Equal("verification.didit.me", request.Uri.Host);
+            Assert.Equal("/v3/organization/id-verification-methods-pricing/", request.Path);
+            Assert.Equal("", request.Query);
+            Assert.Null(request.Header("x-api-key"));
+            Assert.Null(request.Header("Authorization"));
+            Assert.Empty(request.Body);
+            Assert.NotNull(result);
+            Assert.Equal("USD", result.Currency);
+        }
+
+        [Fact]
         public async Task Pricing_KybRegistry()
         {
             var handler = new MockHttpHandler();

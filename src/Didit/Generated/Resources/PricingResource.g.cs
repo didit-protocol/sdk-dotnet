@@ -78,6 +78,28 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Get ID verification and digital ID wallet prices (public, unauthenticated)
+        /// </summary>
+        /// <remarks>
+        /// Returns the customer list price of a document verification and of every digital ID wallet (national eIDs, bank IDs and government wallets), with the countries each wallet covers, its level of assurance and whether it is available in production today. Use it to quote ID verification before you build a workflow, or to show wallet prices in your own product.
+        /// <para/>
+        /// <c>wallets</c> lists every wallet, the announced ones included. <c>availability</c> is the wallet's global production status, not your application's eligibility: a wallet marked <c>available</c> can still answer <c>403 wallet_unavailable</c> for your application until Didit has onboarded it (UAE PASS is one). For per-application eligibility, call the authenticated <c>GET /v3/id-verification/wallets/</c>, whose <c>available</c> field applies your application's rules. A wallet with <c>availability: "coming_soon"</c> cannot be enabled yet: its <c>price_usd</c> is its list price once it launches, and <c>price_is_placeholder</c> is <c>true</c> while that price is not final (then <c>price_usd</c> is only indicative, or <c>null</c> when none is set). <c>price_is_placeholder: false</c> means the price is final, even while the wallet is still coming soon.
+        /// <para/>
+        /// Public: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for one hour, may be served stale for up to a day while it refreshes, and carries an <c>ETag</c>, so send <c>If-None-Match</c> to get a <c>304 Not Modified</c> when nothing changed.
+        /// <para/>
+        /// These are list prices before your plan discount, charged once per completed verification. A negotiated or contract price replaces the list price for your organization.
+        /// <para/>
+        /// <c>GET /v3/organization/id-verification-methods-pricing/</c> (<c>pricing.id_verification_methods</c>).
+        /// </remarks>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<IdVerificationMethodsPricing> IdVerificationMethodsAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.IdVerificationMethodsAsync(requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
         /// Get KYB registry prices by country (public, unauthenticated)
         /// </summary>
         /// <remarks>
@@ -201,6 +223,21 @@ namespace Didit.Resources
                 ApplicationScoped = false,
             };
             return _pipeline.SendJsonAsync<BankVerificationCoverage>(request, requestOptions, cancellationToken);
+        }
+
+        /// <summary>
+        /// Get ID verification and digital ID wallet prices (public, unauthenticated)
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="PricingResource.IdVerificationMethodsAsync"/>.</remarks>
+        public Task<DiditResponse<IdVerificationMethodsPricing>> IdVerificationMethodsAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var request = new ApiRequest(HttpMethods.Get, "/v3/organization/id-verification-methods-pricing/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.None,
+                ApplicationScoped = false,
+            };
+            return _pipeline.SendJsonAsync<IdVerificationMethodsPricing>(request, requestOptions, cancellationToken);
         }
 
         /// <summary>
