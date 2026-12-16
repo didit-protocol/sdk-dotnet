@@ -39,13 +39,13 @@ namespace Didit
         public string? Status { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;severity&lt;/c&gt; field.
+        /// The provider result's severity. On <c>WALLET_SCREENING</c> and <c>TRANSACTION_SCREENING</c> results, a low band with <c>payload.sanctions_hit</c> true is a sanctions hit, not a clear.
         /// </summary>
         [JsonPropertyName("severity")]
         public string? Severity { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;score&lt;/c&gt; field.
+        /// The provider result's 0-100 score. On <c>WALLET_SCREENING</c> and <c>TRANSACTION_SCREENING</c> results it is the screening provider's own risk grade; a sanctions hit, including exposure through the address's funds, is reported separately in <c>payload.sanctions_hit</c>.
         /// </summary>
         [JsonPropertyName("score")]
         public long? Score { get; init; }
