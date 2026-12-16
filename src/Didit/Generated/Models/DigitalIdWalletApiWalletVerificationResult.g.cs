@@ -79,7 +79,7 @@ namespace Didit
         public DigitalIdWalletApiWalletIdentity? Identity { get; init; }
 
         /// <summary>
-        /// The attributes the wallet shared, keyed as the wallet's catalog entry lists them. A UAE PASS sign-in returns the verified identity attributes <c>name_ar</c>, <c>emirates_id_number</c> (absent for visitors), <c>nationality</c>, <c>gender</c>, <c>document_type</c>, <c>document_issue_date</c>, <c>document_expiry_date</c> and <c>user_type</c> (<c>SOP2</c> or <c>SOP3</c>), alongside the normalized <c>full_name</c> and <c>date_of_birth</c>, and never the UAE PASS UUID.
+        /// The attributes the wallet shared, keyed as the wallet sent them (MitID sends <c>name</c>, <c>birthdate</c>, <c>uuid</c> and <c>sub</c>, among others; the normalized <c>full_name</c> and <c>date_of_birth</c> are on the ID verification result). A UAE PASS sign-in returns the verified identity attributes <c>name_ar</c>, <c>emirates_id_number</c> (absent for visitors), <c>nationality</c>, <c>gender</c>, <c>document_type</c>, <c>document_issue_date</c>, <c>document_expiry_date</c> and <c>user_type</c> (<c>SOP2</c> or <c>SOP3</c>), alongside the normalized <c>full_name</c> and <c>date_of_birth</c>, and never the UAE PASS UUID.
         /// </summary>
         [JsonPropertyName("attributes")]
         public JsonElement? Attributes { get; init; }
