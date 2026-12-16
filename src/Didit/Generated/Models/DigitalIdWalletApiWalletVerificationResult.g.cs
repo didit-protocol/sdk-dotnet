@@ -43,7 +43,7 @@ namespace Didit
         public DigitalIdWalletApiWalletVerificationResultOutcomeEnum? Outcome { get; init; }
 
         /// <summary>
-        /// Stable machine-readable code when the sign-in did not complete. For UAE PASS, <c>client_changed</c> means the application's own UAE PASS client was disabled, deleted or replaced while the person was signing in: the sign-in fails and the workflow's fallback applies.
+        /// Stable machine-readable code when the sign-in did not complete. For UAE PASS, <c>client_changed</c> means the application's own UAE PASS client was disabled, deleted or replaced while the person was signing in: the sign-in fails and the workflow's fallback applies. For live Digital Credentials verification, a malformed credential returns a failed result with an error code, not an HTTP error: <c>cose_algorithm_unsupported</c> when the issuer's signature algorithm is missing, not an integer or unsupported, <c>device_signature_invalid</c> when the device signature's algorithm is unsupported or malformed, and <c>issuer_chain_malformed</c> when an issuer certificate cannot be read. Sandbox submissions follow <c>sandbox_scenario</c> instead.
         /// </summary>
         [JsonPropertyName("error")]
         public string? Error { get; init; }
