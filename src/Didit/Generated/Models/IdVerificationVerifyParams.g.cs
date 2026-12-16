@@ -49,7 +49,7 @@ namespace Didit
         public Optional<bool> PerformDocumentLiveness { get; set; }
 
         /// <summary>
-        /// Accepted and validated (1–120) but currently not applied by this endpoint — it never produces a <c>MINIMUM_AGE_NOT_MET</c> warning from this field. Enforce age rules from the returned <c>date_of_birth</c>/<c>age</c>, or use a verification-session workflow with age restrictions.
+        /// Minimum age (1–120) the holder must meet. Omit this form field to skip the age check. With a live key, every usable age from the document must meet the minimum. The check uses a valid MRZ birth date and the printed date when it differs or there is no valid MRZ. A birth date derived from another field, such as an Austrian health insurance number, also counts. The check discards readings that give an age above 110 and uses the remaining evidence. If any usable age falls below the minimum, the response is <c>Declined</c> with <c>MINIMUM_AGE_NOT_MET</c>. The same warning applies if the document has no printed birth date and proves no age through other fields, or if all readings are implausible. Its <c>additional_data</c> contains <c>min_age_allowed</c> and <c>user_age</c> (the lowest usable age, or <c>null</c> if none). If an expected birth date could not be read and no usable age is available, the response is <c>Declined</c> with <c>DATE_OF_BIRTH_NOT_DETECTED</c>. Sandbox API keys validate this field but ignore it and return the same <c>Approved</c> mock card.
         /// </summary>
         [JsonPropertyName("minimum_age")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
