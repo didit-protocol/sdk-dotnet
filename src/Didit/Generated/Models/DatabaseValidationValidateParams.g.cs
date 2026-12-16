@@ -99,14 +99,14 @@ namespace Didit
         public Optional<string> PersonalNumber { get; set; }
 
         /// <summary>
-        /// Tax identification number. Used by: BRA (CPF, 11 digits). Consider <c>identification_number</c> instead.
+        /// Tax identification number. Used by: BRA (CPF, 11 digits), MEX (RFC, 12 characters for a company or 13 for an individual: required by <c>mex_tax_status_certificate</c>, and the RFC <c>mex_sat_taxpayer_lists</c> screens). Outside Mexico, consider <c>identification_number</c> instead; for Mexico send the RFC here, because <c>identification_number</c> maps to <c>personal_number</c> (the CURP).
         /// </summary>
         [JsonPropertyName("tax_number")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<string> TaxNumber { get; set; }
 
         /// <summary>
-        /// Document number. Used by: ARG (DNI), BOL (CI), GTM (DPI), HND (DNI), PRY (CI), SLV (DUI), VEN (Cédula). Consider <c>identification_number</c> instead.
+        /// Document number. Used by: ARG (DNI), BOL (CI), GTM (DPI), HND (DNI), PRY (CI), SLV (DUI), VEN (Cédula), MEX (<c>mex_tax_status_certificate</c>: the tax status certificate's idCIF, the 11 digits printed next to its QR code, or the content of that QR code, which must be SAT's validator link; send it with <c>tax_number</c>). Outside Mexico, consider <c>identification_number</c> instead; for Mexico send the idCIF or the QR content here, because <c>identification_number</c> maps to <c>personal_number</c> (the CURP).
         /// </summary>
         [JsonPropertyName("document_number")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -575,7 +575,7 @@ namespace Didit
         public Optional<DatabaseValidationValidateParamsNoMatchAction> NoMatchAction { get; set; }
 
         /// <summary>
-        /// Persist the validation as a session (console visibility, decision endpoint, <c>status.updated</c> webhook). Also changes the <c>validations</c> response shape: per-service objects when <c>true</c> (default), a merged field map when <c>false</c>.
+        /// Persist the validation as a session (console visibility, decision endpoint, <c>status.updated</c> webhook). Also changes the <c>validations</c> response shape: per-service objects when <c>true</c> (default), a merged field map when <c>false</c> (a request that names <c>mex_sat_taxpayer_lists</c> gets the per-service objects either way).
         /// </summary>
         [JsonPropertyName("save_api_request")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

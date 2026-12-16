@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Derived from the results: <c>two_by_two</c> when ≥2 distinct services produced a full match (on the identification number, on full name + date of birth together, or on the address without contradictions); <c>one_by_one</c> otherwise. (The request field of the same name is deprecated and ignored.)
+    /// Derived from the results: <c>two_by_two</c> when ≥2 distinct services produced a full match (on the identification number, on full name + date of birth together, or on the address without contradictions); <c>one_by_one</c> otherwise. <c>mex_sat_taxpayer_lists</c>, a screening, counts only when it is the only service named. <c>not_enabled</c> when the request named another service beside <c>mex_sat_taxpayer_lists</c> and only the screening returned a result. (The request field of the same name is deprecated and ignored.)
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(DatabaseValidationValidateResponseDatabaseValidationValidationType.EnumJsonConverter))]
@@ -28,6 +28,9 @@ namespace Didit
 
         /// <summary><c>two_by_two</c></summary>
         public static DatabaseValidationValidateResponseDatabaseValidationValidationType TwoByTwo { get; } = new("two_by_two");
+
+        /// <summary><c>not_enabled</c></summary>
+        public static DatabaseValidationValidateResponseDatabaseValidationValidationType NotEnabled { get; } = new("not_enabled");
 
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;
