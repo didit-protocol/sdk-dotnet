@@ -218,6 +218,12 @@ namespace Didit
         [JsonPropertyName("barcodes")]
         public IReadOnlyList<IdVerificationVerifyResponseIdVerificationBarcodes>? Barcodes { get; init; }
 
+        /// <summary>
+        /// Effective value of <c>perform_document_liveness</c> (default <c>true</c>). A value of <c>false</c> means the caller disabled the forgery check.
+        /// </summary>
+        [JsonPropertyName("document_liveness_requested")]
+        public bool? DocumentLivenessRequested { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

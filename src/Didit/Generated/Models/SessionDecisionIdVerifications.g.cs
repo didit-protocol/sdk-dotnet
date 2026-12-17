@@ -326,6 +326,12 @@ namespace Didit
         [JsonPropertyName("barcodes")]
         public IReadOnlyList<JsonElement>? Barcodes { get; init; }
 
+        /// <summary>
+        /// Whether the capture requested the forgery check. If <c>false</c>, the caller disabled it and <c>document_liveness</c> is <c>null</c>. If <c>true</c>, check the scores for the result. A null flag means the request setting is unknown.
+        /// </summary>
+        [JsonPropertyName("document_liveness_requested")]
+        public bool? DocumentLivenessRequested { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
