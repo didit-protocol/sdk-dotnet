@@ -24,6 +24,7 @@ namespace Didit
             LinkId = WebhookJson.GetString(data, "link_id");
             Status = WebhookJson.GetString(data, "status");
             ConnectionId = WebhookJson.GetString(data, "connection_id");
+            ConnectionIds = BankEventReader.ReadStrings(data, "connection_ids");
             RenewsConnectionId = WebhookJson.GetString(data, "renews_connection_id");
             CheckId = WebhookJson.GetString(data, "check_id");
             ErrorCode = WebhookJson.GetString(data, "error_code");
@@ -37,6 +38,14 @@ namespace Didit
 
         /// <summary>The connection the link created or renewed, when there is one (<c>data.connection_id</c>).</summary>
         public string? ConnectionId { get; init; }
+
+        /// <summary>
+        /// Every connection the link produced, first one first: one per bank on a link created with
+        /// <c>allow_multiple_institutions</c>, and only <see cref="ConnectionId"/> on a link that shares one bank
+        /// (<c>data.connection_ids</c>). Empty until the link completes. Null on an event stored before the field
+        /// existed: use <see cref="ConnectionId"/> then.
+        /// </summary>
+        public IReadOnlyList<string>? ConnectionIds { get; init; }
 
         /// <summary>The connection targeted when the renewal link was created (<c>data.renews_connection_id</c>).</summary>
         public string? RenewsConnectionId { get; init; }
@@ -471,6 +480,25 @@ namespace Didit
                 && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var value)
                     ? value
                     : null;
+        }
+
+        public static IReadOnlyList<string>? ReadStrings(JsonElement payload, string name)
+        {
+            if (WebhookJson.GetElement(payload, name) is not { ValueKind: JsonValueKind.Array } items)
+            {
+                return null;
+            }
+
+            var result = new List<string>();
+            foreach (var item in items.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.String && WebhookJson.ReadString(item) is { } text)
+                {
+                    result.Add(text);
+                }
+            }
+
+            return result;
         }
 
         public static IReadOnlyList<BankDataUpdatedAccount>? ReadAccounts(JsonElement payload)
