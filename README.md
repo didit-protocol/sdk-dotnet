@@ -323,7 +323,7 @@ var link = await client.Bank.CreateLinkAsync(new BankLinkCreateRequest
 
 Store `link.Id` with the signed-in customer's request and redirect that customer to `link.Url`. The URL is redeemable and belongs only in the customer's response. When `DiditWebhooks.Verify` returns a `BankConnectionCreatedEvent created`, fetch the stored link with `GetLinkAsync`. Once its `ConnectionId` matches the event's nonempty `ConnectionId`, call `ListAccountsAsync(created.ConnectionId)`.
 
-For a renewal, correlate the link event with its target using `linkEvent.RenewsConnectionId ?? linkEvent.ConnectionId`. The target is known from link creation. `ConnectionId` stays null until completion, but an older failed renewal may carry its target only in `ConnectionId`.
+For a renewal, correlate the link event with its target using `linkEvent.RenewsConnectionId ?? linkEvent.ConnectionId`. The target is known from link creation. `ConnectionId` stays null until completion, but an older failed renewal may carry its target only in `ConnectionId`. `linkEvent.ConnectionIds` lists every connection the link produced, first one first: one per bank on a link created with `AllowMultipleInstitutions`, and empty until the link completes. It is null on events stored before the field existed. On a multi-bank link `ConnectionId` is only the first bank, so check membership in `ConnectionIds` first and keep the singular fallback for older events and renewals.
 
 On a `BankConnectionUpdatedEvent`, `RevocationStatus` is `"pending"` when revocation starts. Other updates expose nullable `StatusReason` and `EndsAt`. A `BankConnectionRevokedEvent` with `EndedBy == "system"` and `StatusReason == "unpaid"` means the coming month was unpaid.
 

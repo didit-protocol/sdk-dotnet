@@ -304,6 +304,24 @@ namespace Didit.Tests.Webhooks
             Assert.Equal("duplicate_conflict", failed.ErrorCode);
         }
 
+        [Theory]
+        [InlineData("bank.link.completed", "\"connection_id\":\"c-1\",\"connection_ids\":[\"c-1\",\"c-2\"]", new[] { "c-1", "c-2" })]
+        [InlineData("bank.link.completed", "\"connection_id\":\"c-1\",\"connection_ids\":[\"c-1\"]", new[] { "c-1" })]
+        [InlineData("bank.link.cancelled", "\"connection_id\":null,\"connection_ids\":[]", new string[0])]
+        [InlineData("bank.link.expired", "\"connection_id\":null,\"connection_ids\":[]", new string[0])]
+        [InlineData("bank.link.failed", "\"connection_id\":null,\"connection_ids\":[]", new string[0])]
+        [InlineData("bank.link.completed", "\"connection_id\":\"c-1\"", null)]
+        [InlineData("bank.link.failed", "\"connection_id\":null", null)]
+        public void BankLinkEventsReadConnectionIds(string type, string fields, string[]? expected)
+        {
+            var verified = SignAndVerify(Body(
+                type,
+                "\"data\":{\"link_id\":\"link-1\"," + fields + "}"));
+
+            var link = Assert.IsAssignableFrom<BankLinkEvent>(verified);
+            Assert.Equal(expected, link.ConnectionIds);
+        }
+
         [Fact]
         public void BankConnectionEventsReadTheirTopLevelData()
         {
