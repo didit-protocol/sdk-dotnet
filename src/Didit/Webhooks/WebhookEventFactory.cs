@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Didit.Internal
 {
-    /// <summary>Maps a verified webhook body to its typed event. Never throws: unexpected shapes read as <c>null</c>.</summary>
+    /// <summary>Maps a verified webhook body to its typed event. Unexpected shapes read as <c>null</c>.</summary>
     internal static class WebhookEventFactory
     {
         public static DiditEvent Create(JsonElement payload, WebhookSignature verifiedBy) =>
