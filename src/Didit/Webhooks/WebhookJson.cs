@@ -7,6 +7,8 @@ namespace Didit.Internal
     /// <summary>Lenient readers for webhook payloads: a missing field, or one of an unexpected JSON type, reads as <c>null</c>.</summary>
     internal static class WebhookJson
     {
+        private static readonly char[] ExponentChars = { 'e', 'E' };
+
         public static string? GetString(JsonElement payload, string name) =>
             TryGet(payload, name, out var value) && value.ValueKind == JsonValueKind.String ? ReadString(value) : null;
 
@@ -53,7 +55,7 @@ namespace Didit.Internal
         {
             var negative = token[0] == '-';
             var start = negative ? 1 : 0;
-            var exponentAt = token.IndexOfAny(new[] { 'e', 'E' });
+            var exponentAt = token.IndexOfAny(ExponentChars);
             var end = exponentAt < 0 ? token.Length : exponentAt;
             var mantissa = token.Substring(start, end - start);
             var point = mantissa.IndexOf('.');
