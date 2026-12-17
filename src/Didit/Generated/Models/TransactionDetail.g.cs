@@ -171,10 +171,10 @@ namespace Didit
         public JsonElement? Metadata { get; init; }
 
         /// <summary>
-        /// The <c>custom_properties</c> you supplied at create time. Each key is addressable in rule conditions as <c>custom_values.&lt;key&gt;</c>.
+        /// Your <c>custom_properties</c> plus screening results. Use <c>custom_values.&lt;key&gt;</c> in rule conditions. Exchange fields appear after wallet screening and reflect only the screened wallet's own attribution, never its counterparties.
         /// </summary>
         [JsonPropertyName("props")]
-        public JsonElement? Props { get; init; }
+        public TransactionDetailProps? Props { get; init; }
 
         /// <summary>
         /// Tags attached to the transaction (manually or by rules).
