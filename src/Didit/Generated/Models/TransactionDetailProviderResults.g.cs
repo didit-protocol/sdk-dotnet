@@ -51,7 +51,7 @@ namespace Didit
         public long? Score { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;summary&lt;/c&gt; field.
+        /// A short human-readable summary of the result. On a completed <c>TRANSACTION_SCREENING</c> result with no sanctions hit it can end with a note quoting a sanctions designation that the public block explorer tags on the transaction's own sender or receiver, for example <c>Explorer tag: sender "OFAC Blocked". This is a current public label, not this screening's verdict; check current sanctions status with wallet screening</c>. The note never changes <c>score</c>, <c>severity</c> or <c>payload.sanctions_hit</c>, which always come from the screening provider; the same text is in <c>payload.summary</c>.
         /// </summary>
         [JsonPropertyName("summary")]
         public string? Summary { get; init; }
