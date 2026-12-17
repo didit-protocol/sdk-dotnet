@@ -21,19 +21,19 @@ namespace Didit
         public double? Score { get; init; }
 
         /// <summary>
-        /// <c>Low</c>, <c>Medium</c> or <c>High</c>, derived from the score.
+        /// Risk of the line type (for example mobile versus VoIP): <c>Low</c>, <c>Medium</c> or <c>High</c>. Reported on its own, not derived from <c>score</c>.
         /// </summary>
         [JsonPropertyName("phone_type_risk")]
         public string? PhoneTypeRisk { get; init; }
 
         /// <summary>
-        /// Inverse of the score, for dashboards that prefer higher is better.
+        /// Line trust on a 0-100 scale where higher is more trusted. It is not derived from <c>score</c>: it counts the line risk flags found (short tenure, porting, unstable network) and can only be <c>100</c> (no flags), <c>67</c>, <c>33</c> or <c>0</c> (highest-risk band); each step down means more flags. A low <c>score</c> with a trust index of <c>100</c> is consistent. <c>null</c> when the signal is unavailable.
         /// </summary>
         [JsonPropertyName("phone_trust_index")]
         public double? PhoneTrustIndex { get; init; }
 
         /// <summary>
-        /// Stability of the line's network.
+        /// Stability of the line on its network, from <c>0</c> to <c>8</c>, where higher means a longer-held, more stable line and lower means a newer or less stable one. Returned as received from the network data. <c>null</c> when unavailable.
         /// </summary>
         [JsonPropertyName("network_stability_index")]
         public double? NetworkStabilityIndex { get; init; }
