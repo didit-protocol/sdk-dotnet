@@ -32,7 +32,7 @@ namespace Didit
             : base(payload, verifiedBy)
         {
             WorkflowId = WebhookJson.GetString(payload, "workflow_id");
-            WorkflowVersion = WebhookJson.GetInt64(payload, "workflow_version");
+            WorkflowVersion = WebhookJson.GetInt64(payload, "workflow_version", verifiedBy);
             WorkflowLabel = WebhookJson.GetString(payload, "workflow_label");
             var transition = WebhookJson.GetObject(payload, "transition");
             if (transition is { } value)
