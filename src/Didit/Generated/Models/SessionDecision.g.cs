@@ -171,7 +171,7 @@ namespace Didit
         public IReadOnlyList<SessionDecisionDocumentAiDocuments>? DocumentAiDocuments { get; init; }
 
         /// <summary>
-        /// Array of questionnaire response reports — always a JSON array, never a singular <c>questionnaire</c> object. <c>null</c> until at least one questionnaire step has produced data. Each item is the full report, including <c>node_id</c>, the questionnaire metadata, sections with form elements, and the user's answers.
+        /// Array of questionnaire response reports — always a JSON array, never a singular <c>questionnaire</c> object. <c>null</c> until at least one questionnaire step has produced data. Each item is the full report, including <c>node_id</c>, the questionnaire metadata, sections with form elements, and the user's answers. Items are grouped by the path the user submitted, in the order the questionnaire graph visits them: each item sits under the section header the user actually passed before reaching it, so an answer in one branch never appears under another branch's header. This also applies to the <c>decision</c> in status webhooks and to sessions completed earlier. Questionnaires without a graph keep the order their elements were created in.
         /// </summary>
         [JsonPropertyName("questionnaire_responses")]
         public IReadOnlyList<SessionDecisionQuestionnaireResponses>? QuestionnaireResponses { get; init; }
