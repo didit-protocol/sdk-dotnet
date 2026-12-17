@@ -45,7 +45,7 @@ namespace Didit.Tests.Webhooks
         private static long? Read(string token)
         {
             using var document = JsonDocument.Parse("{\"n\":" + token + "}");
-            return WebhookJson.GetInt64(document.RootElement, "n");
+            return WebhookJson.GetInt64(document.RootElement, "n", WebhookSignature.RawBody);
         }
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
 
 namespace Didit.Internal
@@ -17,7 +16,7 @@ namespace Didit.Internal
         /// <c>92.000000000000001</c>) or a value outside the <see cref="long"/> range reads as <c>null</c>, and a large whole value
         /// such as <c>9007199254740993.0</c> keeps every digit.
         /// </summary>
-        public static long? GetInt64(JsonElement payload, string name)
+        public static long? GetInt64(JsonElement payload, string name, WebhookSignature verifiedBy)
         {
             if (!TryGet(payload, name, out var value) || value.ValueKind != JsonValueKind.Number)
             {
@@ -29,120 +28,56 @@ namespace Didit.Internal
                 return number;
             }
 
-            // Not an integer token: accept it only when its decimal value is exactly a whole number in range.
-            return ParseWholeNumber(value.GetRawText());
+            var token = value.GetRawText();
+            var exact = ParseWholeNumber(token);
+            if (verifiedBy == WebhookSignature.Canonical)
+            {
+                // V2 signs decimal tokens after conversion to double. Do not expose a different
+                // integer (or null) from the one authenticated by the canonical signature.
+                var canonical = WebhookCanonicalJson.FormatNumber(token);
+                long? signed = long.TryParse(canonical, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var integer)
+                    ? integer
+                    : null;
+                if (exact != signed)
+                {
+                    throw new WebhookVerificationException(WebhookVerificationReason.InvalidSignature, "Canonicalization changed a whole-number webhook field.");
+                }
+            }
+
+            return exact;
         }
 
-        /// <summary>Reads a JSON number token (<c>-?int(.frac)?([eE][+-]?exp)?</c>) as a <see cref="long"/> when it is exactly whole.</summary>
-        internal static long? ParseWholeNumber(string token)
+        // JsonElement has already validated the number syntax. Move the decimal point using
+        // the exponent and trailing zeros, without rounding or expanding a large exponent.
+        private static long? ParseWholeNumber(string token)
         {
-            var i = 0;
-            var negative = i < token.Length && token[i] == '-';
-            if (negative)
-            {
-                i++;
-            }
-
-            var digits = new StringBuilder(token.Length);
-            var fractionDigits = 0;
-            var seenPoint = false;
-            for (; i < token.Length; i++)
-            {
-                var c = token[i];
-                if (c >= '0' && c <= '9')
-                {
-                    digits.Append(c);
-                    if (seenPoint)
-                    {
-                        fractionDigits++;
-                    }
-                }
-                else if (c == '.' && !seenPoint)
-                {
-                    seenPoint = true;
-                }
-                else
-                {
-                    break;
-                }
-            }
-
+            var negative = token[0] == '-';
+            var start = negative ? 1 : 0;
+            var exponentAt = token.IndexOfAny(new[] { 'e', 'E' });
+            var end = exponentAt < 0 ? token.Length : exponentAt;
+            var mantissa = token.Substring(start, end - start);
+            var point = mantissa.IndexOf('.');
+            var fractionDigits = point < 0 ? 0 : mantissa.Length - point - 1;
+            var digits = (point < 0 ? mantissa : mantissa.Remove(point, 1)).TrimStart('0');
             if (digits.Length == 0)
+            {
+                return 0;
+            }
+
+            var exponent = 0;
+            if (exponentAt >= 0 && !int.TryParse(token.Substring(exponentAt + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out exponent))
             {
                 return null;
             }
 
-            // The exponent, saturated: any magnitude past this bound already decides the answer.
-            const long ExponentBound = 1_000_000_000L;
-            long exponent = 0;
-            if (i < token.Length)
+            var significant = digits.TrimEnd('0');
+            var zeros = (long)exponent - fractionDigits + digits.Length - significant.Length;
+            if (zeros < 0 || significant.Length + zeros > 19)
             {
-                if (token[i] != 'e' && token[i] != 'E')
-                {
-                    return null;
-                }
-
-                i++;
-                var negativeExponent = false;
-                if (i < token.Length && (token[i] == '+' || token[i] == '-'))
-                {
-                    negativeExponent = token[i] == '-';
-                    i++;
-                }
-
-                if (i == token.Length)
-                {
-                    return null;
-                }
-
-                for (; i < token.Length; i++)
-                {
-                    var c = token[i];
-                    if (c < '0' || c > '9')
-                    {
-                        return null;
-                    }
-
-                    exponent = Math.Min(exponent * 10 + (c - '0'), ExponentBound);
-                }
-
-                if (negativeExponent)
-                {
-                    exponent = -exponent;
-                }
+                return null;
             }
 
-            // Significant digits only: drop leading zeros, then move trailing zeros into the exponent.
-            var start = 0;
-            while (start < digits.Length && digits[start] == '0')
-            {
-                start++;
-            }
-
-            if (start == digits.Length)
-            {
-                return 0; // Zero, whatever its spelling (0.0, -0.0, 0e999999).
-            }
-
-            var end = digits.Length;
-            while (digits[end - 1] == '0')
-            {
-                end--;
-            }
-
-            exponent += (digits.Length - end) - fractionDigits;
-            if (exponent < 0)
-            {
-                return null; // A nonzero digit sits after the decimal point.
-            }
-
-            var significant = end - start;
-            if (significant + exponent > 19)
-            {
-                return null; // At least 20 digits: outside the long range.
-            }
-
-            var text = (negative ? "-" : string.Empty) + digits.ToString(start, significant) + new string('0', (int)exponent);
+            var text = (negative ? "-" : string.Empty) + significant + new string('0', (int)zeros);
             return long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var whole) ? whole : null;
         }
 

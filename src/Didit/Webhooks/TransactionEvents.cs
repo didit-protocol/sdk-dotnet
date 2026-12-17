@@ -134,7 +134,7 @@ namespace Didit
             AlertStatus = WebhookJson.GetString(payload, "alert_status");
             AlertCode = WebhookJson.GetString(payload, "alert_code");
             AlertTitle = WebhookJson.GetString(payload, "alert_title");
-            RiskScore = WebhookJson.GetInt64(payload, "risk_score");
+            RiskScore = WebhookJson.GetInt64(payload, "risk_score", verifiedBy);
             Severity = WebhookJson.GetString(payload, "severity");
             SanctionsHit = WebhookJson.GetBoolean(payload, "sanctions_hit");
             TriggeredAt = BankEventReader.ReadDateTime(payload, "triggered_at");

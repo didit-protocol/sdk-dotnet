@@ -259,22 +259,40 @@ namespace Didit.Tests.Webhooks
             Assert.Equal(92.5, alert.Payload.GetProperty("risk_score").GetDouble());
         }
 
-        [Fact]
-        public void WalletAlertTriggeredNeverRoundsAReEncodedNearWholeRiskScore()
+        [Theory]
+        [InlineData("92", "92.000000000000001", null)]
+        [InlineData("9007199254740992", "9007199254740993.0", 9007199254740993L)]
+        [InlineData("9223372036854775808", "9223372036854775807.0", long.MaxValue)]
+        public void WalletAlertRejectsAmbiguousScoresOnlyForCanonicalSignatures(string signed, string token, long? expectedRaw)
         {
-            // Re-encoded to a value that canonicalizes like 92 (so the signature holds) but is not exactly 92.
-            var body = Body("wallet.alert.triggered", WalletAlertFields);
+            var body = Body("wallet.alert.triggered", "\"risk_score\":" + signed);
+            var changed = Body("wallet.alert.triggered", "\"risk_score\":" + token);
             var headers = SignedHeaders(body);
-            var reEncodedBody = body.Replace("\"risk_score\":92", "\"risk_score\":92.000000000000001");
-            Assert.NotEqual(body, reEncodedBody);
+            Assert.Equal(DiditWebhooks.Canonicalize(body), DiditWebhooks.Canonicalize(changed));
+            Assert.Equal(WebhookVerificationReason.InvalidSignature, Reason(() => VerifyParsedAt(changed, headers)));
+            Assert.Equal(WebhookVerificationReason.InvalidSignature, Reason(() => VerifyAt(changed, headers)));
 
-            var parsed = Assert.IsType<WalletAlertTriggeredEvent>(VerifyParsedAt(reEncodedBody, headers));
-            Assert.Equal(WebhookSignature.Canonical, parsed.VerifiedBy);
-            Assert.Null(parsed.RiskScore);
+            var raw = Assert.IsType<WalletAlertTriggeredEvent>(SignAndVerify(changed));
+            Assert.Equal(WebhookSignature.RawBody, raw.VerifiedBy);
+            Assert.Equal(expectedRaw, raw.RiskScore);
+        }
 
-            var raw = Assert.IsType<WalletAlertTriggeredEvent>(VerifyAt(reEncodedBody, headers));
-            Assert.Equal(WebhookSignature.Canonical, raw.VerifiedBy);
-            Assert.Null(raw.RiskScore);
+        [Fact]
+        public void CanonicalVerificationChecksNestedWholeNumberFields()
+        {
+            var body = Body("bank.data.updated", "\"accounts\":[{\"added\":92.000000000000001}]");
+            Assert.Equal(WebhookVerificationReason.InvalidSignature, Reason(() => VerifyParsedAt(body, SignedHeaders(body))));
+        }
+
+        [Fact]
+        public void WalletAlertToleratesMalformedFields()
+        {
+            var body = Body("wallet.alert.triggered", "\"risk_score\":\"92\",\"sanctions_hit\":1,\"triggered_at\":\"invalid\"");
+            var alert = Assert.IsType<WalletAlertTriggeredEvent>(SignAndVerify(body));
+            Assert.Null(alert.RiskScore);
+            Assert.Null(alert.SanctionsHit);
+            Assert.Null(alert.TriggeredAt);
+            Assert.Equal("92", alert.Payload.GetProperty("risk_score").GetString());
         }
 
         [Fact]
