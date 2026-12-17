@@ -2387,6 +2387,7 @@ namespace Didit.Internal
     [JsonSerializable(typeof(TransactionDetailPaymentMethodsOwnerKind))]
     [JsonSerializable(typeof(TransactionDetailPaymentMethodsPaymentMethodType))]
     [JsonSerializable(typeof(TransactionDetailPaymentMethodsRole))]
+    [JsonSerializable(typeof(TransactionDetailProps))]
     [JsonSerializable(typeof(TransactionDetailProviderResults))]
     [JsonSerializable(typeof(TransactionDetailProviderResultsResultType))]
     [JsonSerializable(typeof(TransactionDetailRemediation))]

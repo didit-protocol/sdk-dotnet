@@ -153,7 +153,7 @@ namespace Didit
         public AmlScreenResponseAmlHitsReviewStatus? ReviewStatus { get; init; }
 
         /// <summary>
-        /// How <c>match_score</c> was computed. Name, date of birth, and country each contribute <c>&lt;component&gt;_score</c> × <c>&lt;component&gt;_weight_normalized</c> points; weights are re-normalized when a component is missing from the screened data. The document number is not weighted — it acts as a 'golden key': <c>MATCH</c> overrides the score to 100, <c>NEUTRAL</c> leaves it unchanged, <c>HARD_MISMATCH</c> applies a penalty.
+        /// How <c>match_score</c> was computed. Name, date of birth, and country each contribute <c>&lt;component&gt;_score</c> × <c>&lt;component&gt;_weight_normalized</c> points; weights are re-normalized when a component cannot be compared. The document number is not weighted — it acts as a 'golden key': <c>MATCH</c> overrides the score to 100, <c>NEUTRAL</c> leaves it unchanged, <c>HARD_MISMATCH</c> applies a penalty.
         /// </summary>
         [JsonPropertyName("score_breakdown")]
         public AmlScreenResponseAmlHitsScoreBreakdown? ScoreBreakdown { get; init; }

@@ -10,10 +10,28 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// How <c>match_score</c> was computed. Name, date of birth, and country each contribute <c>&lt;component&gt;_score</c> × <c>&lt;component&gt;_weight_normalized</c> points; weights are re-normalized when a component is missing from the screened data. The document number is not weighted — it acts as a 'golden key': <c>MATCH</c> overrides the score to 100, <c>NEUTRAL</c> leaves it unchanged, <c>HARD_MISMATCH</c> applies a penalty.
+    /// How <c>match_score</c> was computed. Name, date of birth, and country each contribute <c>&lt;component&gt;_score</c> × <c>&lt;component&gt;_weight_normalized</c> points; weights are re-normalized when a component cannot be compared. The document number is not weighted — it acts as a 'golden key': <c>MATCH</c> overrides the score to 100, <c>NEUTRAL</c> leaves it unchanged, <c>HARD_MISMATCH</c> applies a penalty.
     /// </summary>
     public sealed record AmlScreenResponseAmlHitsScoreBreakdown
     {
+        /// <summary>
+        /// Fields compared for a person hit. Possible values are name, date_of_birth, country and document_number.
+        /// </summary>
+        [JsonPropertyName("compared_fields")]
+        public IReadOnlyList<string>? ComparedFields { get; init; }
+
+        /// <summary>
+        /// Fields unavailable for comparison because the source listing lacks them.
+        /// </summary>
+        [JsonPropertyName("source_missing_fields")]
+        public IReadOnlyList<string>? SourceMissingFields { get; init; }
+
+        /// <summary>
+        /// Explanation for a person hit when neither date of birth nor document number was compared. Otherwise null. Company hits have no label. This note does not affect scoring or review routing.
+        /// </summary>
+        [JsonPropertyName("match_basis")]
+        public string? MatchBasis { get; init; }
+
         /// <summary>
         /// Raw name similarity (0–100).
         /// </summary>

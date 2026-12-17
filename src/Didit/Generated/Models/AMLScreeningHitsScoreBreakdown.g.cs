@@ -15,6 +15,24 @@ namespace Didit
     public sealed record AMLScreeningHitsScoreBreakdown
     {
         /// <summary>
+        /// Fields compared for a person hit. Possible values are name, date_of_birth, country and document_number.
+        /// </summary>
+        [JsonPropertyName("compared_fields")]
+        public IReadOnlyList<string>? ComparedFields { get; init; }
+
+        /// <summary>
+        /// Fields unavailable for comparison because the source listing lacks them.
+        /// </summary>
+        [JsonPropertyName("source_missing_fields")]
+        public IReadOnlyList<string>? SourceMissingFields { get; init; }
+
+        /// <summary>
+        /// Explanation for a person hit when neither date of birth nor document number was compared. Otherwise null. Company hits have no label. This note does not affect scoring or review routing.
+        /// </summary>
+        [JsonPropertyName("match_basis")]
+        public string? MatchBasis { get; init; }
+
+        /// <summary>
         /// Raw name similarity percentage (0-100).
         /// </summary>
         [JsonPropertyName("name_score")]
