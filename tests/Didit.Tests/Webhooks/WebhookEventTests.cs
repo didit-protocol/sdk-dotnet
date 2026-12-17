@@ -323,6 +323,22 @@ namespace Didit.Tests.Webhooks
         }
 
         [Fact]
+        public void BankLinkConnectionIdsSkipAnEntryThatIsNotValidUnicode()
+        {
+            // A lone surrogate escape passes JSON parsing; reading it must not make the event factory throw.
+            var body = Body(
+                "bank.link.completed",
+                "\"data\":{\"link_id\":\"link-1\",\"connection_id\":\"c-1\",\"connection_ids\":[\"c-1\",\"\\ud800\",\"c-2\"]}");
+            var timestamp = Text(System.Text.Json.JsonDocument.Parse(body).RootElement.GetProperty("timestamp").GetInt64());
+
+            // Only the raw-body signature: the canonical form cannot encode a lone surrogate.
+            var verified = VerifyAt(body, new System.Collections.Generic.Dictionary<string, string> { ["X-Signature"] = Hmac(Secret, body), ["X-Timestamp"] = timestamp });
+
+            var link = Assert.IsAssignableFrom<BankLinkEvent>(verified);
+            Assert.Equal(new[] { "c-1", "c-2" }, link.ConnectionIds);
+        }
+
+        [Fact]
         public void BankConnectionEventsReadTheirTopLevelData()
         {
             var verified = SignAndVerify(Body(

@@ -492,7 +492,7 @@ namespace Didit
             var result = new List<string>();
             foreach (var item in items.EnumerateArray())
             {
-                if (item.ValueKind == JsonValueKind.String && item.GetString() is { } text)
+                if (item.ValueKind == JsonValueKind.String && WebhookJson.ReadString(item) is { } text)
                 {
                     result.Add(text);
                 }
