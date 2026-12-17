@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.85.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.84.0...v1.85.0) (2026-12-17)
+
+
+### Features
+
+* **webhooks:** read connection_ids from bank.link events ([fedc131](https://github.com/didit-protocol/sdk-dotnet/commit/fedc131331e3fd39b910312395b052c26b30f02f))
+
+
+### Bug Fixes
+
+* **webhooks:** skip a connection_ids entry that is not valid Unicode; list connection_ids in 16.3 ([4682d12](https://github.com/didit-protocol/sdk-dotnet/commit/4682d120c48a486b2eaf2c4ff20b7c528a0da9e3))
+
 ## [1.84.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.83.0...v1.84.0) (2026-12-17)
 
 
