@@ -176,6 +176,9 @@ namespace Didit
         /// <summary><c>contact.consent.updated</c></summary>
         public static WebhookEvent ContactConsentUpdated { get; } = new("contact.consent.updated");
 
+        /// <summary><c>wallet.alert.triggered</c></summary>
+        public static WebhookEvent WalletAlertTriggered { get; } = new("wallet.alert.triggered");
+
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;
 
