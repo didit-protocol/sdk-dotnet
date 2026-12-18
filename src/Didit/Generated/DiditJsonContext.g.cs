@@ -582,6 +582,7 @@ namespace Didit.Internal
     [JsonSerializable(typeof(ComplianceListEntryReferenceSessionType))]
     [JsonSerializable(typeof(ComplianceListEntryType))]
     [JsonSerializable(typeof(ComplianceListListType))]
+    [JsonSerializable(typeof(CreateMessageTemplateRequest))]
     [JsonSerializable(typeof(CustomerMessagingCaseRequest))]
     [JsonSerializable(typeof(CustomerMessagingCaseRequestConfirmRequest))]
     [JsonSerializable(typeof(CustomerMessagingCaseRequestContact))]
