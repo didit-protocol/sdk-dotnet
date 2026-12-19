@@ -57,7 +57,7 @@ namespace Didit
         public string? Address { get; init; }
 
         /// <summary>
-        /// The user's document number, personal number, or tax number. For example, <c>123456789</c>.
+        /// The user's document number, personal number, or tax number. For example, <c>123456789</c>. On a 2024 Vietnamese identity card that reports twelve digits, a nine-digit value does not match.
         /// </summary>
         [JsonPropertyName("identification_number")]
         public string? IdentificationNumber { get; init; }
