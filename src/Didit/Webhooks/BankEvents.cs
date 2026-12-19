@@ -189,7 +189,7 @@ namespace Didit
         internal BankConnectionConsentExpiringEvent(JsonElement payload, WebhookSignature verifiedBy)
             : base(payload, verifiedBy)
         {
-            DaysLeft = WebhookJson.GetInt64(payload, "days_left");
+            DaysLeft = WebhookJson.GetInt64(payload, "days_left", verifiedBy);
             ConsentExpiresAt = BankEventReader.ReadDateTime(payload, "consent_expires_at");
             RenewBy = BankEventReader.ReadDateTime(payload, "renew_by");
         }
@@ -246,7 +246,7 @@ namespace Didit
             : base(payload, verifiedBy)
         {
             Status = WebhookJson.GetString(payload, "status");
-            ConsentVersion = WebhookJson.GetInt64(payload, "consent_version");
+            ConsentVersion = WebhookJson.GetInt64(payload, "consent_version", verifiedBy);
             LinkId = WebhookJson.GetString(payload, "link_id");
             ConsentExpiresAt = BankEventReader.ReadDateTime(payload, "consent_expires_at");
         }
@@ -396,7 +396,7 @@ namespace Didit
         {
             Trigger = WebhookJson.GetString(payload, "trigger");
             BalancesChanged = WebhookJson.GetBoolean(payload, "balances_changed");
-            Accounts = BankEventReader.ReadAccounts(payload);
+            Accounts = BankEventReader.ReadAccounts(payload, verifiedBy);
         }
 
         /// <summary>What started the sync: <c>initial</c>, <c>scheduled</c> or <c>requested</c> (<c>trigger</c>).</summary>
@@ -501,7 +501,7 @@ namespace Didit
             return result;
         }
 
-        public static IReadOnlyList<BankDataUpdatedAccount>? ReadAccounts(JsonElement payload)
+        public static IReadOnlyList<BankDataUpdatedAccount>? ReadAccounts(JsonElement payload, WebhookSignature verifiedBy)
         {
             if (WebhookJson.GetElement(payload, "accounts") is not { ValueKind: JsonValueKind.Array } accounts)
             {
@@ -519,9 +519,9 @@ namespace Didit
                 result.Add(new BankDataUpdatedAccount
                 {
                     AccountId = WebhookJson.GetString(account, "account_id"),
-                    Added = WebhookJson.GetInt64(account, "added"),
-                    Modified = WebhookJson.GetInt64(account, "modified"),
-                    Removed = WebhookJson.GetInt64(account, "removed"),
+                    Added = WebhookJson.GetInt64(account, "added", verifiedBy),
+                    Modified = WebhookJson.GetInt64(account, "modified", verifiedBy),
+                    Removed = WebhookJson.GetInt64(account, "removed", verifiedBy),
                 });
             }
 
