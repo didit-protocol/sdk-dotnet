@@ -21,10 +21,16 @@ namespace Didit
         public bool? Valid { get; init; }
 
         /// <summary>
-        /// <c>signature_provider_outcome_unknown</c> while <c>valid</c> is <c>null</c> (the signing outcome is not known yet); <c>signature_provider_failed</c> when the qualified trust service provider ended a Qualified (QES) signing without a signature: the attempt is back at review and the signer can ask for a new code.
+        /// <c>signature_provider_outcome_unknown</c> while <c>valid</c> is <c>null</c> (the signing outcome is not known yet); <c>signature_provider_failed</c> when the qualified trust service provider ended a Qualified (QES) signing without a signature: the attempt is back at review and the signer can ask for a new code; <c>signature_document_invalid</c> when Didit can't sign a document as it was uploaded (for example a PDF whose structure can't be read for signing, or one its author certified so no changes are allowed): an Advanced (AES) signing ends with <c>status</c> <c>declined</c>, nothing is signed or charged, and <c>detail</c> asks for a corrected PDF and a new signing request.
         /// </summary>
         [JsonPropertyName("reason")]
         public string? Reason { get; init; }
+
+        /// <summary>
+        /// Present with <c>signature_document_invalid</c>: what to do next, for example <c>Ask the sender for a corrected PDF and a new signing request.</c>
+        /// </summary>
+        [JsonPropertyName("detail")]
+        public string? Detail { get; init; }
 
         /// <summary>
         /// The &lt;c&gt;checked_at&lt;/c&gt; field.
