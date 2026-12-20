@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.93.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.92.0...v1.93.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([28d1e6b](https://github.com/didit-protocol/sdk-dotnet/commit/28d1e6bc670db58445729e32f5926f713f6d15cf))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `face_matches[].source_image`: can now be null ([28d1e6b](https://github.com/didit-protocol/sdk-dotnet/commit/28d1e6bc670db58445729e32f5926f713f6d15cf))
+* **spec:** `POST /v3/session/import-shared/` response `face_matches[].source_image`: can now be null ([28d1e6b](https://github.com/didit-protocol/sdk-dotnet/commit/28d1e6bc670db58445729e32f5926f713f6d15cf))
+
 ## [1.92.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.91.0...v1.92.0) (2026-12-20)
 
 
