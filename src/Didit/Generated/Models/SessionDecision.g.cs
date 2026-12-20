@@ -135,7 +135,7 @@ namespace Didit
         public IReadOnlyList<SessionDecisionNfcVerifications>? NfcVerifications { get; init; }
 
         /// <summary>
-        /// Array of liveness reports produced by liveness steps in the workflow graph. Always a JSON array — never a singular <c>liveness</c> object. <c>null</c> until at least one liveness step has produced data. Each item is the full report, including <c>node_id</c>, feature-level <c>status</c>, <c>method</c>, <c>score</c>, <c>reference_image</c>, <c>video_url</c>, optional <c>age_estimation</c>, cross-session <c>matches[]</c>, and <c>warnings[]</c>.
+        /// Array of liveness reports for the current submission, or <c>null</c> until a liveness step produces data. The array contains one result per nonempty <c>node_id</c>. A finished result takes precedence over an unfinished retake for the same node. Results without a node ID remain separate. Each item is the full report, including <c>node_id</c>, feature-level <c>status</c>, <c>method</c>, <c>score</c>, <c>reference_image</c>, <c>video_url</c>, optional <c>age_estimation</c>, cross-session <c>matches[]</c>, and <c>warnings[]</c>.
         /// </summary>
         [JsonPropertyName("liveness_checks")]
         public IReadOnlyList<SessionDecisionLivenessChecks>? LivenessChecks { get; init; }

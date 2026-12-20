@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// One liveness report — the full report for a single liveness pass.
+    /// Liveness result for the reported workflow node.
     /// </summary>
     public sealed record SessionDecisionLivenessChecks
     {
@@ -27,7 +27,7 @@ namespace Didit
         public SessionDecisionLivenessChecksStatus? Status { get; init; }
 
         /// <summary>
-        /// Method used for liveness detection
+        /// For new captures, <c>method</c> reports the liveness method actually performed. A passive desktop capture returns <c>PASSIVE</c> even if the workflow specifies <c>ACTIVE_3D</c>. Older captures may still show the configured method.
         /// </summary>
         [JsonPropertyName("method")]
         public string? Method { get; init; }
@@ -45,7 +45,7 @@ namespace Didit
         public string? ReferenceImage { get; init; }
 
         /// <summary>
-        /// URL of the liveness check video
+        /// Presigned URL for the active or passive liveness recording, or <c>null</c> if the capture has no recording.
         /// </summary>
         [JsonPropertyName("video_url")]
         public string? VideoUrl { get; init; }
