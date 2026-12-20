@@ -51,7 +51,7 @@ namespace Didit
         public TravelRuleWorkspaceDomain? Domain { get; init; }
 
         /// <summary>
-        /// Receiving Travel Rule data is free. Sending is billed only after billing is enabled.
+        /// When true, an organization's own outbound rate can apply to an exchange and passive or below-threshold outbound records count toward Transaction Monitoring. While false, the workspace pays neither base fee. Separate screening charges can apply.
         /// </summary>
         [JsonPropertyName("billing_enabled")]
         public bool? BillingEnabled { get; init; }
@@ -75,7 +75,7 @@ namespace Didit
         public TravelRuleSettingsDetail? Settings { get; init; }
 
         /// <summary>
-        /// Own-account outbound quote, or null when a flat Travel Rule quote is unavailable. Does not enable billing.
+        /// Organization quote for one outbound exchange, or null if unavailable. Read the billing status separately. Requesting a quote leaves billing unchanged.
         /// </summary>
         [JsonPropertyName("outbound_price")]
         public TravelRuleWorkspaceOutboundPrice? OutboundPrice { get; init; }
