@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.91.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.90.0...v1.91.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([fcf2b25](https://github.com/didit-protocol/sdk-dotnet/commit/fcf2b2539a1c0ab8c8e595fa65895da71c8d5560))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `liveness_checks[].video_url`: can now be null ([fcf2b25](https://github.com/didit-protocol/sdk-dotnet/commit/fcf2b2539a1c0ab8c8e595fa65895da71c8d5560))
+* **spec:** `POST /v3/session/import-shared/` response `liveness_checks[].video_url`: can now be null ([fcf2b25](https://github.com/didit-protocol/sdk-dotnet/commit/fcf2b2539a1c0ab8c8e595fa65895da71c8d5560))
+
 ## [1.90.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.89.0...v1.90.0) (2026-12-20)
 
 
