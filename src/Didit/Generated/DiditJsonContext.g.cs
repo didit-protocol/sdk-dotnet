@@ -1738,6 +1738,8 @@ namespace Didit.Internal
     [JsonSerializable(typeof(SandboxDeliveryConventions))]
     [JsonSerializable(typeof(SandboxDeliveryConventionsEmailOptin))]
     [JsonSerializable(typeof(SandboxDeliveryConventionsEmailOptinPatterns))]
+    [JsonSerializable(typeof(SandboxFraudAttemptSample))]
+    [JsonSerializable(typeof(SandboxFraudAttemptSampleFileName))]
     [JsonSerializable(typeof(SandboxMagicValue))]
     [JsonSerializable(typeof(SandboxOtpConvention))]
     [JsonSerializable(typeof(SandboxRiskCase))]
