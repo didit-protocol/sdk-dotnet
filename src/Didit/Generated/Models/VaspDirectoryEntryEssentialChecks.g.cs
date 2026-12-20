@@ -27,7 +27,13 @@ namespace Didit
         public DateTimeOffset? CheckedAt { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;checks&lt;/c&gt; field.
+        /// For external directory entries, the <c>registration</c> check can also use the Japan FSA register.
+        /// <para/>
+        /// - <c>japan_fsa_register</c> (<c>pass</c>) means the company appears on the list. <c>detail</c> gives the date of that edition.
+        /// - <c>japan_fsa_recheck</c> (<c>unknown</c>) means the edition is more than 120 days old. Check the latest list for the current registration status.
+        /// - <c>japan_fsa_unconfirmed</c> (<c>unknown</c>) means Didit cannot match the company to a record on file.
+        /// <para/>
+        /// The result can change between weekly refreshes. <c>checked_at</c> still records the last full check. Members cannot inherit this registration. The <c>licence</c> check stays <c>unknown</c>. See <c>routes</c> for delivery options.
         /// </summary>
         [JsonPropertyName("checks")]
         public IReadOnlyList<VaspDirectoryEntryEssentialChecksChecks>? Checks { get; init; }
