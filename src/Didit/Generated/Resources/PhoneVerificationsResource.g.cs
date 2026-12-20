@@ -99,7 +99,7 @@ namespace Didit.Resources
         /// One verification with every attempt
         /// </summary>
         /// <remarks>
-        /// Retrieve one verification and its delivery attempts in order. Each attempt includes the channel, status, network, route, delivery timestamps and price.
+        /// Retrieve one verification and its delivery attempts in order. Each attempt includes the channel, status, network, route, delivery timestamps and price. An attempt's <c>route</c> is the route of the first message confirmed delivered, or of the latest message sent until a delivery is confirmed: <c>Route A</c> or <c>Route B</c> when that message went out on one of the country's first two SMS routes, and <c>null</c> when it did not (WhatsApp, Telegram, voice or another SMS) or no route is known.
         /// <para/>
         /// <c>GET /v3/phone/verifications/{verification_id}/</c> (<c>phone.verifications.retrieve</c>).
         /// </remarks>

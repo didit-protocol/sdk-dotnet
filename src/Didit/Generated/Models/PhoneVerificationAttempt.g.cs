@@ -33,7 +33,7 @@ namespace Didit
         public string? Network { get; init; }
 
         /// <summary>
-        /// The route Didit picked.
+        /// The SMS route that carried this attempt's code: <c>Route A</c> or <c>Route B</c>, the first or second SMS route Didit lists for the country. It is the route you can fix for a country with <c>route</c> on <c>PATCH /v3/phone/countries/</c> while your <c>verification.routing</c> setting (<c>PATCH /v3/phone/settings/</c>) is <c>fixed</c>; a code goes out on the other route when the fixed one cannot take it. When more than one message carried the code, the route of the first message confirmed delivered is returned, on whichever route or channel it went; until a delivery is confirmed, the route of the latest message sent. <c>null</c> when neither route carried the attempt: WhatsApp, Telegram and voice attempts, an SMS sent outside these two routes (including the SMS that takes over when they do not deliver, unless one of them then confirms delivery), and attempts recorded before routes were reported. <c>null</c> never stands for <c>Route A</c>.
         /// </summary>
         [JsonPropertyName("route")]
         public string? Route { get; init; }
