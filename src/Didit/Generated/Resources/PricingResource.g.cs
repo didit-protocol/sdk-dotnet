@@ -48,7 +48,7 @@ namespace Didit.Resources
         /// List the banks of one country (public, unauthenticated)
         /// </summary>
         /// <remarks>
-        /// Lists the banks Didit covers in one country: id, name, segments, access modes, history days, pending transactions and whether the bank is operational. Public: no auth header. One cached document per country.
+        /// List the banks in a country, their capabilities and their logo URLs. When <c>search_in_provider</c> is <c>true</c>, the person chooses a bank during connection. Use the list for discovery and let the person search during that step. No authentication is required. Use the <c>ETag</c> to revalidate the cached list.
         /// <para/>
         /// <c>GET /v3/organization/bank-verification-coverage/{country}/</c> (<c>pricing.bank_verification_country_coverage</c>).
         /// </remarks>
@@ -65,7 +65,7 @@ namespace Didit.Resources
         /// List the countries with bank coverage (public, unauthenticated)
         /// </summary>
         /// <remarks>
-        /// Lists the countries where Didit covers banks, how many, and what is open today for each product. Public: no auth header. Cached publicly and revalidated with an <c>ETag</c>. What is open is read on every request from the switches the API uses, so a product that is not open today reads <c>false</c> even when its banks are listed. It carries no prices (see the bank verification pricing feed) and never names a supplier.
+        /// List bank directories and check which methods are live. Use <c>open.account_check.countries</c> for account checks, including countries without a bank directory. When a country has <c>search_in_provider</c> set to <c>true</c>, the person searches for their bank during connection. No authentication is required. Use the <c>ETag</c> to revalidate cached results. See the Bank Verification pricing feed for prices.
         /// <para/>
         /// <c>GET /v3/organization/bank-verification-coverage/</c> (<c>pricing.bank_verification_coverage</c>).
         /// </remarks>

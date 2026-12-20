@@ -299,6 +299,7 @@ namespace Didit.Internal
     [JsonSerializable(typeof(BankVerificationCountryCoverage))]
     [JsonSerializable(typeof(BankVerificationCoverage))]
     [JsonSerializable(typeof(BankVerificationCoverageAvailability))]
+    [JsonSerializable(typeof(BankVerificationCoverageAvailabilityAccountCheck))]
     [JsonSerializable(typeof(BankVerificationCoverageBank))]
     [JsonSerializable(typeof(BankVerificationCoverageBankAccess))]
     [JsonSerializable(typeof(BankVerificationCoverageBankSegments))]

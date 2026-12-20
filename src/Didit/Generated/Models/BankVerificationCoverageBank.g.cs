@@ -39,13 +39,13 @@ namespace Didit
         public IReadOnlyList<BankVerificationCoverageBankSegments>? Segments { get; init; }
 
         /// <summary>
-        /// Access modes a link can use at this bank today, as far as the bank and its readiness go: <c>one_time</c>, plus <c>ongoing</c> only once Didit has marked the bank's route ready for ongoing access. The same value the authenticated institutions endpoint publishes.
+        /// Supported access modes for this bank. Check the country’s <c>open</c> flags for availability in workflows and the Bank Data API.
         /// </summary>
         [JsonPropertyName("access")]
         public IReadOnlyList<BankVerificationCoverageBankAccess>? Access { get; init; }
 
         /// <summary>
-        /// Days of transaction history a read can obtain. The same number the authenticated institutions endpoint publishes, so a cap applied there applies here.
+        /// Maximum history window in days, or null when the limit is unknown. Transaction availability varies by bank.
         /// </summary>
         [JsonPropertyName("history_days_max")]
         public long? HistoryDaysMax { get; init; }
@@ -75,7 +75,7 @@ namespace Didit
         public IReadOnlyList<string>? BalanceTypes { get; init; }
 
         /// <summary>
-        /// Present only for a logo Didit hosts.
+        /// URL of the logo hosted by Didit, or null when no verified copy is available.
         /// </summary>
         [JsonPropertyName("logo_url")]
         public string? LogoUrl { get; init; }

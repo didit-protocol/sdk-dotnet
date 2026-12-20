@@ -27,7 +27,7 @@ namespace Didit
         public BankVerificationCoverageAvailability? Open { get; init; }
 
         /// <summary>
-        /// What a read of any covered bank returns.
+        /// Data a bank connection can return, subject to each bank’s capabilities and the access requested.
         /// </summary>
         [JsonPropertyName("data_read")]
         public IReadOnlyList<BankVerificationCoverageDataRead>? DataRead { get; init; }
