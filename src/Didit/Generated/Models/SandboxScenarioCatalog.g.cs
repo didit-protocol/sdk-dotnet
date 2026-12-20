@@ -39,6 +39,12 @@ namespace Didit
         public SandboxSampleIdentity? SampleIdentity { get; init; }
 
         /// <summary>
+        /// Synthetic fraud-attempt files for anti-fraud pilots, each rendered from the sample Spain identity card. Download a file from its <c>download_path</c> with the credential that reads this catalog.
+        /// </summary>
+        [JsonPropertyName("fraud_attempt_samples")]
+        public IReadOnlyList<SandboxFraudAttemptSample>? FraudAttemptSamples { get; init; }
+
+        /// <summary>
         /// The &lt;c&gt;delivery_conventions&lt;/c&gt; field.
         /// </summary>
         [JsonPropertyName("delivery_conventions")]
