@@ -32,6 +32,12 @@ namespace Didit
         [JsonPropertyName("bank_data_api_ongoing")]
         public BankVerificationOngoingAvailability? BankDataApiOngoing { get; init; }
 
+        /// <summary>
+        /// Account checks verify ownership using account details. You can offer them in the listed countries even when there is no bank directory.
+        /// </summary>
+        [JsonPropertyName("account_check")]
+        public BankVerificationCoverageAvailabilityAccountCheck? AccountCheck { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
