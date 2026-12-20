@@ -1782,6 +1782,8 @@ namespace Didit.Internal
     [JsonSerializable(typeof(SessionDecisionDatabaseValidationsWarningsFeature))]
     [JsonSerializable(typeof(SessionDecisionDecisionTrace))]
     [JsonSerializable(typeof(SessionDecisionDecisionTraceActor))]
+    [JsonSerializable(typeof(SessionDecisionDecisionTraceChecksNotPassed))]
+    [JsonSerializable(typeof(SessionDecisionDecisionTraceChecksNotPassedCheckStatus))]
     [JsonSerializable(typeof(SessionDecisionDecisionTraceDecidedBy))]
     [JsonSerializable(typeof(SessionDecisionDecisionTraceStatusWarnings))]
     [JsonSerializable(typeof(SessionDecisionDocumentAiDocuments))]
