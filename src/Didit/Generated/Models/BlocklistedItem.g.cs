@@ -57,7 +57,7 @@ namespace Didit
         public string? DocumentNumber { get; init; }
 
         /// <summary>
-        /// Document items: front image of the document, short-lived signed URL, issued again on every call; <c>null</c> for a scoped API key without <c>media: read</c>.
+        /// Document items: front image of the document, short-lived signed URL, issued again on every call; <c>null</c> for a scoped API key without <c>media: read</c>. When a blurred front-image variant was generated and stored for the document (at least one configured field in <c>document_blur_fields_by_country</c> for its issuing country was blurred on the front side at capture) and its workflow, or the application's default workflow for a standalone ID verification, still blurs document fields for that country, this is the blurred image, the same one the session decision returns; otherwise the original front image is returned (for example, when only a back-side field such as MRZ was blurred).
         /// </summary>
         [JsonPropertyName("front_image")]
         public string? FrontImage { get; init; }
