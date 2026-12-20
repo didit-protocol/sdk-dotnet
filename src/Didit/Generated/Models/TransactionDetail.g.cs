@@ -249,7 +249,7 @@ namespace Didit
         public TransactionDetailActionRequired? ActionRequired { get; init; }
 
         /// <summary>
-        /// Cost of this transaction: <c>total_price</c> and <c>items</c>, one per charge, each with <c>usage_type</c>, <c>price</c>, <c>details</c> and <c>created_at</c>. A re-screen of the same transaction is a new item.
+        /// Usage for this transaction, with <c>total_price</c> and one item per usage event. Each item contains <c>usage_type</c>, <c>price</c>, <c>details</c> and <c>created_at</c>. A free exchange can have a zero-priced <c>travel_rule</c> item. Each new screening adds a separate item. The value is <c>null</c> if there are no usage items.
         /// </summary>
         [JsonPropertyName("cost_breakdown")]
         public JsonElement? CostBreakdown { get; init; }
