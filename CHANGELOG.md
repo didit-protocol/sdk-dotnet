@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.94.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.93.0...v1.94.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([0d8bcb3](https://github.com/didit-protocol/sdk-dotnet/commit/0d8bcb38b01911f1a2517d6daad54894c28ac911))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/organization/bank-verification-coverage/{country}/` response `banks[].logo_url`: can now be null ([0d8bcb3](https://github.com/didit-protocol/sdk-dotnet/commit/0d8bcb38b01911f1a2517d6daad54894c28ac911))
+
 ## [1.93.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.92.0...v1.93.0) (2026-12-20)
 
 
