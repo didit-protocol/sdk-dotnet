@@ -43,7 +43,7 @@ namespace Didit
         public Optional<UsersUpdateParamsStatus> Status { get; set; }
 
         /// <summary>
-        /// Arbitrary JSON object you attach to the user. Fully replaces the existing metadata on update — merge client-side if you only want to add keys.
+        /// Arbitrary JSON object you attach to the user. Fully replaces the existing metadata on update — merge client-side if you only want to add keys. If <c>metadata.contact</c> is an object and its <c>email</c> is non-empty, it must be a valid email address, otherwise the request fails with a <c>400</c> keyed by <c>metadata</c>. An absent, <c>null</c> or empty email, a <c>contact</c> that is not an object and every other key are not checked. An invalid email already stored on the user can be sent back unchanged, so the user stays editable; changing it to another invalid value is rejected.
         /// </summary>
         [JsonPropertyName("metadata")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
