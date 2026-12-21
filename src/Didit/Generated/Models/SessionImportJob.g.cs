@@ -177,13 +177,13 @@ namespace Didit
         public bool? IsDryRun { get; init; }
 
         /// <summary>
-        /// What a dry run found: <c>total</c>, <c>by_status</c>, <c>already_in_didit</c>, <c>same_person</c>, <c>not_finished</c>, <c>failed</c>, <c>unmapped_statuses</c> and <c>checks</c> (only the checks that fired, the same list as the job's <c>checks</c>).
+        /// What a dry run found: <c>total</c>, <c>by_status</c>, <c>already_in_didit</c>, <c>same_person</c>, <c>not_finished</c>, <c>failed</c>, <c>unmapped_statuses</c> and <c>checks</c> (only the checks that fired, the same list as the job's <c>checks</c>). A row with an invalid or future <c>biometric_consent_at</c> is counted in <c>dry_run_summary.failed</c> and in none of the other counts, as the import itself rejects it.
         /// </summary>
         [JsonPropertyName("dry_run_summary")]
         public JsonElement? DryRunSummary { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;face_templates_enabled&lt;/c&gt; field.
+        /// Whether face templates are built from the imported selfies.
         /// </summary>
         [JsonPropertyName("face_templates_enabled")]
         public bool? FaceTemplatesEnabled { get; init; }
@@ -295,6 +295,24 @@ namespace Didit
         /// </summary>
         [JsonPropertyName("undone_by")]
         public string? UndoneBy { get; init; }
+
+        /// <summary>
+        /// Version of the attestation wording the operator confirmed; <c>null</c> when nobody attested.
+        /// </summary>
+        [JsonPropertyName("biometric_attestation_version")]
+        public string? BiometricAttestationVersion { get; init; }
+
+        /// <summary>
+        /// Whether the operator attested a lawful basis for the job's selfies and liveness videos.
+        /// </summary>
+        [JsonPropertyName("biometric_attestation_covers_selfies")]
+        public bool? BiometricAttestationCoversSelfies { get; init; }
+
+        /// <summary>
+        /// Whether the job was started with <c>skip_selfies</c>: no selfie or liveness video is ingested.
+        /// </summary>
+        [JsonPropertyName("biometric_skip_selfies")]
+        public bool? BiometricSkipSelfies { get; init; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

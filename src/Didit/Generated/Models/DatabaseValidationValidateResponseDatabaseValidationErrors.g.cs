@@ -38,6 +38,12 @@ namespace Didit
         [JsonPropertyName("retryable")]
         public bool? Retryable { get; init; }
 
+        /// <summary>
+        /// Present on a <c>secondary_check_requires_input</c> entry: the fields the secondary check needs before it can run (for example <c>address_element_1</c> and <c>address_element_5</c>). Send them and try again.
+        /// </summary>
+        [JsonPropertyName("missing_required_fields")]
+        public IReadOnlyList<string>? MissingRequiredFields { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

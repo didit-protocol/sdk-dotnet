@@ -33,7 +33,7 @@ namespace Didit
         public string? DocumentSubtype { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;document_number&lt;/c&gt; field.
+        /// Document number. A Vietnamese identity card (2021 and 2024 designs) prints one twelve-digit number. This endpoint returns those twelve digits when they are read from the card's front print, their last nine digits equal the MRZ's document-number field and, when the MRZ's verified optional data holds a whole number, they equal it. Otherwise, when the MRZ document number was extracted, it returns the MRZ's nine digits.
         /// </summary>
         [JsonPropertyName("document_number")]
         public string? DocumentNumber { get; init; }

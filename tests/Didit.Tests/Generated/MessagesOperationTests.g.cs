@@ -480,6 +480,29 @@ namespace Didit.Tests.Generated
         }
 
         [Fact]
+        public async Task Messages_Templates_Create()
+        {
+            var handler = new MockHttpHandler();
+            // Response body from the spec's example.
+            handler.Enqueue(201, "{\"id\": \"3b7f2c1e-9d4a-4e6b-8a15-6c0d2f9e7a42\", \"name\": \"Order shipped\", \"description\": \"Sent when an order leaves the warehouse.\", \"channels\": [\"email\", \"sms\", \"whatsapp\"], \"languages\": [\"en\"], \"variables\": [\"order_number\", \"customer\"], \"variable_examples\": {\"customer\": \"Ana\", \"order_number\": \"1042\"}, \"whatsapp\": {\"status\": \"pending\", \"reason\": \"\"}, \"version\": 1, \"contents\": [{\"channel\": \"email\", \"language\": \"en\", \"subject\": \"Order {{order_number}} ships today\", \"body\": \"Hi {{customer}},\\n\\nyour order {{order_number}} ships today.\", \"whatsapp\": null, \"updated_at\": \"2026-11-21T10:00:00Z\"}, {\"channel\": \"sms\", \"language\": \"en\", \"subject\": null, \"body\": \"Hi {{customer}}, order {{order_number}} ships today.\", \"whatsapp\": null, \"updated_at\": \"2026-11-21T10:00:00Z\"}, {\"channel\": \"whatsapp\", \"language\": \"en\", \"subject\": null, \"body\": \"Hi {{customer}}, order {{order_number}} ships today.\", \"whatsapp\": {\"status\": \"pending\", \"reason\": \"\"}, \"updated_at\": \"2026-11-21T10:00:00Z\"}], \"created_at\": \"2026-11-21T10:00:00Z\", \"updated_at\": \"2026-11-21T10:00:00Z\"}");
+            using var client = TestClients.Create(handler);
+            var result = await client.Messages.Templates.CreateAsync(new CreateMessageTemplateRequest { Name = "sample-name", Description = "sample-description", Contents = new MessageTemplateContentInput[] { new MessageTemplateContentInput { Channel = new MessageTemplateContentInputChannel("sms"), Language = "en", Body = "Hi {{customer}}, order {{order_number}} ships today." } } });
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("POST", request.Method);
+            Assert.Equal("verification.didit.me", request.Uri.Host);
+            Assert.Equal("/v3/messages/templates/", request.Path);
+            Assert.Equal("", request.Query);
+            Assert.Equal(TestClients.ApiKey, request.Header("x-api-key"));
+            Assert.Null(request.Header("Authorization"));
+            Assert.StartsWith("application/json", request.ContentType);
+            JsonAssert.Equivalent("{\"name\": \"sample-name\", \"description\": \"sample-description\", \"contents\": [{\"channel\": \"sms\", \"language\": \"en\", \"body\": \"Hi {{customer}}, order {{order_number}} ships today.\"}]}", request.BodyText);
+            Assert.NotNull(result);
+            Assert.Equal("3b7f2c1e-9d4a-4e6b-8a15-6c0d2f9e7a42", result.Id);
+            Assert.Equal(1L, result.Version);
+        }
+
+        [Fact]
         public async Task Messages_Templates_Delete()
         {
             var handler = new MockHttpHandler();

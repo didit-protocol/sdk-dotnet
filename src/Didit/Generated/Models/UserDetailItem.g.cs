@@ -57,7 +57,7 @@ namespace Didit
         public UserDetailItemStatus? Status { get; init; }
 
         /// <summary>
-        /// Presigned URL of the user's portrait photo (expires after a few hours)
+        /// Presigned URL of the user's portrait photo (expires after a few hours). When the portrait comes from an ID document with a stored blurred portrait variant (<c>Portrait</c> in <c>document_blur_fields_by_country</c> at capture) and its workflow, or the application's default workflow for a standalone ID verification, still blurs <c>Portrait</c> when the portrait is recorded, this is the blurred portrait; otherwise the original image is returned. A portrait recorded before blurred portraits were returned here can still be the original.
         /// </summary>
         [JsonPropertyName("portrait_image_url")]
         public string? PortraitImageUrl { get; init; }

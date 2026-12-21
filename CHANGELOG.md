@@ -1,5 +1,99 @@
 # Changelog
 
+## [1.96.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.95.0...v1.96.0) (2026-12-21)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-21 ([71e2652](https://github.com/didit-protocol/sdk-dotnet/commit/71e2652be63c8fa08e2a0e469d048dbde568a671))
+
+## [1.95.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.94.0...v1.95.0) (2026-12-21)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-21 ([d69cad6](https://github.com/didit-protocol/sdk-dotnet/commit/d69cad64d8699178a28bc604318d831e292317ed))
+
+## [1.94.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.93.0...v1.94.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([0d8bcb3](https://github.com/didit-protocol/sdk-dotnet/commit/0d8bcb38b01911f1a2517d6daad54894c28ac911))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/organization/bank-verification-coverage/{country}/` response `banks[].logo_url`: can now be null ([0d8bcb3](https://github.com/didit-protocol/sdk-dotnet/commit/0d8bcb38b01911f1a2517d6daad54894c28ac911))
+
+## [1.93.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.92.0...v1.93.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([28d1e6b](https://github.com/didit-protocol/sdk-dotnet/commit/28d1e6bc670db58445729e32f5926f713f6d15cf))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `face_matches[].source_image`: can now be null ([28d1e6b](https://github.com/didit-protocol/sdk-dotnet/commit/28d1e6bc670db58445729e32f5926f713f6d15cf))
+* **spec:** `POST /v3/session/import-shared/` response `face_matches[].source_image`: can now be null ([28d1e6b](https://github.com/didit-protocol/sdk-dotnet/commit/28d1e6bc670db58445729e32f5926f713f6d15cf))
+
+## [1.92.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.91.0...v1.92.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([71b14ee](https://github.com/didit-protocol/sdk-dotnet/commit/71b14ee17132adf3f6028f50c3fd2edee0943096))
+
+## [1.91.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.90.0...v1.91.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([fcf2b25](https://github.com/didit-protocol/sdk-dotnet/commit/fcf2b2539a1c0ab8c8e595fa65895da71c8d5560))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `liveness_checks[].video_url`: can now be null ([fcf2b25](https://github.com/didit-protocol/sdk-dotnet/commit/fcf2b2539a1c0ab8c8e595fa65895da71c8d5560))
+* **spec:** `POST /v3/session/import-shared/` response `liveness_checks[].video_url`: can now be null ([fcf2b25](https://github.com/didit-protocol/sdk-dotnet/commit/fcf2b2539a1c0ab8c8e595fa65895da71c8d5560))
+
+## [1.90.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.89.0...v1.90.0) (2026-12-20)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-20 ([ee2f2db](https://github.com/didit-protocol/sdk-dotnet/commit/ee2f2db76b93058cababe3f2b41c91765b071eb7))
+
+## [1.89.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.88.0...v1.89.0) (2026-12-19)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-19 ([a9dd7b7](https://github.com/didit-protocol/sdk-dotnet/commit/a9dd7b778649fc996d1f9da23001159f736d28e2))
+
+## [1.88.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.87.0...v1.88.0) (2026-12-19)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-19 ([1354148](https://github.com/didit-protocol/sdk-dotnet/commit/1354148630b8e1967fe8a133b776796f67d42d31))
+
+## [1.87.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.86.0...v1.87.0) (2026-12-18)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-18 ([c5158c6](https://github.com/didit-protocol/sdk-dotnet/commit/c5158c6774dd2df608db1c838d4f3a857f691a91))
+
+## [1.86.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.85.0...v1.86.0) (2026-12-18)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-18 ([ca66a57](https://github.com/didit-protocol/sdk-dotnet/commit/ca66a57a2bb62430b712233ef9622743d8cf8d20))
+
 ## [1.85.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.84.0...v1.85.0) (2026-12-17)
 
 

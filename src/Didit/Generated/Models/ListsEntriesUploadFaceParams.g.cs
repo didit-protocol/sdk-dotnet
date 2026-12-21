@@ -27,6 +27,27 @@ namespace Didit
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<string> Comment { get; set; }
 
+        /// <summary>
+        /// How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either <c>expires_in_days</c> or <c>expires_at</c>, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's <c>expires_at</c> in the response is the date that applies.
+        /// </summary>
+        [JsonPropertyName("expires_in_days")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<long?> ExpiresInDays { get; set; }
+
+        /// <summary>
+        /// When Didit removes the face from the list (ISO 8601, in the future and at most 3650 days from now), instead of <c>expires_in_days</c>. Shortened the same way.
+        /// </summary>
+        [JsonPropertyName("expires_at")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<DateTimeOffset?> ExpiresAt { get; set; }
+
+        /// <summary>
+        /// ISO 3166-2 subdivision of the person (for example <c>US-IL</c>; a US state may also be sent as <c>IL</c>). A US state with a statutory retention cap shortens the entry's <c>expires_at</c>. Subdivisions of other countries are stored and never shorten it. A value that is not a subdivision is refused with a <c>400</c>.
+        /// </summary>
+        [JsonPropertyName("jurisdiction")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string> Jurisdiction { get; set; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

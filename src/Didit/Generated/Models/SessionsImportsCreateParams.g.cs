@@ -92,11 +92,25 @@ namespace Didit
         public Optional<bool> FaceTemplates { get; set; }
 
         /// <summary>
-        /// Confirms you have a lawful basis to share these selfies with Didit as processor.
+        /// Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own <c>biometric_consent_at</c>. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own <c>biometric_consent_at</c> whatever you attest. Required for <c>face_templates</c>.
         /// </summary>
         [JsonPropertyName("lawful_basis_confirmed")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool> LawfulBasisConfirmed { get; set; }
+
+        /// <summary>
+        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Cannot be combined with <c>face_templates</c>.
+        /// </summary>
+        [JsonPropertyName("skip_selfies")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<bool> SkipSelfies { get; set; }
+
+        /// <summary>
+        /// Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
+        /// </summary>
+        [JsonPropertyName("biometric_attestation_version")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string> BiometricAttestationVersion { get; set; }
 
         /// <summary>
         /// Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum upload size 25 MB (use <c>source_file_url</c> for bigger files). Mutually exclusive with <c>source_file_url</c>.

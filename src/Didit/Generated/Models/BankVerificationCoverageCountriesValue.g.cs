@@ -44,6 +44,12 @@ namespace Didit
         [JsonPropertyName("banks_url")]
         public string? BanksUrl { get; init; }
 
+        /// <summary>
+        /// When true, the person searches for their bank during connection. Omitted for countries where you can show the bank picker directly.
+        /// </summary>
+        [JsonPropertyName("search_in_provider")]
+        public bool? SearchInProvider { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

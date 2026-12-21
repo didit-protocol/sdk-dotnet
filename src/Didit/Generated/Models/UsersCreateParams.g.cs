@@ -49,7 +49,7 @@ namespace Didit
         public Optional<UsersCreateParamsStatus> Status { get; set; }
 
         /// <summary>
-        /// Arbitrary JSON object you attach to the user. Defaults to <c>{}</c>.
+        /// Arbitrary JSON object you attach to the user. Defaults to <c>{}</c>. If <c>metadata.contact</c> is an object and its <c>email</c> is non-empty, it must be a valid email address, otherwise the request fails with a <c>400</c> keyed by <c>metadata</c>. An absent, <c>null</c> or empty email, a <c>contact</c> that is not an object and every other key are not checked.
         /// </summary>
         [JsonPropertyName("metadata")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

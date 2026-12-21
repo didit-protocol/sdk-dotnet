@@ -21,7 +21,7 @@ namespace Didit
         public double? Score { get; init; }
 
         /// <summary>
-        /// Expiring (presigned) URL of the source face image.
+        /// Expiring (presigned) URL of the reference face image. When the reference is the session's own document, a blurred portrait variant was stored for that document (<c>Portrait</c> in <c>document_blur_fields_by_country</c> at capture), and its workflow still blurs <c>Portrait</c>, this is the blurred document portrait (also when the comparison used the photo read from the NFC chip); otherwise the original reference image is returned. This applies to face matches recorded after this change; matches recorded before this change keep their stored reference image. Omitted when no reference image is available, on a shared-session import whose compared document was superseded before import, or when a recorded blurred portrait could not be copied during import and the recipient workflow blurs <c>Portrait</c> (non-blurring workflows still receive the copied original).
         /// </summary>
         [JsonPropertyName("source_image")]
         public string? SourceImage { get; init; }

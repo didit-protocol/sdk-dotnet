@@ -62,6 +62,12 @@ namespace Didit
         [JsonPropertyName("status_warnings")]
         public IReadOnlyList<SessionDecisionDecisionTraceStatusWarnings>? StatusWarnings { get; init; }
 
+        /// <summary>
+        /// When a fixed <c>Approved</c> node approved the session, this array lists checks whose current status is <c>Declined</c> or <c>In Review</c>. Otherwise it is empty. A step override can change the list without changing the session <c>status</c>. An empty array does not prove every step passed. It excludes signatures. Read <c>signatures[].verdict</c> for the policy outcome and check each required signer's <c>status</c> for <c>signed</c>.
+        /// </summary>
+        [JsonPropertyName("checks_not_passed")]
+        public IReadOnlyList<SessionDecisionDecisionTraceChecksNotPassed>? ChecksNotPassed { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

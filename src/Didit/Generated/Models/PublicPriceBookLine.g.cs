@@ -15,7 +15,7 @@ namespace Didit
     public sealed record PublicPriceBookLine
     {
         /// <summary>
-        /// The usage type the price applies to, as usage and invoices name it.
+        /// The usage type the price applies to, as usage and invoices name it (for example <c>message_email</c> or <c>event_ip_lookup</c> for uncached monitoring event IP lookups).
         /// </summary>
         [JsonPropertyName("key")]
         public string? Key { get; init; }
@@ -33,7 +33,7 @@ namespace Didit
         public string? Feature { get; init; }
 
         /// <summary>
-        /// What one unit of the price is.
+        /// What one unit of the price is (for example <c>verification</c>, <c>message</c>, or <c>event</c>).
         /// </summary>
         [JsonPropertyName("unit")]
         public string? Unit { get; init; }

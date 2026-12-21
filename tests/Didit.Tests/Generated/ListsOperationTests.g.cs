@@ -61,9 +61,9 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(201, "{\"uuid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\", \"value\": \"+14155552671\", \"display_label\": \"\", \"comment\": \"Reported fraud\", \"added_by\": \"api\", \"reference_session_id\": null, \"reference_session_number\": null, \"reference_session_type\": null, \"reference_object_uuid\": null, \"metadata\": null, \"created_at\": \"2026-10-12T10:04:51.220391Z\"}");
+            handler.Enqueue(201, "{\"uuid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\", \"value\": \"+14155552671\", \"display_label\": \"\", \"comment\": \"Reported fraud\", \"added_by\": \"api\", \"reference_session_id\": null, \"reference_session_number\": null, \"reference_session_type\": null, \"reference_object_uuid\": null, \"metadata\": null, \"created_at\": \"2026-10-12T10:04:51.220391Z\", \"expires_at\": null, \"jurisdiction\": \"\"}");
             using var client = TestClients.Create(handler);
-            var result = await client.Lists.Entries.CreateAsync("list_uuid-1", new ListsEntriesCreateParams { Value = "sample-value", ReferenceSessionId = "11111111-2222-3333-4444-555555555555", ReferenceObjectUuid = "11111111-2222-3333-4444-555555555555", FaceImageSource = new ListsEntriesCreateParamsFaceImageSource("liveness"), ReferenceNodeId = "sample-reference_node_id", DisplayLabel = "sample-display_label", Comment = "sample-comment" });
+            var result = await client.Lists.Entries.CreateAsync("list_uuid-1", new ListsEntriesCreateParams { Value = "sample-value", ReferenceSessionId = "11111111-2222-3333-4444-555555555555", ReferenceObjectUuid = "11111111-2222-3333-4444-555555555555", FaceImageSource = new ListsEntriesCreateParamsFaceImageSource("liveness"), ReferenceNodeId = "sample-reference_node_id", DisplayLabel = "sample-display_label", Comment = "sample-comment", ExpiresInDays = 1L, ExpiresAt = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), Jurisdiction = "sample-jurisdiction" });
 
             var request = Assert.Single(handler.Requests);
             Assert.Equal("POST", request.Method);
@@ -73,7 +73,7 @@ namespace Didit.Tests.Generated
             Assert.Equal(TestClients.ApiKey, request.Header("x-api-key"));
             Assert.Null(request.Header("Authorization"));
             Assert.StartsWith("application/json", request.ContentType);
-            JsonAssert.Equivalent("{\"value\": \"sample-value\", \"reference_session_id\": \"11111111-2222-3333-4444-555555555555\", \"reference_object_uuid\": \"11111111-2222-3333-4444-555555555555\", \"face_image_source\": \"liveness\", \"reference_node_id\": \"sample-reference_node_id\", \"display_label\": \"sample-display_label\", \"comment\": \"sample-comment\"}", request.BodyText);
+            JsonAssert.Equivalent("{\"value\": \"sample-value\", \"reference_session_id\": \"11111111-2222-3333-4444-555555555555\", \"reference_object_uuid\": \"11111111-2222-3333-4444-555555555555\", \"face_image_source\": \"liveness\", \"reference_node_id\": \"sample-reference_node_id\", \"display_label\": \"sample-display_label\", \"comment\": \"sample-comment\", \"expires_in_days\": 1, \"expires_at\": \"2026-01-02T03:04:05+00:00\", \"jurisdiction\": \"sample-jurisdiction\"}", request.BodyText);
             Assert.NotNull(result);
             Assert.Equal("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", result.Uuid);
         }
@@ -101,7 +101,7 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(200, "{\"count\": 2, \"next\": null, \"previous\": null, \"results\": [{\"uuid\": \"bbbbbbbb-cccc-dddd-eeee-ffffffffffff\", \"value\": \"X1234567\", \"display_label\": \"Jane Doe - X1234567\", \"comment\": \"\", \"added_by\": \"api\", \"reference_session_id\": \"33333333-4444-5555-6666-777777777777\", \"reference_session_number\": 1042, \"reference_session_type\": \"kyc\", \"reference_object_uuid\": \"66666666-7777-8888-9999-000000000000\", \"metadata\": {\"full_name\": \"Jane Doe\", \"issuing_state\": \"ESP\", \"document_type\": \"ID\", \"region\": \"\", \"document_number\": \"X1234567\"}, \"created_at\": \"2026-10-12T10:06:12.774915Z\"}, {\"uuid\": \"eeeeeeee-ffff-0000-1111-222222222222\", \"value\": \"y7654321\", \"display_label\": \"\", \"comment\": \"Reported by a partner\", \"added_by\": \"api\", \"reference_session_id\": null, \"reference_session_number\": null, \"reference_session_type\": null, \"reference_object_uuid\": null, \"metadata\": null, \"created_at\": \"2026-10-03T07:48:30.552810Z\"}]}");
+            handler.Enqueue(200, "{\"count\": 2, \"next\": null, \"previous\": null, \"results\": [{\"uuid\": \"bbbbbbbb-cccc-dddd-eeee-ffffffffffff\", \"value\": \"X1234567\", \"display_label\": \"Jane Doe - X1234567\", \"comment\": \"\", \"added_by\": \"api\", \"reference_session_id\": \"33333333-4444-5555-6666-777777777777\", \"reference_session_number\": 1042, \"reference_session_type\": \"kyc\", \"reference_object_uuid\": \"66666666-7777-8888-9999-000000000000\", \"metadata\": {\"full_name\": \"Jane Doe\", \"issuing_state\": \"ESP\", \"document_type\": \"ID\", \"region\": \"\", \"document_number\": \"X1234567\"}, \"created_at\": \"2026-10-12T10:06:12.774915Z\", \"expires_at\": null, \"jurisdiction\": \"\"}, {\"uuid\": \"eeeeeeee-ffff-0000-1111-222222222222\", \"value\": \"y7654321\", \"display_label\": \"\", \"comment\": \"Reported by a partner\", \"added_by\": \"api\", \"reference_session_id\": null, \"reference_session_number\": null, \"reference_session_type\": null, \"reference_object_uuid\": null, \"metadata\": null, \"created_at\": \"2026-10-03T07:48:30.552810Z\", \"expires_at\": null, \"jurisdiction\": \"\"}]}");
             using var client = TestClients.Create(handler);
             var result = await client.Lists.Entries.ListAsync("list_uuid-1", new ListsEntriesListParams { Search = "sample-search", ReferenceSessionId = "11111111-2222-3333-4444-555555555555", Limit = 1L, Offset = 1L });
 
@@ -122,9 +122,9 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(201, "{\"uuid\": \"cccccccc-dddd-eeee-ffff-000000000000\", \"value\": \"44444444-5555-6666-7777-888888888888\", \"display_label\": \"Manually uploaded face\", \"comment\": \"Known fraud attempt\", \"added_by\": \"api\", \"reference_session_id\": null, \"reference_session_number\": null, \"reference_session_type\": null, \"reference_object_uuid\": \"44444444-5555-6666-7777-888888888888\", \"metadata\": {\"reference_image_url\": \"https://media.example.com/faces/reference.jpg?expires=1760263938&signature=3f9a1c\"}, \"created_at\": \"2026-10-12T10:12:18.904467Z\"}");
+            handler.Enqueue(201, "{\"uuid\": \"cccccccc-dddd-eeee-ffff-000000000000\", \"value\": \"44444444-5555-6666-7777-888888888888\", \"display_label\": \"Manually uploaded face\", \"comment\": \"Known fraud attempt\", \"added_by\": \"api\", \"reference_session_id\": null, \"reference_session_number\": null, \"reference_session_type\": null, \"reference_object_uuid\": \"44444444-5555-6666-7777-888888888888\", \"metadata\": {\"reference_image_url\": \"https://media.example.com/faces/reference.jpg?expires=1760263938&signature=3f9a1c\"}, \"created_at\": \"2026-10-12T10:12:18.904467Z\", \"expires_at\": \"2027-10-12T10:12:18.904467Z\", \"jurisdiction\": \"\"}");
             using var client = TestClients.Create(handler);
-            var result = await client.Lists.Entries.UploadFaceAsync("list_uuid-1", new ListsEntriesUploadFaceParams { Image = "sample-image", Comment = "sample-comment" });
+            var result = await client.Lists.Entries.UploadFaceAsync("list_uuid-1", new ListsEntriesUploadFaceParams { Image = "sample-image", Comment = "sample-comment", ExpiresInDays = 1L, ExpiresAt = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), Jurisdiction = "sample-jurisdiction" });
 
             var request = Assert.Single(handler.Requests);
             Assert.Equal("POST", request.Method);
@@ -134,7 +134,7 @@ namespace Didit.Tests.Generated
             Assert.Equal(TestClients.ApiKey, request.Header("x-api-key"));
             Assert.Null(request.Header("Authorization"));
             Assert.StartsWith("application/json", request.ContentType);
-            JsonAssert.Equivalent("{\"image\": \"sample-image\", \"comment\": \"sample-comment\"}", request.BodyText);
+            JsonAssert.Equivalent("{\"image\": \"sample-image\", \"comment\": \"sample-comment\", \"expires_in_days\": 1, \"expires_at\": \"2026-01-02T03:04:05+00:00\", \"jurisdiction\": \"sample-jurisdiction\"}", request.BodyText);
             Assert.NotNull(result);
             Assert.Equal("cccccccc-dddd-eeee-ffff-000000000000", result.Uuid);
         }
