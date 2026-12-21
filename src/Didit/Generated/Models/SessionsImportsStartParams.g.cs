@@ -29,11 +29,25 @@ namespace Didit
         public Optional<bool> FaceTemplates { get; set; }
 
         /// <summary>
-        /// Confirms you have a lawful basis to share these selfies with Didit as processor.
+        /// Sent on its own, it replaces the attestation saved on the job: <c>true</c> records a new attestation, <c>false</c> withdraws it (and turns <c>face_templates</c> off). Left out, the saved attestation is kept, so a request that only changes <c>face_templates</c> never wipes it.
         /// </summary>
         [JsonPropertyName("lawful_basis_confirmed")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool> LawfulBasisConfirmed { get; set; }
+
+        /// <summary>
+        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Cannot be combined with <c>face_templates</c>. Sending <c>false</c> lifts a skip chosen on the dry run. Sending <c>true</c> clears the attestation and <c>face_templates</c>.
+        /// </summary>
+        [JsonPropertyName("skip_selfies")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<bool> SkipSelfies { get; set; }
+
+        /// <summary>
+        /// Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
+        /// </summary>
+        [JsonPropertyName("biometric_attestation_version")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string> BiometricAttestationVersion { get; set; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

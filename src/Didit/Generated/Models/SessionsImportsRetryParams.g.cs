@@ -28,6 +28,27 @@ namespace Didit
         [JsonIgnore]
         public Optional<FileUpload> File { get; set; }
 
+        /// <summary>
+        /// Attest lawful basis for ingesting selfies and liveness videos on the retry. File and API retries create a new job and require re-attesting; in-place Sumsub provider resumes preserve the original job's recorded attestation unless you override it.
+        /// </summary>
+        [JsonPropertyName("lawful_basis_confirmed")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<bool> LawfulBasisConfirmed { get; set; }
+
+        /// <summary>
+        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Cannot be combined with <c>face_templates</c>.
+        /// </summary>
+        [JsonPropertyName("skip_selfies")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<bool> SkipSelfies { get; set; }
+
+        /// <summary>
+        /// Version of the attestation wording you confirmed. Defaults to the current version. Recorded on the job with who confirmed it and from where.
+        /// </summary>
+        [JsonPropertyName("biometric_attestation_version")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string> BiometricAttestationVersion { get; set; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
