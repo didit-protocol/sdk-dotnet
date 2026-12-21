@@ -80,6 +80,18 @@ namespace Didit
         [JsonPropertyName("created_at")]
         public DateTimeOffset? CreatedAt { get; init; }
 
+        /// <summary>
+        /// When the entry expires. A face added via Upload a face to a list or from a document-capture selfie always carries one: when it passes, Didit removes the entry together with its stored face, vectors and uploaded images, and the face stops matching. <c>null</c> for non-face entries, legacy face entries created before finite expiry existed, and entries taken from a session's liveness face (which remain on the list as decoupled entries if the session is operationally deleted, and are purged when you remove the entry, delete the User, or a covered US state's statutory cap is reached).
+        /// </summary>
+        [JsonPropertyName("expires_at")]
+        public DateTimeOffset? ExpiresAt { get; init; }
+
+        /// <summary>
+        /// ISO 3166-2 subdivision stored for the entry (for example <c>US-IL</c>, <c>US-NY</c>, <c>CA-QC</c>, or <c>ES-MD</c>). US states with a statutory biometric retention cap shorten <c>expires_at</c>; subdivisions of other countries or non-capped US states are stored without shortening it. Empty string when not recorded.
+        /// </summary>
+        [JsonPropertyName("jurisdiction")]
+        public string? Jurisdiction { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
