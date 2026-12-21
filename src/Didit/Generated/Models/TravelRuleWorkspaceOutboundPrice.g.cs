@@ -10,18 +10,18 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// Own-account outbound quote, or null when a flat Travel Rule quote is unavailable. Does not enable billing.
+    /// Organization quote for one outbound exchange, or null if unavailable. Read the billing status separately. Requesting a quote leaves billing unchanged.
     /// </summary>
     public sealed record TravelRuleWorkspaceOutboundPrice
     {
         /// <summary>
-        /// List unit price as a decimal string.
+        /// Public outbound price as a decimal string, currently <c>0.00</c>.
         /// </summary>
         [JsonPropertyName("list_price")]
         public string? ListPrice { get; init; }
 
         /// <summary>
-        /// Account unit price as a decimal string; null when the account contract does not price this usage.
+        /// Your organization's outbound price as a decimal string. This can be an agreed rate or zero at the public price. The price can be null if unavailable. Billing must be enabled for a workspace to pay the rate.
         /// </summary>
         [JsonPropertyName("effective_price")]
         public string? EffectivePrice { get; init; }

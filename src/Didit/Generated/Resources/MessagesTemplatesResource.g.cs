@@ -23,6 +23,28 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Create a message template
+        /// </summary>
+        /// <remarks>
+        /// One message, written once, with a text per channel (SMS, WhatsApp, email) and language. Name your own <c>{{variables}}</c> (letters, digits and <c>_</c>) and give an example of each in <c>variable_examples</c>: WhatsApp reviews each WhatsApp text with them, so a WhatsApp text cannot be sent until it is approved (see <c>whatsapp.status</c>). Send a message from the template with <c>template_id</c> and <c>variables</c> on <c>POST /v3/messages/</c>.
+        /// <para/>
+        /// Names do not have to be unique: each call creates a new template with its own <c>id</c>. To retry safely, send an <c>Idempotency-Key</c>.
+        /// <para/>
+        /// A scoped API key needs write access to messages.
+        /// <para/>
+        /// <c>POST /v3/messages/templates/</c> (<c>messages.templates.create</c>).
+        /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
+        /// </remarks>
+        /// <param name="parameters">The request parameters.</param>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<MessageTemplate> CreateAsync(CreateMessageTemplateRequest parameters, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.CreateAsync(parameters, requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
         /// Delete a message template
         /// </summary>
         /// <remarks>
@@ -109,6 +131,27 @@ namespace Didit.Resources
         internal MessagesTemplatesRawResource(HttpPipeline pipeline)
         {
             _pipeline = pipeline;
+        }
+
+        /// <summary>
+        /// Create a message template
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="MessagesTemplatesResource.CreateAsync"/>.</remarks>
+        public Task<DiditResponse<MessageTemplate>> CreateAsync(CreateMessageTemplateRequest parameters, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            if (parameters is null)
+            {
+                throw new ArgumentNullException(nameof(parameters));
+            }
+
+            var request = new ApiRequest(HttpMethods.Post, "/v3/messages/templates/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.ApiKey,
+                ApplicationScoped = false,
+            };
+            request.Body = JsonRequestBody.Create(parameters);
+            return _pipeline.SendJsonAsync<MessageTemplate>(request, requestOptions, cancellationToken);
         }
 
         /// <summary>

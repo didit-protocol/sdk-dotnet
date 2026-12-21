@@ -70,6 +70,27 @@ namespace Didit
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<ListsEntriesCreateParamsMetadata> Metadata { get; set; }
 
+        /// <summary>
+        /// Only with a document-capture <c>face_image_source</c> (<c>front_image_camera_front</c> or <c>back_image_camera_front</c>); sent with any other entry, including one taken from a session's liveness face, it is refused with a <c>400</c> (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). How many days the face is kept before Didit removes it from the list. Defaults to 365. Send either <c>expires_in_days</c> or <c>expires_at</c>, not both. The application's biometric retention and the statutory cap of the person's state can shorten it: the entry's <c>expires_at</c> in the response is the date that applies.
+        /// </summary>
+        [JsonPropertyName("expires_in_days")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<long?> ExpiresInDays { get; set; }
+
+        /// <summary>
+        /// Only with a document-capture <c>face_image_source</c> (<c>front_image_camera_front</c> or <c>back_image_camera_front</c>); sent with any other entry, including one taken from a session's liveness face, it is refused with a <c>400</c> (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). When Didit removes the face from the list (ISO 8601, in the future, at most 3650 days ahead), instead of <c>expires_in_days</c>. Shortened the same way.
+        /// </summary>
+        [JsonPropertyName("expires_at")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<DateTimeOffset?> ExpiresAt { get; set; }
+
+        /// <summary>
+        /// Only with a document-capture <c>face_image_source</c> (<c>front_image_camera_front</c> or <c>back_image_camera_front</c>); sent with any other entry, including one taken from a session's liveness face, it is refused with a <c>400</c> (liveness-face entries stay decoupled on operational session deletion and are purged on entry removal, User deletion, or covered US state caps, rather than using these fields). ISO 3166-2 subdivision of the person (for example <c>US-IL</c>; a US state may also be sent as <c>IL</c>). A US state with a statutory retention cap shortens the entry's <c>expires_at</c>. Subdivisions of other countries or non-capped US states are stored without shortening it. A value that is not a subdivision is refused with a <c>400</c>.
+        /// </summary>
+        [JsonPropertyName("jurisdiction")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string> Jurisdiction { get; set; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

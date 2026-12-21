@@ -78,7 +78,7 @@ namespace Didit
         public Optional<string> Address { get; set; }
 
         /// <summary>
-        /// The user's document number, personal number, or tax number. For example, <c>123456789</c>.
+        /// The user's document number, personal number, or tax number. For example, <c>123456789</c>. On a 2024 Vietnamese identity card that reports twelve digits, a nine-digit value does not match.
         /// </summary>
         [JsonPropertyName("identification_number")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -113,7 +113,7 @@ namespace Didit
         public Optional<string> CompanyName { get; set; }
 
         /// <summary>
-        /// ISO 3166-1 alpha-2 code of the country whose company registry the business is registered in. For example, <c>GB</c>. Where company registries operate at state or province level, append the ISO 3166-2 subdivision code as <c>XX-YY</c>: <c>US-CA</c> targets the California registry. Same format as <c>country_code</c> on the <see href="https://docs.didit.me/standalone-apis/kyb-registry-search">KYB Registry Search API</see>. Pre-selects the registry country in Business Verification (KYB) workflows; ignored for KYC workflows.
+        /// ISO 3166-1 alpha-2 code of the country whose company registry the business is registered in. For example, <c>GB</c>. Where company registries operate at state or province level, append the ISO 3166-2 subdivision code as <c>XX-YY</c>: <c>US-CA</c> targets the California registry. Same format as <c>country_code</c> on the <see href="https://docs.didit.me/standalone-apis/kyb-registry-search">KYB Registry Search API</see>. Pre-selects the registry country in Business Verification (KYB) workflows; ignored for KYC workflows. When the KYB workflow's first company registry step does not offer the country (without its state), session creation fails with <c>400</c>, with the message nested under <c>expected_details.registry_country</c>. A KYB workflow without a company registry step skips the check.
         /// </summary>
         [JsonPropertyName("registry_country")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

@@ -260,12 +260,13 @@ namespace Didit.Tests.Webhooks
         }
 
         [Theory]
+        // signedToken, token, expectedRaw
         [InlineData("92", "92.000000000000001", null)]
         [InlineData("9007199254740992", "9007199254740993.0", 9007199254740993L)]
         [InlineData("9223372036854775808", "9223372036854775807.0", long.MaxValue)]
-        public void WalletAlertRejectsAmbiguousScoresOnlyForCanonicalSignatures(string signed, string token, long? expectedRaw)
+        public void WalletAlertRejectsAmbiguousScoresOnlyForCanonicalSignatures(string signedToken, string token, long? expectedRaw)
         {
-            var body = Body("wallet.alert.triggered", "\"risk_score\":" + signed);
+            var body = Body("wallet.alert.triggered", "\"risk_score\":" + signedToken);
             var changed = Body("wallet.alert.triggered", "\"risk_score\":" + token);
             var headers = SignedHeaders(body);
             Assert.Equal(DiditWebhooks.Canonicalize(body), DiditWebhooks.Canonicalize(changed));

@@ -23,10 +23,27 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Download a synthetic fraud-attempt file
+        /// </summary>
+        /// <remarks>
+        /// Download one synthetic fraud-attempt file listed in the sandbox catalog's <c>fraud_attempt_samples</c>: <c>printed-copy.jpg</c> (JPEG), <c>screen-replay.jpg</c> (JPEG) or <c>screen-replay.mp4</c> (MP4). Each file shows the sample Spain identity card printed on paper or displayed on another screen, and carries no real personal data. Authenticate the way you read <c>GET /v1/sandbox/scenarios/</c>: your application's API key or access token, or a sandbox session's <c>Session-Token</c>. A scoped API key needs the Sessions Read permission (Sessions Write includes read). The file is returned as an attachment. It does not decide a session's outcome by itself: create the session with one of the file's <c>scenarios</c>, then capture the file at the document step. Upload the JPEG files as the front of the document or show them on a second screen; play the MP4 on a second screen and capture it with the camera, because the document upload accepts photos only. See [Sandbox &amp; Test Data](/integration/sandbox-testing#fraud-attempt-samples).
+        /// <para/>
+        /// <c>GET /v1/sandbox/fraud-attempts/{file_name}/</c> (<c>sandbox.download_fraud_attempt</c>).
+        /// </remarks>
+        /// <param name="fileName">A <c>file_name</c> from the catalog's <c>fraud_attempt_samples</c>.</param>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<BinaryResponse> DownloadFraudAttemptAsync(string fileName, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.DownloadFraudAttemptAsync(fileName, requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
         /// List sandbox scenarios and Test VASP metadata
         /// </summary>
         /// <remarks>
-        /// Read the sandbox catalog Didit serves for testing. Authenticate with your application's API key or access token; a sandbox session's <c>Session-Token</c> also reads it, narrowed to the scenarios that session's workflow can produce. A scoped API key needs the Sessions Read permission (Sessions Write includes read). Workflow and approved-only limits do not narrow the catalog, which holds no session data, and still apply on every session endpoint. <c>scenarios</c>, <c>magic_values</c>, <c>risk_cases</c>, <c>sample_identity</c> and <c>delivery_conventions</c> describe the mocked session outcomes and the values that trigger them. <c>travel_rule</c> is the Didit Test VASP: its identity, the <c>routes</c> it answers over, and each scenario's own <c>route</c>. Every Test VASP exchange runs in process inside Didit, so <c>TEST_VASP</c> is not a live network or email transport and no real VASP is contacted. Pick a Travel Rule scenario by its beneficiary wallet address or by a beneficiary name of the form <c>Didit Test VASP &lt;suffix&gt;</c>. See [Travel Rule sandbox testing](/transaction-monitoring/travel-rule-sandbox).
+        /// Read the sandbox catalog Didit serves for testing. Authenticate with your application's API key or access token; a sandbox session's <c>Session-Token</c> also reads it, narrowed to the scenarios that session's workflow can produce. A scoped API key needs the Sessions Read permission (Sessions Write includes read). Workflow and approved-only limits do not narrow the catalog, which holds no session data, and still apply on every session endpoint. <c>scenarios</c>, <c>magic_values</c>, <c>risk_cases</c>, <c>sample_identity</c> and <c>delivery_conventions</c> describe the mocked session outcomes and the values that trigger them. <c>fraud_attempt_samples</c> lists synthetic fraud-attempt files for anti-fraud pilots (a printed copy, a screen-replay photo and a short screen-replay recording): download each from its <c>download_path</c> with the same credential and pair it with one of its <c>scenarios</c>. Sandbox simulates the document liveness score, so the scenario (or the <c>SANDBOX_OCR_PRINTED_COPY</c> or <c>SANDBOX_OCR_SCREEN_REPLAY</c> magic value in <c>expected_details.first_name</c>) decides the outcome, not the captured image. <c>travel_rule</c> is the Didit Test VASP: its identity, the <c>routes</c> it answers over, and each scenario's own <c>route</c>. Every Test VASP exchange runs in process inside Didit, so <c>TEST_VASP</c> is not a live network or email transport and no real VASP is contacted. Pick a Travel Rule scenario by its beneficiary wallet address or by a beneficiary name of the form <c>Didit Test VASP &lt;suffix&gt;</c>. See [Travel Rule sandbox testing](/transaction-monitoring/travel-rule-sandbox).
         /// <para/>
         /// <c>GET /v1/sandbox/scenarios/</c> (<c>sandbox.list_scenarios</c>).
         /// </remarks>
@@ -47,6 +64,21 @@ namespace Didit.Resources
         internal SandboxRawResource(HttpPipeline pipeline)
         {
             _pipeline = pipeline;
+        }
+
+        /// <summary>
+        /// Download a synthetic fraud-attempt file
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="SandboxResource.DownloadFraudAttemptAsync"/>.</remarks>
+        public Task<DiditResponse<BinaryResponse>> DownloadFraudAttemptAsync(string fileName, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var request = new ApiRequest(HttpMethods.Get, "/v1/sandbox/fraud-attempts/" + PathParameter.Encode(fileName, "fileName") + "/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.ApiKey,
+                ApplicationScoped = false,
+            };
+            return _pipeline.SendBinaryAsync(request, requestOptions, cancellationToken);
         }
 
         /// <summary>
