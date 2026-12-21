@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.98.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.97.0...v1.98.0) (2026-12-21)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-21 ([87a7285](https://github.com/didit-protocol/sdk-dotnet/commit/87a728577cb8a33900a4ad6d9ac236be93171ac3))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `signatures[].documents[].fields[].role`: can now be null ([87a7285](https://github.com/didit-protocol/sdk-dotnet/commit/87a728577cb8a33900a4ad6d9ac236be93171ac3))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/validate/` response `signatures[].documents[].fields[].role`: can now be null ([87a7285](https://github.com/didit-protocol/sdk-dotnet/commit/87a728577cb8a33900a4ad6d9ac236be93171ac3))
+* **spec:** `POST /v3/session/import-shared/` response `signatures[].documents[].fields[].role`: can now be null ([87a7285](https://github.com/didit-protocol/sdk-dotnet/commit/87a728577cb8a33900a4ad6d9ac236be93171ac3))
+
 ## [1.97.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.96.0...v1.97.0) (2026-12-21)
 
 
