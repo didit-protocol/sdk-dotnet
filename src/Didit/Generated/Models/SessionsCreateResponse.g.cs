@@ -86,6 +86,12 @@ namespace Didit
         [JsonPropertyName("workflow_version")]
         public long? WorkflowVersion { get; init; }
 
+        /// <summary>
+        /// Co-signers of the session, one per signer, each with their own <c>signing_url</c>. Present when the session co-signs a PDF.
+        /// </summary>
+        [JsonPropertyName("signers")]
+        public IReadOnlyList<SignatureSigner>? Signers { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

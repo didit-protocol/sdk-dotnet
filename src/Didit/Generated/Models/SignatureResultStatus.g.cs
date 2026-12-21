@@ -41,6 +41,9 @@ namespace Didit
         /// <summary><c>declined</c></summary>
         public static SignatureResultStatus Declined { get; } = new("declined");
 
+        /// <summary><c>voided</c></summary>
+        public static SignatureResultStatus Voided { get; } = new("voided");
+
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;
 

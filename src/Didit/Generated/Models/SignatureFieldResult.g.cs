@@ -27,10 +27,10 @@ namespace Didit
         public SignatureFieldResultType? Type { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;role&lt;/c&gt; field.
+        /// The signer role that filled the field: a built-in role (<c>verified_person</c>, <c>legal_representative</c>, <c>key_people</c>) or a custom co-signer role key.
         /// </summary>
         [JsonPropertyName("role")]
-        public SignatureFieldResultRole? Role { get; init; }
+        public string? Role { get; init; }
 
         /// <summary>
         /// The &lt;c&gt;label&lt;/c&gt; field.
@@ -75,7 +75,7 @@ namespace Didit
         public bool? Required { get; init; }
 
         /// <summary>
-        /// A string for <c>text</c>, <c>email</c>, <c>full_name</c>, <c>date_signed</c> and <c>data</c>, a boolean for a <c>checkbox</c>, and <c>true</c> for an applied signature or initials. <c>null</c> when empty.
+        /// A string for <c>text</c>, <c>email</c>, <c>full_name</c>, <c>date_signed</c> and <c>data</c>, a boolean for a <c>checkbox</c>, and <c>true</c> for an applied signature or initials. <c>null</c> when empty, a <c>YYYY-MM-DD</c> string for a <c>date</c> field.
         /// </summary>
         [JsonPropertyName("value")]
         public JsonElement? Value { get; init; }
@@ -109,6 +109,12 @@ namespace Didit
         /// </summary>
         [JsonPropertyName("value_unavailable_reason")]
         public SignatureFieldResultValueUnavailableReason? ValueUnavailableReason { get; init; }
+
+        /// <summary>
+        /// For <c>text</c> fields, the value Didit pre-filled when the attempt started (<c>null</c> when nothing pre-filled it).
+        /// </summary>
+        [JsonPropertyName("prefilled_value")]
+        public string? PrefilledValue { get; init; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

@@ -47,6 +47,9 @@ namespace Didit
         /// <summary><c>data</c></summary>
         public static SignatureFieldResultType Data { get; } = new("data");
 
+        /// <summary><c>date</c></summary>
+        public static SignatureFieldResultType Date { get; } = new("date");
+
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;
 

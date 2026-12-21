@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// E-signature input for this session. <c>documents</c> are the documents to sign, for a workflow whose E-signature step takes documents from the session (<c>signature_documents_source</c> <c>session</c> or <c>both</c>): up to 20 documents and 50 MB in total. <c>field_values</c> fills the fields whose <c>prefill</c> is <c>api.&lt;key&gt;</c>, on workflow and session documents alike. Creating a session again for the same <c>workflow_id</c> and <c>vendor_data</c> returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends <c>sign</c>, its documents, fields and values must be identical to the first ones, and anything different returns <c>400</c> with <c>{"sign": "signature_document_changed"}</c>. See [E-signature documents](/sessions-api/create-session#e-signature-documents).
+    /// E-signature input for this session. <c>documents</c> are the documents to sign, for a workflow whose E-signature step takes documents from the session (<c>signature_documents_source</c> <c>session</c> or <c>both</c>): up to 20 documents and 50 MB in total. <c>field_values</c> fills the fields whose <c>prefill</c> is <c>api.&lt;key&gt;</c>, on workflow and session documents alike. Creating a session again for the same <c>workflow_id</c> and <c>vendor_data</c> returns the pending session when it is eligible for reuse (API-created, legacy unknown-origin, or pending remediation or key-person; never one started on the public link; a legacy unknown-origin session only under the conditions of the Idempotency paragraph of Create session, including the 20-day limit); if that call sends <c>sign</c>, its documents, fields and values must be identical to the first ones, and anything different returns <c>400</c> with <c>{"sign": "signature_document_changed"}</c>. For several signers, see [Co-signers](/sessions-api/create-session#co-signers). See [E-signature documents](/sessions-api/create-session#e-signature-documents).
     /// </summary>
     public sealed record SessionsCreateParamsSign
     {
@@ -27,6 +27,34 @@ namespace Didit
         [JsonPropertyName("field_values")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<IReadOnlyDictionary<string, object?>> FieldValues { get; set; }
+
+        /// <summary>
+        /// Several people co-sign the same PDF at the Simple level, each from their own link (<c>signers[].signing_url</c> in the response). For a User Verification workflow with exactly one Simple E-signature step signed by <c>verified_person</c>, or whose step sets <c>signature_signer_mode</c> to <c>multiple</c>. Refused with <c>signature_signers_required</c>, <c>signature_signers_need_one_step</c>, <c>signature_multiple_signers_requires_simple</c>, <c>signature_signers_not_supported</c> (a business session), <c>signature_signer_role_unknown</c> or <c>signature_field_role_unknown</c>. Pricing is unchanged: $0.10 per signed session.
+        /// </summary>
+        [JsonPropertyName("signers")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<IReadOnlyList<SessionSignSigner>> Signers { get; set; }
+
+        /// <summary>
+        /// Overrides the step's <c>signature_send_invite_email</c> for this session. With it, Didit emails the first signer (sequential) or every signer (parallel) when the session is created.
+        /// </summary>
+        [JsonPropertyName("send_email")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<bool> SendEmail { get; set; }
+
+        /// <summary>
+        /// Up to 5 addresses that receive the completed PDF and the evidence, added to the step's <c>signature_completed_bcc</c>.
+        /// </summary>
+        [JsonPropertyName("bcc_completed")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<IReadOnlyList<string>> BccCompleted { get; set; }
+
+        /// <summary>
+        /// The invitation text.
+        /// </summary>
+        [JsonPropertyName("message")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<SessionsCreateParamsSignMessage> Message { get; set; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

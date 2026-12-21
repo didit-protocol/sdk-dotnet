@@ -128,6 +128,9 @@ namespace Didit
         /// <summary>The <c>sessions</c> resource.</summary>
         public SessionsResource Sessions { get; private set; } = null!;
 
+        /// <summary>The <c>signatures</c> resource.</summary>
+        public SignaturesResource Signatures { get; private set; } = null!;
+
         /// <summary>The <c>transactions</c> resource.</summary>
         public TransactionsResource Transactions { get; private set; } = null!;
 
@@ -195,6 +198,7 @@ namespace Didit
             Reports = new ReportsResource(WithRawResponse.Reports);
             Sandbox = new SandboxResource(WithRawResponse.Sandbox);
             Sessions = new SessionsResource(WithRawResponse.Sessions);
+            Signatures = new SignaturesResource(WithRawResponse.Signatures);
             Transactions = new TransactionsResource(WithRawResponse.Transactions);
             TravelRule = new TravelRuleResource(WithRawResponse.TravelRule);
             Users = new UsersResource(WithRawResponse.Users);
@@ -249,6 +253,7 @@ namespace Didit
             Reports = new ReportsRawResource(pipeline);
             Sandbox = new SandboxRawResource(pipeline);
             Sessions = new SessionsRawResource(pipeline);
+            Signatures = new SignaturesRawResource(pipeline);
             Transactions = new TransactionsRawResource(pipeline);
             TravelRule = new TravelRuleRawResource(pipeline);
             Users = new UsersRawResource(pipeline);
@@ -376,6 +381,9 @@ namespace Didit
 
         /// <summary>The <c>sessions</c> resource.</summary>
         public SessionsRawResource Sessions { get; }
+
+        /// <summary>The <c>signatures</c> resource.</summary>
+        public SignaturesRawResource Signatures { get; }
 
         /// <summary>The <c>transactions</c> resource.</summary>
         public TransactionsRawResource Transactions { get; }

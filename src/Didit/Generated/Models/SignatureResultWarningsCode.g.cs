@@ -44,6 +44,9 @@ namespace Didit
         /// <summary><c>SIGNATURE_FIELD_DATA_MISSING</c></summary>
         public static SignatureResultWarningsCode SignatureFieldDataMissing { get; } = new("SIGNATURE_FIELD_DATA_MISSING");
 
+        /// <summary><c>SIGNATURE_VOIDED</c></summary>
+        public static SignatureResultWarningsCode SignatureVoided { get; } = new("SIGNATURE_VOIDED");
+
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;
 

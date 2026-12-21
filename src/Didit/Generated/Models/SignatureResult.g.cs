@@ -176,6 +176,66 @@ namespace Didit
         [JsonPropertyName("place_unavailable_reason")]
         public SignatureResultPlaceUnavailableReason? PlaceUnavailableReason { get; init; }
 
+        /// <summary>
+        /// Co-signing: the signer's role key.
+        /// </summary>
+        [JsonPropertyName("signer_role")]
+        public string? SignerRole { get; init; }
+
+        /// <summary>
+        /// Co-signing: the signer's 1-based place in the order.
+        /// </summary>
+        [JsonPropertyName("signer_order")]
+        public long? SignerOrder { get; init; }
+
+        /// <summary>
+        /// <c>multiple</c> when several people co-sign.
+        /// </summary>
+        [JsonPropertyName("signer_mode")]
+        public SignatureResultSignerMode? SignerMode { get; init; }
+
+        /// <summary>
+        /// Co-signing order (<c>sequential</c> or <c>parallel</c>) when <c>signer_mode</c> is <c>multiple</c>, otherwise <c>null</c>.
+        /// </summary>
+        [JsonPropertyName("signer_order_mode")]
+        public SignatureResultSignerOrderMode? SignerOrderMode { get; init; }
+
+        /// <summary>
+        /// Every co-signer of the step in signing order. Empty for single-signer steps.
+        /// </summary>
+        [JsonPropertyName("signers")]
+        public IReadOnlyList<SignatureResultSigners>? Signers { get; init; }
+
+        /// <summary>
+        /// <c>true</c> when every other signer has signed.
+        /// </summary>
+        [JsonPropertyName("is_final_signer")]
+        public bool? IsFinalSigner { get; init; }
+
+        /// <summary>
+        /// The &lt;c&gt;all_signers_completed&lt;/c&gt; field.
+        /// </summary>
+        [JsonPropertyName("all_signers_completed")]
+        public bool? AllSignersCompleted { get; init; }
+
+        /// <summary>
+        /// The signature that completed the request.
+        /// </summary>
+        [JsonPropertyName("final_signature_id")]
+        public string? FinalSignatureId { get; init; }
+
+        /// <summary>
+        /// The &lt;c&gt;voided_at&lt;/c&gt; field.
+        /// </summary>
+        [JsonPropertyName("voided_at")]
+        public DateTimeOffset? VoidedAt { get; init; }
+
+        /// <summary>
+        /// A team member's email, or <c>api</c>.
+        /// </summary>
+        [JsonPropertyName("voided_by")]
+        public string? VoidedBy { get; init; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

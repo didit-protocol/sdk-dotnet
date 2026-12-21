@@ -34,7 +34,7 @@ namespace Didit
         public required string ContentBase64 { get; set; }
 
         /// <summary>
-        /// Optional fields to place on this document, up to 200. Pages and positions refer to the PDF, or to the converted PDF for a Word file. Without fields, the signer reads the document and agrees to it.
+        /// Optional fields to place on this document, up to 100. Pages and positions refer to the PDF, or to the converted PDF for a Word file. Without fields, the signer reads the document and agrees to it.
         /// </summary>
         [JsonPropertyName("fields")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
