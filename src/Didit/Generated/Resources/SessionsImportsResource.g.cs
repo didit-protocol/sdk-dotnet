@@ -422,6 +422,14 @@ namespace Didit.Resources
                 {
                     form.Add("lawful_basis_confirmed", parameters.LawfulBasisConfirmed.Value);
                 }
+                if (parameters.SkipSelfies.IsSet)
+                {
+                    form.Add("skip_selfies", parameters.SkipSelfies.Value);
+                }
+                if (parameters.BiometricAttestationVersion.IsSet)
+                {
+                    form.Add("biometric_attestation_version", parameters.BiometricAttestationVersion.Value);
+                }
                 if (parameters.File.IsSet)
                 {
                     form.Add("file", parameters.File.Value);
@@ -616,6 +624,18 @@ namespace Didit.Resources
                 if (parameters.File.IsSet)
                 {
                     form.Add("file", parameters.File.Value);
+                }
+                if (parameters.LawfulBasisConfirmed.IsSet)
+                {
+                    form.Add("lawful_basis_confirmed", parameters.LawfulBasisConfirmed.Value);
+                }
+                if (parameters.SkipSelfies.IsSet)
+                {
+                    form.Add("skip_selfies", parameters.SkipSelfies.Value);
+                }
+                if (parameters.BiometricAttestationVersion.IsSet)
+                {
+                    form.Add("biometric_attestation_version", parameters.BiometricAttestationVersion.Value);
                 }
                 request.Body = form;
             }
