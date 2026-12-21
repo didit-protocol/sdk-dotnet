@@ -93,7 +93,7 @@ namespace Didit
         public SignatureFieldResultValueSource? ValueSource { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;filled_at&lt;/c&gt; field.
+        /// When the field got its value. <c>null</c> while it is empty, and again for a <c>date_signed</c> field after an Advanced (AES) signing failed and went back to review, until the signer confirms a new code.
         /// </summary>
         [JsonPropertyName("filled_at")]
         public DateTimeOffset? FilledAt { get; init; }

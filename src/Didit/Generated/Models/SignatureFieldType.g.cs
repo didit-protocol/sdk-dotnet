@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// What the field holds. The signer applies their adopted <c>signature</c> and <c>initials</c>, types <c>text</c>, ticks a <c>checkbox</c>, and types an <c>email</c> when the session has no verified email. Didit fills <c>full_name</c> (the verified name), <c>date_signed</c> (the date of signing, in the signer's time zone), <c>data</c> (from <c>prefill</c>) and a verified <c>email</c>, and shows them read-only. There is no date picker type: use <c>text</c>.
+    /// What the field holds. The signer applies their adopted <c>signature</c> and <c>initials</c>, types <c>text</c>, ticks a <c>checkbox</c>, and types an <c>email</c> when the session has no verified email. Didit fills <c>full_name</c> (the verified name), <c>date_signed</c> (the date of signing, in the signer's time zone), <c>data</c> (from <c>prefill</c>) and a verified <c>email</c>, and shows them read-only. There is no date picker type: use <c>text</c>. After an Advanced (AES) signing fails and goes back to review, the <c>date_signed</c> fields are cleared (<c>value</c> and <c>filled_at</c> are <c>null</c>) and Didit fills them again when the signer confirms the new code.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SignatureFieldType.EnumJsonConverter))]
