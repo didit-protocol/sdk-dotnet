@@ -1041,11 +1041,31 @@ namespace Didit.Tests.Generated
         }
 
         [Fact]
+        public async Task Sessions_Signatures_Resend()
+        {
+            var handler = new MockHttpHandler();
+            // Response body from the spec's schema.
+            handler.Enqueue(200, "{\"signatures\": [{\"id\": \"sample\", \"node_id\": \"sample\", \"status\": \"intro\", \"verdict\": \"Not Finished\", \"level\": \"simple\", \"format\": \"pdf\", \"profile\": \"sample\", \"signer\": {\"name\": \"sample\", \"capacity\": \"self\", \"company\": \"sample\", \"role\": \"sample\", \"roles\": [], \"identity_session_id\": \"sample\", \"name_source\": \"verified_id\"}, \"identity_used\": {\"session_id\": \"sample\", \"kyc_id\": \"sample\", \"verified\": true, \"expected_name\": \"sample\"}, \"certificate\": {\"issuer\": \"sample\", \"issued_to\": \"sample\", \"serial\": \"sample\", \"valid_from\": \"2026-01-02T03:04:05Z\", \"valid_until\": \"2026-01-02T03:04:05Z\"}, \"confirmation\": {\"sent_by\": \"didit\", \"channel\": \"email\", \"destination\": \"sample\", \"confirmed_at\": \"2026-01-02T03:04:05Z\", \"attempts\": 1}, \"timestamp\": {\"time\": \"2026-01-02T03:04:05Z\", \"qualified\": true, \"valid\": true}, \"documents\": [{}], \"adopted_signature\": {\"method\": \"typed\", \"font\": \"sample\", \"adopted_at\": \"2026-01-02T03:04:05Z\"}, \"electronic_signature_consent_at\": \"2026-01-02T03:04:05Z\", \"evidence_file\": \"sample\", \"warnings\": [{}], \"validation\": {\"valid\": true, \"reason\": \"sample\", \"detail\": \"sample\", \"checked_at\": \"2026-01-02T03:04:05Z\", \"documents\": [], \"profile\": \"sample\"}, \"declined_at\": \"2026-01-02T03:04:05Z\", \"declined_action\": \"DECLINE\", \"signed_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T03:04:05Z\", \"email_sent_at\": \"2026-01-02T03:04:05Z\", \"email_unavailable_reason\": \"sample\", \"ip_address\": \"sample\", \"place\": \"sample\", \"place_unavailable_reason\": \"not_collected\", \"signer_role\": \"sample\", \"signer_order\": 1, \"signer_mode\": \"single\", \"signer_order_mode\": \"sequential\", \"signers\": [{}], \"is_final_signer\": true, \"all_signers_completed\": true, \"final_signature_id\": \"sample\", \"voided_at\": \"2026-01-02T03:04:05Z\", \"voided_by\": \"sample\"}]}");
+            using var client = TestClients.Create(handler);
+            var result = await client.Sessions.Signatures.ResendAsync("sessionId-1", "nodeId-1", "signerId-1");
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("POST", request.Method);
+            Assert.Equal("verification.didit.me", request.Uri.Host);
+            Assert.Equal("/v3/session/sessionId-1/signatures/nodeId-1/signers/signerId-1/resend/", request.Path);
+            Assert.Equal("", request.Query);
+            Assert.Equal(TestClients.ApiKey, request.Header("x-api-key"));
+            Assert.Null(request.Header("Authorization"));
+            Assert.Empty(request.Body);
+            Assert.NotNull(result);
+        }
+
+        [Fact]
         public async Task Sessions_Signatures_Validate()
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's schema.
-            handler.Enqueue(200, "{\"signatures\": [{\"id\": \"sample\", \"node_id\": \"sample\", \"status\": \"intro\", \"verdict\": \"Not Finished\", \"level\": \"simple\", \"format\": \"pdf\", \"profile\": \"sample\", \"signer\": {\"name\": \"sample\", \"capacity\": \"self\", \"company\": \"sample\", \"role\": \"sample\", \"roles\": [], \"identity_session_id\": \"sample\"}, \"identity_used\": {\"session_id\": \"sample\", \"kyc_id\": \"sample\", \"verified\": true, \"expected_name\": \"sample\"}, \"certificate\": {\"issuer\": \"sample\", \"issued_to\": \"sample\", \"serial\": \"sample\", \"valid_from\": \"2026-01-02T03:04:05Z\", \"valid_until\": \"2026-01-02T03:04:05Z\"}, \"confirmation\": {\"sent_by\": \"didit\", \"channel\": \"email\", \"destination\": \"sample\", \"confirmed_at\": \"2026-01-02T03:04:05Z\", \"attempts\": 1}, \"timestamp\": {\"time\": \"2026-01-02T03:04:05Z\", \"qualified\": true, \"valid\": true}, \"documents\": [{}], \"adopted_signature\": {\"method\": \"typed\", \"font\": \"sample\", \"adopted_at\": \"2026-01-02T03:04:05Z\"}, \"electronic_signature_consent_at\": \"2026-01-02T03:04:05Z\", \"evidence_file\": \"sample\", \"warnings\": [{}], \"validation\": {\"valid\": true, \"reason\": \"sample\", \"detail\": \"sample\", \"checked_at\": \"2026-01-02T03:04:05Z\", \"documents\": [], \"profile\": \"sample\"}, \"declined_at\": \"2026-01-02T03:04:05Z\", \"declined_action\": \"DECLINE\", \"signed_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T03:04:05Z\", \"email_sent_at\": \"2026-01-02T03:04:05Z\", \"email_unavailable_reason\": \"sample\", \"ip_address\": \"sample\", \"place\": \"sample\", \"place_unavailable_reason\": \"not_collected\"}]}");
+            handler.Enqueue(200, "{\"signatures\": [{\"id\": \"sample\", \"node_id\": \"sample\", \"status\": \"intro\", \"verdict\": \"Not Finished\", \"level\": \"simple\", \"format\": \"pdf\", \"profile\": \"sample\", \"signer\": {\"name\": \"sample\", \"capacity\": \"self\", \"company\": \"sample\", \"role\": \"sample\", \"roles\": [], \"identity_session_id\": \"sample\", \"name_source\": \"verified_id\"}, \"identity_used\": {\"session_id\": \"sample\", \"kyc_id\": \"sample\", \"verified\": true, \"expected_name\": \"sample\"}, \"certificate\": {\"issuer\": \"sample\", \"issued_to\": \"sample\", \"serial\": \"sample\", \"valid_from\": \"2026-01-02T03:04:05Z\", \"valid_until\": \"2026-01-02T03:04:05Z\"}, \"confirmation\": {\"sent_by\": \"didit\", \"channel\": \"email\", \"destination\": \"sample\", \"confirmed_at\": \"2026-01-02T03:04:05Z\", \"attempts\": 1}, \"timestamp\": {\"time\": \"2026-01-02T03:04:05Z\", \"qualified\": true, \"valid\": true}, \"documents\": [{}], \"adopted_signature\": {\"method\": \"typed\", \"font\": \"sample\", \"adopted_at\": \"2026-01-02T03:04:05Z\"}, \"electronic_signature_consent_at\": \"2026-01-02T03:04:05Z\", \"evidence_file\": \"sample\", \"warnings\": [{}], \"validation\": {\"valid\": true, \"reason\": \"sample\", \"detail\": \"sample\", \"checked_at\": \"2026-01-02T03:04:05Z\", \"documents\": [], \"profile\": \"sample\"}, \"declined_at\": \"2026-01-02T03:04:05Z\", \"declined_action\": \"DECLINE\", \"signed_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T03:04:05Z\", \"email_sent_at\": \"2026-01-02T03:04:05Z\", \"email_unavailable_reason\": \"sample\", \"ip_address\": \"sample\", \"place\": \"sample\", \"place_unavailable_reason\": \"not_collected\", \"signer_role\": \"sample\", \"signer_order\": 1, \"signer_mode\": \"single\", \"signer_order_mode\": \"sequential\", \"signers\": [{}], \"is_final_signer\": true, \"all_signers_completed\": true, \"final_signature_id\": \"sample\", \"voided_at\": \"2026-01-02T03:04:05Z\", \"voided_by\": \"sample\"}]}");
             using var client = TestClients.Create(handler);
             var result = await client.Sessions.Signatures.ValidateAsync("sessionId-1", "nodeId-1", new SessionsSignaturesValidateParams { SignatureId = "11111111-2222-3333-4444-555555555555" });
 
@@ -1058,6 +1078,26 @@ namespace Didit.Tests.Generated
             Assert.Null(request.Header("Authorization"));
             Assert.StartsWith("application/json", request.ContentType);
             JsonAssert.Equivalent("{\"signature_id\": \"11111111-2222-3333-4444-555555555555\"}", request.BodyText);
+            Assert.NotNull(result);
+        }
+
+        [Fact]
+        public async Task Sessions_Signatures_Void()
+        {
+            var handler = new MockHttpHandler();
+            // Response body from the spec's schema.
+            handler.Enqueue(200, "{\"signatures\": [{\"id\": \"sample\", \"node_id\": \"sample\", \"status\": \"intro\", \"verdict\": \"Not Finished\", \"level\": \"simple\", \"format\": \"pdf\", \"profile\": \"sample\", \"signer\": {\"name\": \"sample\", \"capacity\": \"self\", \"company\": \"sample\", \"role\": \"sample\", \"roles\": [], \"identity_session_id\": \"sample\", \"name_source\": \"verified_id\"}, \"identity_used\": {\"session_id\": \"sample\", \"kyc_id\": \"sample\", \"verified\": true, \"expected_name\": \"sample\"}, \"certificate\": {\"issuer\": \"sample\", \"issued_to\": \"sample\", \"serial\": \"sample\", \"valid_from\": \"2026-01-02T03:04:05Z\", \"valid_until\": \"2026-01-02T03:04:05Z\"}, \"confirmation\": {\"sent_by\": \"didit\", \"channel\": \"email\", \"destination\": \"sample\", \"confirmed_at\": \"2026-01-02T03:04:05Z\", \"attempts\": 1}, \"timestamp\": {\"time\": \"2026-01-02T03:04:05Z\", \"qualified\": true, \"valid\": true}, \"documents\": [{}], \"adopted_signature\": {\"method\": \"typed\", \"font\": \"sample\", \"adopted_at\": \"2026-01-02T03:04:05Z\"}, \"electronic_signature_consent_at\": \"2026-01-02T03:04:05Z\", \"evidence_file\": \"sample\", \"warnings\": [{}], \"validation\": {\"valid\": true, \"reason\": \"sample\", \"detail\": \"sample\", \"checked_at\": \"2026-01-02T03:04:05Z\", \"documents\": [], \"profile\": \"sample\"}, \"declined_at\": \"2026-01-02T03:04:05Z\", \"declined_action\": \"DECLINE\", \"signed_at\": \"2026-01-02T03:04:05Z\", \"expires_at\": \"2026-01-02T03:04:05Z\", \"email_sent_at\": \"2026-01-02T03:04:05Z\", \"email_unavailable_reason\": \"sample\", \"ip_address\": \"sample\", \"place\": \"sample\", \"place_unavailable_reason\": \"not_collected\", \"signer_role\": \"sample\", \"signer_order\": 1, \"signer_mode\": \"single\", \"signer_order_mode\": \"sequential\", \"signers\": [{}], \"is_final_signer\": true, \"all_signers_completed\": true, \"final_signature_id\": \"sample\", \"voided_at\": \"2026-01-02T03:04:05Z\", \"voided_by\": \"sample\"}]}");
+            using var client = TestClients.Create(handler);
+            var result = await client.Sessions.Signatures.VoidAsync("sessionId-1", "nodeId-1");
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("POST", request.Method);
+            Assert.Equal("verification.didit.me", request.Uri.Host);
+            Assert.Equal("/v3/session/sessionId-1/signatures/nodeId-1/void/", request.Path);
+            Assert.Equal("", request.Query);
+            Assert.Equal(TestClients.ApiKey, request.Header("x-api-key"));
+            Assert.Null(request.Header("Authorization"));
+            Assert.Empty(request.Body);
             Assert.NotNull(result);
         }
 

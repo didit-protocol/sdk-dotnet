@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// A field to place on a session document: which signer fills it, how, and where. Give either a position (<c>page</c>, <c>x</c>, <c>y</c>, <c>width</c> and <c>height</c>) or an <c>anchor</c>. Positions are fractions of the page as it's displayed, from its top-left corner, rounded to 4 decimals, and the field must fit inside the page. A document takes up to 200 fields and one signer up to 500, and every role with fields on a document needs a <c>signature</c> or <c>initials</c> field there. See [Fields on the document](/core-technology/electronic-signature/overview#fields-on-the-document).
+    /// A field to place on a session document: which signer fills it, how, and where. Give either a position (<c>page</c>, <c>x</c>, <c>y</c>, <c>width</c> and <c>height</c>) or an <c>anchor</c>. Positions are fractions of the page as it's displayed, from its top-left corner, rounded to 4 decimals, and the field must fit inside the page. A document takes up to 100 fields and one signer up to 500, and every role with fields on a document needs a <c>signature</c> or <c>initials</c> field there. See [Fields on the document](/core-technology/electronic-signature/overview#fields-on-the-document).
     /// </summary>
     public sealed record SignatureField
     {
@@ -21,17 +21,17 @@ namespace Didit
         public required string Key { get; set; }
 
         /// <summary>
-        /// What the field holds. The signer applies their adopted <c>signature</c> and <c>initials</c>, types <c>text</c>, ticks a <c>checkbox</c>, and types an <c>email</c> when the session has no verified email. Didit fills <c>full_name</c> (the verified name), <c>date_signed</c> (the date of signing, in the signer's time zone), <c>data</c> (from <c>prefill</c>) and a verified <c>email</c>, and shows them read-only. There is no date picker type: use <c>text</c>. After an Advanced (AES) signing fails and goes back to review, the <c>date_signed</c> fields are cleared (<c>value</c> and <c>filled_at</c> are <c>null</c>) and Didit fills them again when the signer confirms the new code.
+        /// What the field holds. The signer applies their adopted <c>signature</c> and <c>initials</c>, types <c>text</c>, picks a <c>date</c>, ticks a <c>checkbox</c>, and types an <c>email</c> when the session has no verified email. Didit fills <c>full_name</c> (the verified name), <c>date_signed</c> (the date of signing, in the signer's time zone), <c>data</c> (from <c>prefill</c>) and a verified <c>email</c>, and shows them read-only. After an Advanced (AES) signing fails and goes back to review, the <c>date_signed</c> fields are cleared (<c>value</c> and <c>filled_at</c> are <c>null</c>) and Didit fills them again when the signer confirms the new code.
         /// </summary>
         [JsonPropertyName("type")]
         public required SignatureFieldType Type { get; set; }
 
         /// <summary>
-        /// Who fills the field, with the <c>signature_signer</c> values. A step fills and stamps only the fields of its own signer. Defaults to the step's signer.
+        /// Who fills this field: a built-in role (<c>verified_person</c>, <c>legal_representative</c>, <c>key_people</c>) or a custom co-signer role key (<c>^[a-z][a-z0-9_]{0,31}$</c>). Defaults to the step's signer.
         /// </summary>
         [JsonPropertyName("role")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public Optional<SignatureFieldRole> Role { get; set; }
+        public Optional<string?> Role { get; set; }
 
         /// <summary>
         /// Page number, from 1 to the document's page count. For a Word document, a page of the converted PDF.
@@ -55,14 +55,14 @@ namespace Didit
         public Optional<double> Y { get; set; }
 
         /// <summary>
-        /// Width, as a fraction of the page width. A signature is at least <c>0.12</c> wide.
+        /// Width, as a fraction of the page width. At least <c>0.005</c>.
         /// </summary>
         [JsonPropertyName("width")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<double> Width { get; set; }
 
         /// <summary>
-        /// Height, as a fraction of the page height. A signature is at least <c>0.035</c> high.
+        /// Height, as a fraction of the page height. At least <c>0.005</c>.
         /// </summary>
         [JsonPropertyName("height")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -97,21 +97,21 @@ namespace Didit
         public Optional<string?> Placeholder { get; set; }
 
         /// <summary>
-        /// Rules for a <c>text</c> field's value. The console preview, the signing flow and the API apply the same rules.
+        /// Rules for a <c>text</c> field's value. The console preview, the signing flow and the API apply the same rules. For <c>date</c> fields, validates <c>date_format</c>, <c>min</c>, and <c>max</c>.
         /// </summary>
         [JsonPropertyName("validation")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<SignatureFieldValidation?> Validation { get; set; }
 
         /// <summary>
-        /// Where the value comes from: <c>identity.full_name</c>, <c>identity.first_name</c>, <c>identity.last_name</c>, <c>identity.date_of_birth</c> (<c>DD/MM/YYYY</c>), <c>identity.nationality</c>, <c>identity.document_number</c>, <c>identity.document_type</c>, <c>identity.issuing_country</c>, <c>identity.address</c>, <c>contact.email</c>, <c>contact.phone</c>, <c>company.name</c>, <c>company.registration_number</c>, <c>company.address</c>, <c>company.country</c> (KYB), <c>session.vendor_data</c>, <c>metadata.&lt;key&gt;</c> (a key of the session's <c>metadata</c>) or <c>api.&lt;key&gt;</c> (a key of <c>sign.field_values</c>). Required for <c>data</c>. <c>full_name</c> always uses <c>identity.full_name</c> and <c>email</c> uses <c>contact.email</c>. The values of <c>data</c>, <c>full_name</c> and verified <c>email</c> fields are fixed when the signer starts signing.
+        /// Where the value comes from: <c>identity.full_name</c>, <c>identity.first_name</c>, <c>identity.last_name</c>, <c>identity.date_of_birth</c> (<c>DD/MM/YYYY</c>), <c>identity.nationality</c>, <c>identity.document_number</c>, <c>identity.document_type</c>, <c>identity.issuing_country</c>, <c>identity.address</c>, <c>contact.email</c>, <c>contact.phone</c>, <c>company.name</c>, <c>company.registration_number</c>, <c>company.address</c>, <c>company.country</c> (KYB), <c>session.vendor_data</c>, <c>metadata.&lt;key&gt;</c> (a key of the session's <c>metadata</c>) or <c>api.&lt;key&gt;</c> (a key of <c>sign.field_values</c>). Required for <c>data</c>. <c>full_name</c> always uses <c>identity.full_name</c> and <c>email</c> uses <c>contact.email</c>. The values of <c>data</c>, <c>full_name</c> and verified <c>email</c> fields are fixed when the signer starts signing. A <c>text</c> field takes <c>session.vendor_data</c>, <c>metadata.&lt;key&gt;</c> or <c>api.&lt;key&gt;</c>.
         /// </summary>
         [JsonPropertyName("prefill")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<string?> Prefill { get; set; }
 
         /// <summary>
-        /// <c>text</c> and <c>email</c> only: the signer can change a pre-filled value.
+        /// <c>text</c> fields only: lets the signer edit a pre-filled value. Default <c>false</c>.
         /// </summary>
         [JsonPropertyName("editable_when_prefilled")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -130,6 +130,13 @@ namespace Didit
         [JsonPropertyName("date_format")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<SignatureFieldDateFormat> DateFormat { get; set; }
+
+        /// <summary>
+        /// <c>text</c> only: the value the field starts with when its <c>prefill</c> source has none.
+        /// </summary>
+        [JsonPropertyName("default_value")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string?> DefaultValue { get; set; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

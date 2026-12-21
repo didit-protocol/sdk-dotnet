@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// Rules for a <c>text</c> field's value. The console preview, the signing flow and the API apply the same rules.
+    /// Rules for a <c>text</c> field's value. The console preview, the signing flow and the API apply the same rules. For <c>date</c> fields, validates <c>date_format</c>, <c>min</c>, and <c>max</c>.
     /// </summary>
     public sealed record SignatureFieldValidation
     {
@@ -48,6 +48,27 @@ namespace Didit
         [JsonPropertyName("message")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<string?> Message { get; set; }
+
+        /// <summary>
+        /// For <c>date</c> fields, the display and entry format.
+        /// </summary>
+        [JsonPropertyName("date_format")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<SignatureFieldValidationDateFormat?> DateFormat { get; set; }
+
+        /// <summary>
+        /// For <c>date</c> fields, the earliest allowed date (<c>YYYY-MM-DD</c>).
+        /// </summary>
+        [JsonPropertyName("min")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string?> Min { get; set; }
+
+        /// <summary>
+        /// For <c>date</c> fields, the latest allowed date (<c>YYYY-MM-DD</c>).
+        /// </summary>
+        [JsonPropertyName("max")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string?> Max { get; set; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

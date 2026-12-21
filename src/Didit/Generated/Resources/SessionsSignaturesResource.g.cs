@@ -84,6 +84,28 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Resend a signer's invitation
+        /// </summary>
+        /// <remarks>
+        /// Email a pending co-signer their signing link again. Allowed once every 60 seconds per signer.
+        /// <para/>
+        /// Your custom-access API key needs Sessions write. Errors: <c>404</c> <c>signature_signer_not_found</c>; <c>409</c> <c>signature_already_signed</c>, <c>signature_waiting_previous_signer</c>, <c>signature_declined_by_signer</c>, <c>signature_signer_email_missing</c> or <c>signature_state_conflict</c>; <c>410</c> <c>signature_voided</c> or <c>signature_link_expired</c>; <c>429</c> <c>signature_resend_too_soon</c> with <c>resend_after</c>; <c>503</c> <c>signature_email_delivery_failed</c>.
+        /// <para/>
+        /// <c>POST /v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/</c> (<c>sessions.signatures.resend</c>).
+        /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
+        /// </remarks>
+        /// <param name="sessionId">The User Verification (KYC) or Business Verification (KYB) session.</param>
+        /// <param name="nodeId">The E-signature step: <c>node_id</c> of the item in <c>signatures[]</c>.</param>
+        /// <param name="signerId">The signer: <c>id</c> of the item in <c>signers[]</c> or <c>signatures[]</c>.</param>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<SessionsSignaturesResendResponse> ResendAsync(string sessionId, string nodeId, string signerId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.ResendAsync(sessionId, nodeId, signerId, requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
         /// Validate signatures again
         /// </summary>
         /// <remarks>
@@ -102,6 +124,27 @@ namespace Didit.Resources
         public async Task<SessionsSignaturesValidateResponse> ValidateAsync(string sessionId, string nodeId, SessionsSignaturesValidateParams? parameters = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
             var response = await _raw.ValidateAsync(sessionId, nodeId, parameters, requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
+        /// Void a signing request
+        /// </summary>
+        /// <remarks>
+        /// Cancel a co-signing request before every signer has signed. Every signer of the step who has not signed becomes <c>voided</c> with the verdict <c>Declined</c>, Didit records the <c>SIGNATURE_VOIDED</c> warning, and a session that is still undecided is declined. A signer's link then answers <c>410</c> with <c>signature_voided</c>. Repeating the call returns the voided step again.
+        /// <para/>
+        /// Your custom-access API key needs Sessions write (and Decisions write). Returns <c>409</c> with <c>signature_already_completed</c> once every signer has signed, and <c>409</c> with <c>signature_state_conflict</c> while a signer is signing.
+        /// <para/>
+        /// <c>POST /v3/session/{sessionId}/signatures/{nodeId}/void/</c> (<c>sessions.signatures.void</c>).
+        /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
+        /// </remarks>
+        /// <param name="sessionId">The User Verification (KYC) or Business Verification (KYB) session.</param>
+        /// <param name="nodeId">The E-signature step: <c>node_id</c> of the item in <c>signatures[]</c>.</param>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<SessionsSignaturesVoidResponse> VoidAsync(string sessionId, string nodeId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.VoidAsync(sessionId, nodeId, requestOptions, cancellationToken).ConfigureAwait(false);
             return response.Data;
         }
     }
@@ -163,6 +206,21 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Resend a signer's invitation
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="SessionsSignaturesResource.ResendAsync"/>.</remarks>
+        public Task<DiditResponse<SessionsSignaturesResendResponse>> ResendAsync(string sessionId, string nodeId, string signerId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var request = new ApiRequest(HttpMethods.Post, "/v3/session/" + PathParameter.Encode(sessionId, "sessionId") + "/signatures/" + PathParameter.Encode(nodeId, "nodeId") + "/signers/" + PathParameter.Encode(signerId, "signerId") + "/resend/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.ApiKey,
+                ApplicationScoped = false,
+            };
+            return _pipeline.SendJsonAsync<SessionsSignaturesResendResponse>(request, requestOptions, cancellationToken);
+        }
+
+        /// <summary>
         /// Validate signatures again
         /// </summary>
         /// <remarks>Raw-response variant of <see cref="SessionsSignaturesResource.ValidateAsync"/>.</remarks>
@@ -179,6 +237,21 @@ namespace Didit.Resources
                 request.Body = JsonRequestBody.Create(parameters);
             }
             return _pipeline.SendJsonAsync<SessionsSignaturesValidateResponse>(request, requestOptions, cancellationToken);
+        }
+
+        /// <summary>
+        /// Void a signing request
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="SessionsSignaturesResource.VoidAsync"/>.</remarks>
+        public Task<DiditResponse<SessionsSignaturesVoidResponse>> VoidAsync(string sessionId, string nodeId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var request = new ApiRequest(HttpMethods.Post, "/v3/session/" + PathParameter.Encode(sessionId, "sessionId") + "/signatures/" + PathParameter.Encode(nodeId, "nodeId") + "/void/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.ApiKey,
+                ApplicationScoped = false,
+            };
+            return _pipeline.SendJsonAsync<SessionsSignaturesVoidResponse>(request, requestOptions, cancellationToken);
         }
     }
 }
