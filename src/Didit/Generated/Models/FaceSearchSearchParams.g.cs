@@ -55,6 +55,20 @@ namespace Didit
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<object?> Metadata { get; set; }
 
+        /// <summary>
+        /// Optional. The processing basis of this request, recorded on the saved session. Unknown keys return <c>400</c>. How long the biometric data is kept is set by the application's retention settings and by the statutory limit of a covered state, never by the request. Recorded only when <c>save_api_request=true</c>, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+        /// </summary>
+        [JsonPropertyName("processing")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<FaceSearchSearchParamsProcessing> Processing { get; set; }
+
+        /// <summary>
+        /// Optional. Explicit biometric consent you already collected from the person, recorded on the saved session as <c>status: "given"</c> with trigger <c>customer_collected</c>. See [Biometric consent](/getting-started/biometric-consent). Recorded only when <c>save_api_request=true</c>, because that is when the request is saved as a session. In multipart requests, send it as a JSON-encoded string field.
+        /// </summary>
+        [JsonPropertyName("biometric_consent")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<FaceSearchSearchParamsBiometricConsent> BiometricConsent { get; set; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

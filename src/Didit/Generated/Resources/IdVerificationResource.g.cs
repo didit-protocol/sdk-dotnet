@@ -142,6 +142,14 @@ namespace Didit.Resources
             {
                 form.AddAny("metadata", parameters.Metadata.Value);
             }
+            if (parameters.Processing.IsSet)
+            {
+                form.AddJson("processing", parameters.Processing.Value);
+            }
+            if (parameters.BiometricConsent.IsSet)
+            {
+                form.AddJson("biometric_consent", parameters.BiometricConsent.Value);
+            }
             request.Body = form;
             return _pipeline.SendJsonAsync<IdVerificationVerifyResponse>(request, requestOptions, cancellationToken);
         }
