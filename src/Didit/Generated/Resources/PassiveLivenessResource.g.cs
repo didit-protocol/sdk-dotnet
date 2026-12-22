@@ -42,7 +42,7 @@ namespace Didit.Resources
         /// <para/>
         /// Session persistence and face enrollment (<c>save_api_request</c>, default <c>true</c>). When <c>true</c>, the call is persisted as an API-type session (Business Console, <c>GET /v3/session/{sessionId}/decision/</c> via the returned <c>request_id</c>, <c>status.updated</c> webhook), the reference image and face crop are stored, and the detected face is enrolled into your face search index so later Face Search calls and duplicate checks can match it. When <c>false</c>, the call is one-shot: nothing is stored and the face is not enrolled (blocklist/duplicate screening still runs).
         /// <para/>
-        /// Sandbox. Sandbox API keys skip all processing and billing: after request validation (malformed input still returns <c>400</c>), the endpoint returns a static <c>Approved</c> mock payload, no session is persisted, and no credits are consumed.
+        /// Sandbox. With <c>save_api_request</c> set to <c>true</c> (default), use <c>request_id</c> in <c>GET /v3/session/{request_id}/decision/</c>. Didit sends <c>status.updated</c> to configured sandbox endpoints. With <c>false</c>, there is no session, decision lookup or webhook. Sandbox API keys skip all processing and billing: after request validation (malformed input still returns <c>400</c>), the endpoint returns a static <c>Approved</c> mock payload and no credits are consumed.
         /// <para/>
         /// Authentication. Send your application's API key in the <c>x-api-key</c> header. Missing or invalid credentials return <c>403</c> (<c>{"detail": "You do not have permission to perform this action."}</c>) — this API never returns <c>401</c>.
         /// <para/>

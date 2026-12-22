@@ -428,7 +428,7 @@ namespace Didit.Resources
         /// <para/>
         /// A one-time connection has no consent to renew: it answers <c>409 one_time_connection</c>, and a new link reads the bank again.
         /// <para/>
-        /// Until the consent has 30 days left or fewer it answers <c>409 renewal_not_needed</c>; after <c>consent.renewable_until</c> it answers <c>409 renewal_window_expired</c> and the person connects again.
+        /// If the connection is <c>renewal_required</c>, you can renew immediately even with more than 30 days left. An active connection returns <c>409 renewal_not_needed</c> while more than 30 days remain. After <c>consent.renewable_until</c> it answers <c>409 renewal_window_expired</c> and the person connects again.
         /// <para/>
         /// Needs an API key with write access to Bank data, because this operation changes something: a full-access key has it, and a scoped key needs <c>bank-data</c> write in its scopes. Otherwise the call answers <c>403 bank_data_access_denied</c>.
         /// <para/>
