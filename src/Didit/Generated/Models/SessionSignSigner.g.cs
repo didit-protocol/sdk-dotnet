@@ -21,10 +21,11 @@ namespace Didit
         public required string Role { get; set; }
 
         /// <summary>
-        /// The name Didit shows for the signer. The evidence says the sender gave it and Didit did not verify it; the signer can type a different one.
+        /// The name Didit shows for the signer, 2 to 200 characters. The evidence says the sender gave it and Didit did not verify it. Leave it out, or send <c>null</c> or an empty string, when you do not know who signs: the signer then types their own name before signing.
         /// </summary>
         [JsonPropertyName("name")]
-        public required string Name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Optional<string?> Name { get; set; }
 
         /// <summary>
         /// Where Didit sends the invitation and, while the step emails the signed copy, the completed PDF.
