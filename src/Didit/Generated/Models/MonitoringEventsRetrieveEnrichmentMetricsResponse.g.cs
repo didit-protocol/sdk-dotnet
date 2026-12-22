@@ -27,19 +27,19 @@ namespace Didit
         public long? EventsRejected { get; init; }
 
         /// <summary>
-        /// Events whose public IP address was resolved, from the cache or freshly.
+        /// Events whose public IP address was resolved, from the cache or freshly. An event whose lookup was skipped because the organization could not pay for it is not counted.
         /// </summary>
         [JsonPropertyName("enrichment_lookups")]
         public long? EnrichmentLookups { get; init; }
 
         /// <summary>
-        /// Lookups answered from the cache.
+        /// Lookups answered from the cache or from an already stored record.
         /// </summary>
         [JsonPropertyName("enrichment_cache_hits")]
         public long? EnrichmentCacheHits { get; init; }
 
         /// <summary>
-        /// Lookups that needed a fresh resolution of the address.
+        /// Lookups a remote IP provider answered, either a first lookup or a refresh of a stored record. Answers from the local fallback database are not counted.
         /// </summary>
         [JsonPropertyName("enrichment_provider_calls")]
         public long? EnrichmentProviderCalls { get; init; }
@@ -51,7 +51,7 @@ namespace Didit
         public long? EnrichmentSkippedLowValue { get; init; }
 
         /// <summary>
-        /// Addresses that needed a fresh resolution.
+        /// Addresses whose first stored record these events created, whichever source answered. Only a first record created by a remote provider is charged (<c>event_ip_lookup</c>).
         /// </summary>
         [JsonPropertyName("unique_ips_seen")]
         public long? UniqueIpsSeen { get; init; }
@@ -75,7 +75,7 @@ namespace Didit
         public double? UniqueIpRatio { get; init; }
 
         /// <summary>
-        /// Fresh resolutions per 1000 ingested events, rounded to 2 decimals. Null when no events were ingested.
+        /// Remote provider lookups per 1000 ingested events, rounded to 2 decimals. Null when no events were ingested.
         /// </summary>
         [JsonPropertyName("provider_calls_per_1k_events")]
         public double? ProviderCallsPer1kEvents { get; init; }
