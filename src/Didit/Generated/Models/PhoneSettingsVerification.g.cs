@@ -39,13 +39,13 @@ namespace Didit
         public long? ResendLimit { get; init; }
 
         /// <summary>
-        /// The default order.
+        /// The order a send that names no channel follows, and the order [moving to the next channel](/standalone-apis/phone-verifications-next) walks. Until you save your own, it is <c>silent</c>, <c>whatsapp</c>, <c>sms</c>, except for numbers in Uzbekistan (+998), where Telegram goes before WhatsApp: <c>silent</c>, <c>telegram</c>, <c>whatsapp</c>, <c>sms</c>. Uzbekistan keeps <c>silent</c>, <c>whatsapp</c>, <c>sms</c> for a send with your own <c>code</c>, which WhatsApp carries whatever it is, while the send's code or your saved <c>code_length</c> is longer than 8 digits, which Telegram does not carry, and when your application switched SMS off or closed it there, because a code Telegram cannot deliver moves to SMS. An order you save, an empty one included, applies in every country.
         /// </summary>
         [JsonPropertyName("channel_order")]
         public IReadOnlyList<PhoneSettingsVerificationChannelOrder>? ChannelOrder { get; init; }
 
         /// <summary>
-        /// fixed or conversion.
+        /// How the SMS route of a code is picked. <c>conversion</c> (the default): Didit picks the route in every country and rests one whose codes are not being entered. <c>fixed</c>: the <c>route</c> you set for a country in [the country settings](/standalone-apis/phone-countries) goes first, and the other route is used when that one cannot take the code. It never changes the channel, which <c>channel_order</c> decides.
         /// </summary>
         [JsonPropertyName("routing")]
         public PhoneSettingsVerificationRouting? Routing { get; init; }

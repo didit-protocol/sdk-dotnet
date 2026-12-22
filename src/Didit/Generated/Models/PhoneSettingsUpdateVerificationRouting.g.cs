@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// conversion picks the route and channel with the best conversion per country over 7 days; fixed keeps your order.
+    /// How the SMS route of a code is picked. <c>conversion</c> (the default): Didit picks the route in every country and rests one whose codes are not being entered. <c>fixed</c>: the <c>route</c> you set for a country in [the country settings](/standalone-apis/phone-countries) goes first, and the other route is used when that one cannot take the code. It never changes the channel, which <c>channel_order</c> decides.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneSettingsUpdateVerificationRouting.EnumJsonConverter))]
