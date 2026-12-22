@@ -39,7 +39,7 @@ namespace Didit
         public string? Label { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;name&lt;/c&gt; field.
+        /// The name the sender gave, or the one the signer typed. <c>null</c> until a signer sent without a name signs.
         /// </summary>
         [JsonPropertyName("name")]
         public string? Name { get; init; }

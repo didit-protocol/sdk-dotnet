@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// How the signer's name was supplied: <c>verified_id</c>, <c>declared</c> (typed by the signer), or <c>sender</c> (given by the sender on a co-signing request).
+    /// How the signer's name was supplied: <c>verified</c> (from the ID checked in the session), <c>declared</c> (typed by the signer), or <c>sender</c> (given by the sender on a co-signing request).
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SignatureResultSignerNameSource.EnumJsonConverter))]
@@ -23,8 +23,8 @@ namespace Didit
             _value = value ?? throw new ArgumentNullException(nameof(value));
         }
 
-        /// <summary><c>verified_id</c></summary>
-        public static SignatureResultSignerNameSource VerifiedId { get; } = new("verified_id");
+        /// <summary><c>verified</c></summary>
+        public static SignatureResultSignerNameSource Verified { get; } = new("verified");
 
         /// <summary><c>declared</c></summary>
         public static SignatureResultSignerNameSource Declared { get; } = new("declared");
