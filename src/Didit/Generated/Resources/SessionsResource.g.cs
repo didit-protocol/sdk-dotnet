@@ -115,7 +115,7 @@ namespace Didit.Resources
         /// <para/>
         /// The update is all-or-nothing: if any <c>hit_id</c> is not found in the AML check, the request returns <c>404</c> and no hit is changed. A successful call fires a single <c>data.updated</c> webhook and records one activity entry covering all changes. For graph workflows with multiple AML checks, pass <c>node_id</c> to target a specific check.
         /// <para/>
-        /// Authenticate with your API key (<c>x-api-key</c>) or a user authorization header — either must carry the <c>write:sessions</c> privilege.
+        /// Authenticate with your API key (<c>x-api-key</c>) or a user authorization header. Both methods require the <c>write:sessions</c> privilege. Scoped API keys also need Decisions write. Sessions write alone or with Decisions read returns <c>403</c>.
         /// <para/>
         /// <c>PATCH /v3/session/{sessionId}/bulk-update-aml-hit-status/</c> (<c>sessions.bulk_update_aml_hit_status</c>).
         /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
@@ -715,7 +715,7 @@ namespace Didit.Resources
         /// <para/>
         /// A successful call fires a <c>data.updated</c> webhook and appends an activity entry (with actor attribution) to the session's review trail. For graph workflows with multiple AML checks, pass <c>node_id</c> to target a specific check.
         /// <para/>
-        /// Authenticate with your API key (<c>x-api-key</c>) or a user authorization header — either must carry the <c>write:sessions</c> privilege.
+        /// Authenticate with your API key (<c>x-api-key</c>) or a user authorization header. Both methods require the <c>write:sessions</c> privilege. Scoped API keys also need Decisions write. Sessions write alone or with Decisions read returns <c>403</c>.
         /// <para/>
         /// <c>PATCH /v3/session/{sessionId}/update-aml-hit-status/</c> (<c>sessions.update_aml_hit_status</c>).
         /// Accepts an idempotency key: set <see cref="RequestOptions.IdempotencyKey"/>.
