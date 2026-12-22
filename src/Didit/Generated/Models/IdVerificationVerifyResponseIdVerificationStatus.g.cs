@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>Approved</c> when no warning resolves to a decline and the requested document-liveness check produced a usable result; <c>In Review</c> when that requested check produced no usable result (<c>DOCUMENT_LIVENESS_NOT_COMPUTED</c>); <c>Declined</c> when a warning resolves to a decline — the <c>warnings</c> list explains why.
+    /// <c>Declined</c> when a warning resolves to a decline, whatever else was found. Otherwise <c>In Review</c> when the requested document-liveness check produced no usable result (<c>DOCUMENT_LIVENESS_NOT_COMPUTED</c>), or when the <c>back_image</c> repeats the front of the document (<c>DOCUMENT_SIDES_MISMATCH</c> with <c>log_type: "warning"</c>). Otherwise <c>Approved</c>. The <c>warnings</c> list explains why.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(IdVerificationVerifyResponseIdVerificationStatus.EnumJsonConverter))]
