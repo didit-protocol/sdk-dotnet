@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// Why a non-document method did not end the ID step. Set when a lookup or a wallet sign-in failed: on the document verification the user continued with when the country's fallback switch was <c>fallback_to_document</c> (<c>action</c> is <c>fallback_to_document</c>), or on the declined report when it was <c>decline</c>. For a wallet sign-in that is tied to the verification attempt (such as EUDI and Diia), it reflects only failures of the current attempt: after a reviewer resubmits the step it is <c>null</c> again unless the new attempt falls back itself. <c>null</c> otherwise.
+    /// Why a non-document method did not end the ID step. Set when a lookup or a wallet sign-in failed: on the document verification the user continued with when the country's fallback switch was <c>fallback_to_document</c> (<c>action</c> is <c>fallback_to_document</c>), or on the declined report when it was <c>decline</c>. For a wallet sign-in that is tied to the verification attempt (such as EUDI and Diia), it reflects only failures of the current attempt: after a reviewer resubmits the step it is <c>null</c> again unless the new attempt fails itself and either falls back to document capture (<c>action</c> is <c>fallback_to_document</c>) or is declined (<c>action</c> is <c>decline</c>). <c>null</c> otherwise.
     /// </summary>
     public sealed record SessionDecisionIdVerificationsFallbackFrom
     {
