@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.99.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.98.0...v1.99.0) (2026-12-22)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-22 ([027f5c0](https://github.com/didit-protocol/sdk-dotnet/commit/027f5c0b774150458b52c4bd1da9603cd9b69da8))
+
 ## [1.98.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.97.0...v1.98.0) (2026-12-21)
 
 
