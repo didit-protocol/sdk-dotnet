@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Why consent is required, or how it was satisfied. <c>declared_state</c>: you declared a covered state (<c>user_state</c>, or a US address in <c>expected_details</c>). <c>ip_state</c>: the person's IP is in a covered state (Illinois, Texas, Colorado). <c>ip_unknown</c>: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). <c>document_issuer</c>: the identity document was issued by a covered state. <c>forced</c>: the application's mode is Always. <c>customer_collected</c>: you sent <c>biometric_consent</c> when creating the session. <c>null</c> while not required.
+    /// Why consent is required, or how it was satisfied. <c>declared_state</c>: you declared a covered state or Quebec (<c>user_state</c>, or a US address in <c>expected_details</c>). <c>ip_state</c>: the person's IP is in Illinois, Texas, Colorado or Quebec. <c>ip_unknown</c>: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). <c>document_issuer</c>: the identity document was issued by a covered state or Quebec. <c>forced</c>: the application's mode is Always. <c>customer_collected</c>: you sent <c>biometric_consent</c> when creating the session. <c>null</c> while not required.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SessionDecisionBiometricConsentTrigger.EnumJsonConverter))]

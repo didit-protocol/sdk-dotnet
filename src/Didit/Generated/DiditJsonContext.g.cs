@@ -1784,6 +1784,7 @@ namespace Didit.Internal
     [JsonSerializable(typeof(SessionDecisionBiometricConsentReason))]
     [JsonSerializable(typeof(SessionDecisionBiometricConsentStatus))]
     [JsonSerializable(typeof(SessionDecisionBiometricConsentTrigger))]
+    [JsonSerializable(typeof(SessionDecisionBiometricConsentVerificationMode))]
     [JsonSerializable(typeof(SessionDecisionContactDetails))]
     [JsonSerializable(typeof(SessionDecisionDatabaseValidationNotPerformedReason))]
     [JsonSerializable(typeof(SessionDecisionDatabaseValidations))]

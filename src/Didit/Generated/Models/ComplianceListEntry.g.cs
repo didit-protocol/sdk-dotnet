@@ -81,7 +81,7 @@ namespace Didit
         public DateTimeOffset? CreatedAt { get; init; }
 
         /// <summary>
-        /// When the entry expires. A face added via Upload a face to a list or from a document-capture selfie always carries one: when it passes, Didit removes the entry together with its stored face, vectors and uploaded images, and the face stops matching. <c>null</c> for non-face entries, legacy face entries created before finite expiry existed, and entries taken from a session's liveness face (which remain on the list as decoupled entries if the session is operationally deleted, and are purged when you remove the entry, delete the User, or a covered US state's statutory cap is reached).
+        /// When the entry expires. A face added via Upload a face to a list or from a document-capture selfie always carries one: when it passes, Didit removes the entry together with its stored face, vectors and uploaded images, and the face stops matching. <c>null</c> for non-face entries, legacy face entries created before finite expiry existed, and entries taken from a session's liveness face (which remain on the list as decoupled entries if the session is operationally deleted, and are purged when you remove the entry, delete their session with <c>privacy_erasure</c>, delete the User, or a covered US state's statutory cap is reached).
         /// </summary>
         [JsonPropertyName("expires_at")]
         public DateTimeOffset? ExpiresAt { get; init; }

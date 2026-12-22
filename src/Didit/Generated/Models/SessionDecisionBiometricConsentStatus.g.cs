@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>not_required</c>; <c>pending</c> (required and not given: the person has not answered yet, or <c>reason</c> says why it was not collected); <c>given</c>; <c>declined</c> (a decline was recorded and the session ended as <c>Declined</c>; no Didit screen offers a decline today).
+    /// <c>not_required</c>; <c>pending</c> (required and not given: the person has not answered yet, or <c>reason</c> says why it was not collected); <c>given</c>; <c>declined</c> (the person declined and the session ended as <c>Declined</c>); <c>alternative_selected</c> (Quebec only: the person chose the verification that uses no biometrics, <c>verification_mode</c> is <c>non_biometric_alternative</c>, and the session's face data was deleted. The session goes to <c>In Review</c> for a person to decide; this value stays after they do, so read the session's own <c>status</c> for the outcome).
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SessionDecisionBiometricConsentStatus.EnumJsonConverter))]
@@ -34,6 +34,9 @@ namespace Didit
 
         /// <summary><c>declined</c></summary>
         public static SessionDecisionBiometricConsentStatus Declined { get; } = new("declined");
+
+        /// <summary><c>alternative_selected</c></summary>
+        public static SessionDecisionBiometricConsentStatus AlternativeSelected { get; } = new("alternative_selected");
 
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;

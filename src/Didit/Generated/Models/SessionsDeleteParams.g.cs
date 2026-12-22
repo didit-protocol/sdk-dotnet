@@ -36,7 +36,7 @@ namespace Didit
         public Optional<DateTimeOffset> FaceRetentionDeadline { get; set; }
 
         /// <summary>
-        /// The class of instruction you are giving. <c>operational_session_delete</c> deletes the session and retains a template only when the policy or <c>retain_face_embeddings</c> says so. <c>privacy_erasure</c> purges every retained biometric template anchored to the session's User before deleting the session, cannot be overridden by the application policy, and cannot be combined with <c>retain_face_embeddings: true</c> (<c>400</c>).
+        /// The class of instruction you are giving. <c>operational_session_delete</c> deletes the session and retains a template only when the policy or <c>retain_face_embeddings</c> says so. <c>privacy_erasure</c> purges every retained biometric template anchored to the session's User and the face list entries made from the deleted session before deleting it, cannot be overridden by the application policy, and cannot be combined with <c>retain_face_embeddings: true</c> (<c>400</c>).
         /// </summary>
         [JsonPropertyName("deletion_instruction")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
