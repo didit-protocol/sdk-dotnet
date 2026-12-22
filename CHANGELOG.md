@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.100.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.99.0...v1.100.0) (2026-12-22)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-22 ([0cea87c](https://github.com/didit-protocol/sdk-dotnet/commit/0cea87c35dbeb2f2adb7813dad91004e00715f4d))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `signatures[].signer.name_source`: enum value `"verified_id"` removed ([0cea87c](https://github.com/didit-protocol/sdk-dotnet/commit/0cea87c35dbeb2f2adb7813dad91004e00715f4d))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/signers/{signerId}/resend/` response `signatures[].signer.name_source`: enum value `"verified_id"` removed ([0cea87c](https://github.com/didit-protocol/sdk-dotnet/commit/0cea87c35dbeb2f2adb7813dad91004e00715f4d))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/validate/` response `signatures[].signer.name_source`: enum value `"verified_id"` removed ([0cea87c](https://github.com/didit-protocol/sdk-dotnet/commit/0cea87c35dbeb2f2adb7813dad91004e00715f4d))
+* **spec:** `POST /v3/session/{sessionId}/signatures/{nodeId}/void/` response `signatures[].signer.name_source`: enum value `"verified_id"` removed ([0cea87c](https://github.com/didit-protocol/sdk-dotnet/commit/0cea87c35dbeb2f2adb7813dad91004e00715f4d))
+* **spec:** `POST /v3/session/` response `signers[].name`: can now be null ([0cea87c](https://github.com/didit-protocol/sdk-dotnet/commit/0cea87c35dbeb2f2adb7813dad91004e00715f4d))
+* **spec:** `POST /v3/session/import-shared/` response `signatures[].signer.name_source`: enum value `"verified_id"` removed ([0cea87c](https://github.com/didit-protocol/sdk-dotnet/commit/0cea87c35dbeb2f2adb7813dad91004e00715f4d))
+
 ## [1.99.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.98.0...v1.99.0) (2026-12-22)
 
 
