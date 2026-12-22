@@ -94,7 +94,7 @@ namespace Didit
         public AMLScreeningHitsProperties? Properties { get; init; }
 
         /// <summary>
-        /// Weighted identity confidence score (0-100) calculated from name similarity, date of birth, and country matching. Used to determine if hit is a False Positive or Possible Match.
+        /// Weighted identity confidence score (0-100) calculated from name similarity, date of birth, and country matching. Used to determine if hit is a False Positive or Possible Match. For a company hit whose name exactly equals one of the record's aliases in any script, at least the higher of 75 and the match score threshold, rounded up (see <c>score_breakdown.score_floor</c>).
         /// </summary>
         [JsonPropertyName("match_score")]
         public double? MatchScore { get; init; }
