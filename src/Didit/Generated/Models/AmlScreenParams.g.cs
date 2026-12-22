@@ -84,7 +84,7 @@ namespace Didit
         public Optional<long> AmlCountryWeight { get; set; }
 
         /// <summary>
-        /// Per-hit cutoff: hits with <c>match_score</c> below this are <c>False Positive</c> (excluded from risk assessment); at or above are <c>Unreviewed</c> possible matches.
+        /// Per-hit cutoff: hits with <c>match_score</c> below this are <c>False Positive</c> (excluded from risk assessment); at or above are <c>Unreviewed</c> possible matches. For a company hit, when the screened name exactly equals one of the record's aliases in any script, <c>match_score</c> and <c>score_breakdown.total_score</c> are at least the higher of 75 and this threshold, rounded up, so the hit starts as <c>Unreviewed</c>. Raising the threshold can therefore raise both scores for the same evidence. When this applies, <c>score_breakdown.score_floor</c> gives the minimum and <c>score_breakdown.score_floor_reason</c> is <c>exact_company_alias</c>.
         /// </summary>
         [JsonPropertyName("aml_match_score_threshold")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

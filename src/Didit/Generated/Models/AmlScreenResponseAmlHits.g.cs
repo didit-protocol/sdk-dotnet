@@ -39,7 +39,7 @@ namespace Didit
         public double? Score { get; init; }
 
         /// <summary>
-        /// Identity confidence (0–100). Compared against <c>aml_match_score_threshold</c> to split False Positives from Possible Matches.
+        /// Identity confidence (0–100). Compared against <c>aml_match_score_threshold</c> to split False Positives from Possible Matches. For a company hit whose name exactly equals one of the record's aliases in any script, at least the higher of 75 and <c>aml_match_score_threshold</c>, rounded up (see <c>score_breakdown.score_floor</c>).
         /// </summary>
         [JsonPropertyName("match_score")]
         public double? MatchScore { get; init; }

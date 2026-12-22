@@ -117,7 +117,19 @@ namespace Didit
         public string? DocumentNumberEffect { get; init; }
 
         /// <summary>
-        /// Final weighted match score (0-100).
+        /// Minimum match score applied to a company hit because the screened name exactly equals one of the record's aliases in any script, after ignoring case, spacing, quotes, edge punctuation and a recognized leading legal form (for example <c>АО</c>, <c>ПАО</c>, <c>JSC</c>). The value is the higher of 75 and the match score threshold, rounded up. Present only when it raised <c>total_score</c>; absent otherwise.
+        /// </summary>
+        [JsonPropertyName("score_floor")]
+        public long? ScoreFloor { get; init; }
+
+        /// <summary>
+        /// Why <c>score_floor</c> was applied. Present only together with <c>score_floor</c>.
+        /// </summary>
+        [JsonPropertyName("score_floor_reason")]
+        public AMLScreeningHitsScoreBreakdownScoreFloorReason? ScoreFloorReason { get; init; }
+
+        /// <summary>
+        /// Final weighted match score (0-100). Never below <c>score_floor</c> when that field is present.
         /// </summary>
         [JsonPropertyName("total_score")]
         public long? TotalScore { get; init; }
