@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Severity. <c>error</c> warnings drive <c>status</c> to <c>Declined</c>; <c>warning</c> (only <c>DOCUMENT_LIVENESS_NOT_COMPUTED</c>, when the requested forgery check produced no usable score) drives <c>status</c> to <c>In Review</c>; <c>information</c> entries are advisory and never change the status.
+    /// Severity. <c>error</c> warnings drive <c>status</c> to <c>Declined</c>; without one, <c>warning</c> drives <c>status</c> to <c>In Review</c> (<c>DOCUMENT_LIVENESS_NOT_COMPUTED</c>, when the requested forgery check produced no usable score, and <c>DOCUMENT_SIDES_MISMATCH</c>, when the <c>back_image</c> repeats the front); <c>information</c> entries are advisory and never change the status.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(IdVerificationVerifyResponseIdVerificationWarningsLogType.EnumJsonConverter))]
