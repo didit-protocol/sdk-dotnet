@@ -21,13 +21,13 @@ namespace Didit
         public bool? Required { get; init; }
 
         /// <summary>
-        /// Why consent is required, or how it was satisfied. <c>declared_state</c>: you declared a covered state (<c>user_state</c>, or a US address in <c>expected_details</c>). <c>ip_state</c>: the person's IP is in a covered state (Illinois, Texas, Colorado). <c>ip_unknown</c>: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). <c>document_issuer</c>: the identity document was issued by a covered state. <c>forced</c>: the application's mode is Always. <c>customer_collected</c>: you sent <c>biometric_consent</c> when creating the session. <c>null</c> while not required.
+        /// Why consent is required, or how it was satisfied. <c>declared_state</c>: you declared a covered state or Quebec (<c>user_state</c>, or a US address in <c>expected_details</c>). <c>ip_state</c>: the person's IP is in Illinois, Texas, Colorado or Quebec. <c>ip_unknown</c>: the evidence places the person in the US but the state cannot be told (the IP is in the US with no state, or cannot be located while your details or the document place the person in the US). <c>document_issuer</c>: the identity document was issued by a covered state or Quebec. <c>forced</c>: the application's mode is Always. <c>customer_collected</c>: you sent <c>biometric_consent</c> when creating the session. <c>null</c> while not required.
         /// </summary>
         [JsonPropertyName("trigger")]
         public SessionDecisionBiometricConsentTrigger? Trigger { get; init; }
 
         /// <summary>
-        /// <c>not_required</c>; <c>pending</c> (required and not given: the person has not answered yet, or <c>reason</c> says why it was not collected); <c>given</c>; <c>declined</c> (a decline was recorded and the session ended as <c>Declined</c>; no Didit screen offers a decline today).
+        /// <c>not_required</c>; <c>pending</c> (required and not given: the person has not answered yet, or <c>reason</c> says why it was not collected); <c>given</c>; <c>declined</c> (the person declined and the session ended as <c>Declined</c>); <c>alternative_selected</c> (Quebec only: the person chose the verification that uses no biometrics, <c>verification_mode</c> is <c>non_biometric_alternative</c>, and the session's face data was deleted. The session goes to <c>In Review</c> for a person to decide; this value stays after they do, so read the session's own <c>status</c> for the outcome).
         /// </summary>
         [JsonPropertyName("status")]
         public SessionDecisionBiometricConsentStatus? Status { get; init; }
@@ -147,7 +147,7 @@ namespace Didit
         public string? DocumentState { get; init; }
 
         /// <summary>
-        /// US states (USPS codes, for example <c>IL</c>) whose biometric law covers the person. <c>US</c> when the evidence places the person in the US but no state is known. Empty when none applies.
+        /// Jurisdictions whose biometric law covers the person: US states as USPS codes (for example <c>IL</c>), and <c>CA-QC</c> for Quebec. <c>US</c> when the evidence places the person in the US but no state is known. Empty when none applies.
         /// </summary>
         [JsonPropertyName("jurisdictions")]
         public IReadOnlyList<string>? Jurisdictions { get; init; }
@@ -171,10 +171,22 @@ namespace Didit
         public SessionDecisionBiometricConsentDeclineReason? DeclineReason { get; init; }
 
         /// <summary>
-        /// When the decline deleted the session's face images, videos and face templates. <c>null</c> unless a decline was recorded.
+        /// When the decline, or the Quebec alternative, deleted the session's face images, videos and face templates. <c>null</c> unless a decline or the alternative was recorded.
         /// </summary>
         [JsonPropertyName("face_data_deleted_at")]
         public DateTimeOffset? FaceDataDeletedAt { get; init; }
+
+        /// <summary>
+        /// Id of the record Didit wrote with the person's answer. Quote it when you ask Didit about the answer. Also set for consent you collected yourself (<c>customer_collected</c>). <c>null</c> while the person has not answered.
+        /// </summary>
+        [JsonPropertyName("receipt_id")]
+        public string? ReceiptId { get; init; }
+
+        /// <summary>
+        /// <c>non_biometric_alternative</c> when the person chose the verification that uses no biometrics (<c>status: "alternative_selected"</c>, Quebec only), otherwise <c>null</c>.
+        /// </summary>
+        [JsonPropertyName("verification_mode")]
+        public SessionDecisionBiometricConsentVerificationMode? VerificationMode { get; init; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

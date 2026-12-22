@@ -112,7 +112,7 @@ namespace Didit
         public Optional<SessionsCreateParamsSign> Sign { get; set; }
 
         /// <summary>
-        /// Where the person lives, when you know it: an ISO 3166-2 subdivision code (<c>US-IL</c>, <c>ES-M</c>) or a US state code or name (<c>IL</c>, <c>Illinois</c>). A state whose law requires explicit biometric consent (Illinois, Texas, Colorado) makes the verification flow ask for it before capturing a face, with trigger <c>declared_state</c>. An unrecognized value returns <c>400</c>. See [Biometric consent](/getting-started/biometric-consent).
+        /// Where the person lives, when you know it: an ISO 3166-2 subdivision code (<c>US-IL</c>, <c>CA-QC</c>, <c>ES-M</c>) or a US state code or name (<c>IL</c>, <c>Illinois</c>). A place whose law requires explicit biometric consent (Illinois, Texas, Colorado, Quebec) makes the verification flow ask for it before capturing a face, with trigger <c>declared_state</c>. An unrecognized value returns <c>400</c>. See [Biometric consent](/getting-started/biometric-consent).
         /// </summary>
         [JsonPropertyName("user_state")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
