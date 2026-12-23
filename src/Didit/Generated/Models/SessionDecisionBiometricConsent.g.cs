@@ -147,7 +147,7 @@ namespace Didit
         public string? DocumentState { get; init; }
 
         /// <summary>
-        /// Jurisdictions whose biometric law covers the person: US states as USPS codes (for example <c>IL</c>), and <c>CA-QC</c> for Quebec. <c>US</c> when the evidence places the person in the US but no state is known. Empty when none applies.
+        /// Jurisdictions whose biometric law covers the person: US states as USPS codes (for example <c>IL</c>), and <c>CA-QC</c> for Quebec. <c>US</c> when the evidence places the person in the US but no state is known. Empty when none applies. More than one can be listed, and the shortest limit among them applies. Each of these counts: <c>user_state</c>; the US address in <c>expected_details</c>, when no <c>user_state</c> is sent or <c>biometric_consent</c> is sent; the person's IP; and the state that issued the ID document. The IP, the ID document and an address on its own count only when the workflow captures a face.
         /// </summary>
         [JsonPropertyName("jurisdictions")]
         public IReadOnlyList<string>? Jurisdictions { get; init; }

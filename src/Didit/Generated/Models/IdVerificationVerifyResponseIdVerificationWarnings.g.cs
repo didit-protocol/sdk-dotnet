@@ -27,7 +27,7 @@ namespace Didit
         public IdVerificationVerifyResponseIdVerificationWarningsFeature? Feature { get; init; }
 
         /// <summary>
-        /// Extra context for some risks (e.g. <c>POSSIBLE_DUPLICATED_USER</c> includes <c>duplicated_session_id</c>); <c>null</c> for most. <c>DOCUMENT_SIDES_MISMATCH</c> carries <c>{"front_back_holder_names_differ": true}</c> when the names printed on the two sides share no word; that evidence never contains either name. <c>DATA_INCONSISTENT</c> carries <c>mismatched_fields</c> (the field names) and what each side printed under <c>front</c> and <c>back</c>.
+        /// Extra context for some risks; <c>null</c> for most. <c>DOCUMENT_SIDES_MISMATCH</c> carries <c>{"front_back_holder_names_differ": true}</c> when the names printed on the two sides share no word; that evidence never contains either name. <c>DATA_INCONSISTENT</c> carries <c>mismatched_fields</c> (the field names) and what each side printed under <c>front</c> and <c>back</c>. <c>POSSIBLE_DUPLICATED_USER</c> carries <c>{duplicated_session_id, duplicated_session_number, api_service}</c>, the one duplicate session named: a session that was <c>Approved</c> when the check ran if there is one, otherwise the most recent. Reports saved before this change (December 2026) always name the most recent.
         /// </summary>
         [JsonPropertyName("additional_data")]
         public JsonElement? AdditionalData { get; init; }

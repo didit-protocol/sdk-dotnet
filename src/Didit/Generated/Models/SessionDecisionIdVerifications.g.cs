@@ -291,7 +291,7 @@ namespace Didit
         public IReadOnlyList<SessionDecisionIdVerificationsWarnings>? Warnings { get; init; }
 
         /// <summary>
-        /// Matching documents found during duplicate/blocklist detection (up to 5 matches)
+        /// Matching documents found during duplicate/blocklist detection (up to 5 matches). Blocklisted documents come first, then documents from <c>Approved</c> sessions, then the most recent ones. When more than 5 documents match, the ones at the end of that order are left out. The order and each <c>status</c> are those of the moment the check ran. Reports saved before this change (December 2026) list blocklisted documents first and then the most recent ones, whatever their status.
         /// </summary>
         [JsonPropertyName("matches")]
         public IReadOnlyList<SessionDecisionIdVerificationsMatches>? Matches { get; init; }

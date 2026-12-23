@@ -15,7 +15,7 @@ namespace Didit
     public sealed record BiometricRetention
     {
         /// <summary>
-        /// Codes of the US states whose biometric rules set a deletion limit for this person (<c>US</c> when the state is unknown). Empty when none applies.
+        /// Codes of the US states whose biometric rules set a deletion limit for this person (<c>US</c> when the state is unknown). Empty when none applies. More than one can be listed, and the shortest limit among them applies to <c>deletes_at</c>. Each of these counts: <c>user_state</c>; the US address in <c>expected_details</c>, when no <c>user_state</c> is sent or <c>biometric_consent</c> is sent; the person's IP; and the state that issued the ID document. The IP, the ID document and an address on its own count only when the workflow captures a face. A document read by the ID Verification API also counts when its request is saved (<c>save_api_request</c>), for everything with the same <c>vendor_data</c>.
         /// </summary>
         [JsonPropertyName("jurisdictions")]
         public IReadOnlyList<string>? Jurisdictions { get; init; }
