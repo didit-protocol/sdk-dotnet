@@ -93,7 +93,7 @@ namespace Didit
         public JsonElement? BeneficiaryData { get; init; }
 
         /// <summary>
-        /// The name comparison that decided the transfer, or null until one ran. While the parties are masked, and on the other customer's copy of an INTERNAL exchange, <c>transfer_name</c>, <c>compared_name</c>, <c>matched_names</c> and <c>mismatched_names</c> are hidden. <c>score</c> and <c>matched</c> can disagree: <c>matched</c> follows the strictness, <c>score</c> is the similarity of the two full names.
+        /// <c>matched</c> tells you whether the names matched. When another organization supplies the name for comparison, you receive only <c>matched</c>. Comparisons against your own records can include <c>score</c> and other details. <c>name_match</c> is null until a comparison runs.
         /// </summary>
         [JsonPropertyName("name_match")]
         public TravelRuleNameMatch? NameMatch { get; init; }

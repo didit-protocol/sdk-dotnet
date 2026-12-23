@@ -33,7 +33,7 @@ namespace Didit
         public string? Detail { get; init; }
 
         /// <summary>
-        /// The name comparison this entry decided, next to <c>detail</c>. Absent on entries that compared no name.
+        /// The name comparison for this timeline entry. When another organization supplies the name for comparison, only <c>matched</c> is returned. Absent on entries where no names were compared.
         /// </summary>
         [JsonPropertyName("name_match")]
         public TravelRuleNameMatch? NameMatch { get; init; }

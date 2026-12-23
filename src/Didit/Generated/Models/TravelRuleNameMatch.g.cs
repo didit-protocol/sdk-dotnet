@@ -10,18 +10,18 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// The name comparison that decided the transfer, or null until one ran. While the parties are masked, and on the other customer's copy of an INTERNAL exchange, <c>transfer_name</c>, <c>compared_name</c>, <c>matched_names</c> and <c>mismatched_names</c> are hidden. <c>score</c> and <c>matched</c> can disagree: <c>matched</c> follows the strictness, <c>score</c> is the similarity of the two full names.
+    /// <c>matched</c> tells you whether the names matched. When another organization supplies the name for comparison, you receive only <c>matched</c>. Comparisons against your own records can include <c>score</c> and other details. <c>name_match</c> is null until a comparison runs.
     /// </summary>
     public sealed record TravelRuleNameMatch
     {
         /// <summary>
-        /// Similarity of the two full names, 0 to 100. 0 when either name is blank.
+        /// Similarity of the two full names on a scale from 0 to 100. An omitted <c>score</c> means no score was shared.
         /// </summary>
         [JsonPropertyName("score")]
         public long? Score { get; init; }
 
         /// <summary>
-        /// Whether the names satisfy <c>strictness</c>. The transfer's outcome follows <c>data_match</c>, which compares every field, so a transfer can be COUNTERPARTY_MISMATCHED_DATA while this is true.
+        /// Whether the names matched under the configured rule. Use this value even when <c>score</c> is absent. A transfer can still be <c>COUNTERPARTY_MISMATCHED_DATA</c> if another field differs.
         /// </summary>
         [JsonPropertyName("matched")]
         public bool? Matched { get; init; }
@@ -39,7 +39,7 @@ namespace Didit
         public TravelRuleNameMatchStrictness? Strictness { get; init; }
 
         /// <summary>
-        /// wallet_holder: the holder recorded for the wallet. counterparty_vasp: the name the counterparty answered on the email response page, or the Didit Test VASP's answer in sandbox.
+        /// <c>wallet_holder</c> identifies a comparison with the holder in your records. <c>counterparty_vasp</c> can appear in sandbox for an answer from the Didit Test VASP.
         /// </summary>
         [JsonPropertyName("compared_with")]
         public TravelRuleNameMatchComparedWith? ComparedWith { get; init; }
