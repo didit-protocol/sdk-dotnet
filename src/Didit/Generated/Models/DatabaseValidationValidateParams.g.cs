@@ -148,7 +148,7 @@ namespace Didit
         public Optional<DatabaseValidationValidateParamsGender> Gender { get; set; }
 
         /// <summary>
-        /// Residential address. Prefer the structured object <c>{"street_1":"123 Main St","street_2":"Apt 4B","city":"Springfield","region":"IL","postal_code":"62701","country":"US"}</c>; a complete single-line string is still accepted. Required by address-verification services, except where a service says otherwise (for example <c>idn_residential_identity_card</c> needs no address up front); when a service defines address requirements, missing parts return <c>400</c> with <c>address_fields_required_by</c>. A service whose address is conditional reports it differently: Indonesia's secondary check returns the error <c>secondary_check_requires_input</c> with <c>missing_required_fields</c> (see the Failures section), and a request it refuses before any lookup returns <c>invalid_screened_data</c>, not <c>address_fields_required_by</c>.
+        /// Residential address. Prefer the structured object <c>{"street_1":"123 Main St","street_2":"Apt 4B","city":"Springfield","region":"IL","postal_code":"62701","country":"US"}</c>; a complete single-line string is still accepted. Required by address-verification services (for example, <c>idn_residential_identity_card</c> needs the street address and the postal code). A request without an address returns <c>400</c> with <c>fields_required_by</c>; when a service defines address requirements, missing parts return <c>400</c> with <c>address_fields_required_by</c>. Both are refused before any lookup and are not billed.
         /// </summary>
         [JsonPropertyName("address")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
