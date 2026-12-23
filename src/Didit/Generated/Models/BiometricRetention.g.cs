@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// When the live biometric data of this session is deleted.
+    /// When the live biometric data of this session is scheduled to be deleted.
     /// </summary>
     public sealed record BiometricRetention
     {
@@ -21,7 +21,7 @@ namespace Didit
         public IReadOnlyList<string>? Jurisdictions { get; init; }
 
         /// <summary>
-        /// The date the live biometric data (face images and templates) of this session is deleted, from your application's retention setting and, where one applies, the legal limit for the person's jurisdiction. <c>null</c> when no date applies yet.
+        /// The scheduled deletion date of the live biometric data (face images and templates) of this session, from your application's retention setting and, where one applies, the legal limit for the person's jurisdiction. <c>null</c> when no date applies yet.
         /// </summary>
         [JsonPropertyName("deletes_at")]
         public DateTimeOffset? DeletesAt { get; init; }
