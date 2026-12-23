@@ -345,7 +345,7 @@ namespace Didit
         public InvestigatorBlock? Investigator { get; init; }
 
         /// <summary>
-        /// When the live biometric data of this session is deleted.
+        /// When the live biometric data of this session is scheduled to be deleted.
         /// </summary>
         [JsonPropertyName("biometric_retention")]
         public BiometricRetention? BiometricRetention { get; init; }
