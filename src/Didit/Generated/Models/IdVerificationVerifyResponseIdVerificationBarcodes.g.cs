@@ -33,12 +33,6 @@ namespace Didit
         public string? Data { get; init; }
 
         /// <summary>
-        /// Raw (undecoded) payload, when different.
-        /// </summary>
-        [JsonPropertyName("data_raw")]
-        public string? DataRaw { get; init; }
-
-        /// <summary>
         /// <c>front</c> or <c>back</c>.
         /// </summary>
         [JsonPropertyName("side")]
