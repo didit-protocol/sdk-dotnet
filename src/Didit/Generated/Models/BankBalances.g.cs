@@ -27,7 +27,7 @@ namespace Didit
         public IReadOnlyList<BankBalance>? Balances { get; init; }
 
         /// <summary>
-        /// When the balances were last fetched from the bank.
+        /// When the balances were last fetched from the bank, or <c>null</c> when balances have not been fetched yet (for example before the first explicit refresh on connections where balances are fetched only on demand).
         /// </summary>
         [JsonPropertyName("last_synced_at")]
         public DateTimeOffset? LastSyncedAt { get; init; }

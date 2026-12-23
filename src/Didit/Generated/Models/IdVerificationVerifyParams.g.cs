@@ -70,7 +70,7 @@ namespace Didit
         public Optional<IdVerificationVerifyParamsInvalidMrzAction> InvalidMrzAction { get; set; }
 
         /// <summary>
-        /// What to do when extracted data is internally inconsistent: <c>DATA_INCONSISTENT</c>, <c>MRZ_AND_DATA_EXTRACTED_FROM_OCR_NOT_SAME</c> (visual zone disagrees with the MRZ), or <c>DOCUMENT_NAME_DIFFERENT_FROM_OTHER_APPROVED_DOCUMENTS</c>.
+        /// What to do when extracted data is internally inconsistent: <c>DATA_INCONSISTENT</c>, <c>MRZ_AND_DATA_EXTRACTED_FROM_OCR_NOT_SAME</c> (visual zone disagrees with the MRZ), or <c>DOCUMENT_NAME_DIFFERENT_FROM_OTHER_APPROVED_DOCUMENTS</c>. It also governs <c>DOCUMENT_SIDES_MISMATCH</c> when its <c>additional_data</c> is <c>{"front_back_holder_names_differ": true}</c>, raised when the name printed on the front shares no word with the name printed on the back, so the two sides appear to belong to two different people (the check applies to a front and back sent separately and to one file holding both sides). With the default <c>DECLINE</c> the request is <c>Declined</c>; with <c>NO_ACTION</c> the warning stays informational. A <c>back_image</c> that is a second photograph of the front (<c>additional_data</c> <c>{"back_side_repeats_front_capture": true}</c>) sets <c>status</c> to <c>In Review</c>, which this setting does not change and which never overrides a <c>Declined</c>. Any other <c>DOCUMENT_SIDES_MISMATCH</c> without the holder-name evidence is informational on this endpoint.
         /// </summary>
         [JsonPropertyName("inconsistent_data_action")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

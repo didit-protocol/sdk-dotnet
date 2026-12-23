@@ -27,7 +27,7 @@ namespace Didit
         public BankConnectionSyncInitialStatus? InitialStatus { get; init; }
 
         /// <summary>
-        /// <c>true</c> only when <c>initial_status</c> is <c>succeeded</c>: accounts, balances and recent transactions are readable.
+        /// <c>true</c> only when <c>initial_status</c> is <c>succeeded</c>: accounts and recent transactions are readable, along with balances on routes that fetch balances automatically (on routes where balances are fetched only on explicit on-demand refresh, balances populate on the first refresh).
         /// </summary>
         [JsonPropertyName("initial_complete")]
         public bool? InitialComplete { get; init; }
@@ -69,7 +69,7 @@ namespace Didit
         public long? FrequencyPerDay { get; init; }
 
         /// <summary>
-        /// How many live syncs (<c>refresh_connection</c>) are left today within the bank's limit: the tightest budget's <c>remaining</c>. <c>null</c> where the bank sets no limit. Live syncs are included in the monthly price.
+        /// How many live syncs (<c>refresh_connection</c>) are left today within the bank's limit: the tightest budget's <c>remaining</c>. <c>null</c> where the bank sets no daily limit. Included in the monthly price in the UK and Europe; optional and billed per refreshed account where on-demand refreshes are priced separately (such as $0.15 per refreshed account in the United States).
         /// </summary>
         [JsonPropertyName("live_syncs_left_today")]
         public long? LiveSyncsLeftToday { get; init; }
