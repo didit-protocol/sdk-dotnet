@@ -51,7 +51,7 @@ namespace Didit
         public ApplicationCredentialsSummary? SandboxApplication { get; init; }
 
         /// <summary>
-        /// Present and <c>true</c> when the account already has an authenticator app or a passkey. The response then carries <c>temp_token</c> instead of tokens and application keys.
+        /// Present and <c>true</c> when the account already has an authenticator app or a passkey and is already linked to the Didit console. The response then carries <c>temp_token</c> instead of tokens and application keys.
         /// </summary>
         [JsonPropertyName("2fa_required")]
         public bool? Value2faRequired { get; init; }
