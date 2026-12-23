@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// wallet_holder: the holder recorded for the wallet. counterparty_vasp: the name the counterparty answered on the email response page, or the Didit Test VASP's answer in sandbox.
+    /// <c>wallet_holder</c> identifies a comparison with the holder in your records. <c>counterparty_vasp</c> can appear in sandbox for an answer from the Didit Test VASP.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(TravelRuleNameMatchComparedWith.EnumJsonConverter))]

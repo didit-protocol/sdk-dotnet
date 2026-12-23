@@ -57,7 +57,7 @@ namespace Didit
         public JsonElement? BeneficiaryData { get; init; }
 
         /// <summary>
-        /// The name comparison that decided the transfer (score and strictness). Null until one ran. The compared names are masked together with the parties.
+        /// <c>matched</c> tells you whether the names matched. When another organization supplies the name for comparison, you receive only <c>matched</c>. Comparisons against your own records can include <c>score</c> and other details. <c>name_match</c> is null until a comparison runs.
         /// </summary>
         [JsonPropertyName("name_match")]
         public JsonElement? NameMatch { get; init; }
