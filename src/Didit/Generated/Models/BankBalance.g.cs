@@ -39,13 +39,13 @@ namespace Didit
         public string? Currency { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;reference_date&lt;/c&gt; field.
+        /// Bank-reported balance reference date (YYYY-MM-DD), where the bank supplies one. For when Didit last fetched balances, read the top-level <c>last_synced_at</c> field on the balances response.
         /// </summary>
         [JsonPropertyName("reference_date")]
         public string? ReferenceDate { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;last_change_at&lt;/c&gt; field.
+        /// Bank-reported timestamp of the last change to this balance, where the bank supplies one (nullable, and distinct from the top-level <c>last_synced_at</c> fetch timestamp). In the United States, automatic scheduled syncs update transactions only and leave the previous balance snapshot unchanged until you call an optional paid on-demand refresh (when <c>balances</c> is in <c>scopes_granted</c>).
         /// </summary>
         [JsonPropertyName("last_change_at")]
         public DateTimeOffset? LastChangeAt { get; init; }

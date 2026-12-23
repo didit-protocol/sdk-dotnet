@@ -57,7 +57,7 @@ namespace Didit
         public Optional<BankLinkCreateRequestSegment> Segment { get; set; }
 
         /// <summary>
-        /// What to read. <c>accounts</c> is always included: name, type, currency, identifiers and the holder name where the bank shares it. Default <c>["accounts"]</c>.
+        /// What to read. <c>accounts</c> is always included: name, type, currency, identifiers and the holder name where the bank shares it. Default <c>["accounts"]</c>. On routes where balances are fetched only on explicit on-demand refresh, ongoing links require <c>transactions</c> in <c>data</c> (one-time reads do not). Requesting <c>access: ongoing</c> without <c>transactions</c> on such a route is refused during bank sign-in unless <c>allow_one_time_fallback: true</c> is set, in which case the person can confirm and complete a one-time read instead.
         /// </summary>
         [JsonPropertyName("data")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -155,7 +155,7 @@ namespace Didit
         public Optional<bool> AllowOneTimeFallback { get; set; }
 
         /// <summary>
-        /// When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends <c>failed</c> with <c>reduced_grant</c> and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and <c>history_coverage</c> reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays <c>opened</c> with a retryable <c>bank_unavailable</c> error so the person can try again (and ends <c>failed</c> with <c>bank_unavailable</c> if retries are exhausted).
+        /// When the bank or the person grants less data than the link required (a data scope or an account), complete the link and charge only what was granted. Otherwise the link ends <c>failed</c> with <c>reduced_grant</c> and nothing is charged. A shorter history than asked for is never a reduced grant: the link completes and <c>history_coverage</c> reports what was obtained. A bank that does not finish making accounts available in time after sign-in is also not a reduced grant: the link stays <c>opened</c> with a retryable <c>bank_unavailable</c> error so the person can try again (and ends <c>failed</c> with <c>bank_unavailable</c> if retries are exhausted). Exception: on routes where balances are fetched only on explicit on-demand refresh, ongoing access requires <c>transactions</c>; if the bank withholds <c>transactions</c> during an ongoing connect or renewal link, the link ends <c>failed</c> with <c>reduced_grant</c> even when <c>accept_reduced_grant: true</c>.
         /// </summary>
         [JsonPropertyName("accept_reduced_grant")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

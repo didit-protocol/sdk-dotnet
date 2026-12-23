@@ -27,7 +27,7 @@ namespace Didit
         public string? Risk { get; init; }
 
         /// <summary>
-        /// Extra context for the warning, when available.
+        /// Extra context for the warning, when available. On <c>COULD_NOT_PERFORM_DATABASE_VALIDATION</c>, <c>services</c> lists each check that ran without a usable answer, once, and <c>reason</c>, when present, is the warning's <c>long_description</c>. Beside <c>DATABASE_VALIDATION_NO_MATCH</c>, <c>reason</c> gives each listed check's own reason, or else the cause its <c>outcome_code</c> names: <c>INCONCLUSIVE</c>, the search ran but could not confirm or rule out a match; <c>BIOMETRIC_IMAGE_UNUSABLE</c>, the source could not use the submitted data; <c>REGISTRY_UNAVAILABLE</c> or <c>REGISTRY_ERROR</c>, the source did not return a result; <c>INVALID_INPUT</c> or <c>INVALID_DOCUMENT_FORMAT</c>, the source refused the submitted data; a missing or other outcome, the source did not return a definitive result. See [Database Validation warnings](/core-technology/database-validation/database-validation-warnings#which-checks-the-could-not-perform-warning-lists).
         /// </summary>
         [JsonPropertyName("additional_data")]
         public JsonElement? AdditionalData { get; init; }
