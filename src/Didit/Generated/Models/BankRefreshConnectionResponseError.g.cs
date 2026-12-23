@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// Why the run failed as a whole. <c>null</c> when it did not. Errors of single accounts and resources are in <c>results</c>. For paid on-demand refreshes (<c>trigger: "requested"</c>), asynchronous pre-provider admission failures after queueing report <c>refresh_insufficient_balance</c>, <c>refresh_rate_missing</c>, or <c>refresh_billing_channel_unsupported</c> (distinct from synchronous <c>402 insufficient_credits</c>, <c>403 contract_rate_missing</c>, and <c>403 refresh_billing_channel_unsupported</c> refusals) and never pause the active connection. If credits expire or the billing channel changes only after the bank has already accepted the refresh, Didit releases the hold without charging and completes delivery.
+    /// Why the run failed as a whole. <c>null</c> when it did not. Errors of single accounts and resources are in <c>results</c>. For paid on-demand refreshes (<c>trigger: "requested"</c>), asynchronous pre-dispatch admission failures after queueing report <c>insufficient_balance</c> (when the balance dropped before dispatch) or <c>provider_unavailable</c> (when pricing or billing eligibility changed before dispatch), distinct from synchronous <c>402 insufficient_credits</c> and <c>403 contract_rate_missing</c> refusals, and never pause the active connection. Once the bank has accepted the refresh, Didit settles the hold and records the per-account refresh charge.
     /// </summary>
     public sealed record BankRefreshConnectionResponseError
     {
