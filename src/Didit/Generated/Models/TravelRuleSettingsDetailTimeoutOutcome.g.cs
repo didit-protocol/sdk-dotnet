@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// What happens to the underlying transaction when a transfer expires. Default HOLD. sunrise_policy and non_responsive_policy take precedence when they apply and are set.
+    /// What happens to the underlying transaction when a transfer expires. Default HOLD. A transaction that was already declined, or that a reviewer has decided, keeps its status. sunrise_policy and non_responsive_policy take precedence when they apply and are set.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(TravelRuleSettingsDetailTimeoutOutcome.EnumJsonConverter))]
