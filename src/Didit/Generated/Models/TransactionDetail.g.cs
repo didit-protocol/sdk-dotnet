@@ -75,7 +75,7 @@ namespace Didit
         public TransactionDetailStatus? Status { get; init; }
 
         /// <summary>
-        /// How the record originated: <c>LIVE</c> for transactions submitted through the API or SDK, <c>IMPORTED</c> for transactions loaded through the console import.
+        /// How the record originated: <c>LIVE</c> for transactions submitted directly through the API or SDK, <c>IMPORTED</c> for transactions loaded by an import job, from the console or the import API.
         /// </summary>
         [JsonPropertyName("source")]
         public TransactionDetailSource? Source { get; init; }
