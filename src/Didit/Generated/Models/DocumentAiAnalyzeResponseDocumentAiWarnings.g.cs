@@ -39,13 +39,13 @@ namespace Didit
         public DocumentAiAnalyzeResponseDocumentAiWarningsLogType? LogType { get; init; }
 
         /// <summary>
-        /// Human-readable one-liner for the risk.
+        /// Human-readable one-liner for the risk. For <c>DOCUMENT_AI_NAME_MISMATCH</c> it reads <c>Name mismatch with expected details</c>, whether the expected name is a person's or a business's.
         /// </summary>
         [JsonPropertyName("short_description")]
         public string? ShortDescription { get; init; }
 
         /// <summary>
-        /// Human-readable explanation, interpolated with <c>additional_data</c> where relevant.
+        /// Human-readable explanation, interpolated with <c>additional_data</c> where relevant. For <c>DOCUMENT_AI_NAME_MISMATCH</c> it reads <c>The name extracted from the document does not match the expected name for this session: the name on the person's identity document, the expected details supplied, or the business's company name.</c>
         /// </summary>
         [JsonPropertyName("long_description")]
         public string? LongDescription { get; init; }
