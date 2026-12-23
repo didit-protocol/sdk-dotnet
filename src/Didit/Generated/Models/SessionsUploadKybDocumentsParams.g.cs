@@ -28,7 +28,7 @@ namespace Didit
         public Optional<IReadOnlyList<string>> DocumentPasswords { get; set; }
 
         /// <summary>
-        /// Required document group this upload answers.
+        /// Required document group this upload answers. For Australian companies (AU) only, set document_group=COMPANY_DETAILS while that group is pending to file a REGISTRY_EXCERPT there.
         /// </summary>
         [JsonPropertyName("document_group")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

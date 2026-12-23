@@ -87,13 +87,13 @@ namespace Didit
         public long? InReviewCount { get; init; }
 
         /// <summary>
-        /// Aggregated per-feature status across all of this business's KYB sessions. Currently the only key is <c>KYB</c> (the registry company check status). Possible values: <c>Approved</c>, <c>Declined</c>, <c>In Review</c>, <c>Not Finished</c>, <c>Resub Requested</c>.
+        /// Per-feature status of the business. Currently the only key is <c>KYB</c>: the combined decision of this business's KYB sessions that are not deleted. It is <c>Approved</c> when at least one session is Approved; otherwise <c>Declined</c> when one is Declined; otherwise <c>In Review</c> when one is In Review; otherwise <c>Resub Requested</c> when one is Resubmitted; otherwise <c>Not Finished</c> (including when no session remains). The key is absent when the business has no session and no KYB history. Independent of the business <c>status</c> and of the session counters. Possible values: <c>Approved</c>, <c>Declined</c>, <c>In Review</c>, <c>Not Finished</c>, <c>Resub Requested</c>.
         /// </summary>
         [JsonPropertyName("features")]
         public JsonElement? Features { get; init; }
 
         /// <summary>
-        /// Same data as <c>features</c>, as an ordered array of <c>{feature, status}</c> objects.
+        /// Same data as <c>features</c>, as an ordered array of <c>{feature, status}</c> objects. The <c>KYB</c> entry, when present, always has the same status as <c>features.KYB</c>.
         /// </summary>
         [JsonPropertyName("features_list")]
         public IReadOnlyList<BusinessDetailItemFeaturesList>? FeaturesList { get; init; }
