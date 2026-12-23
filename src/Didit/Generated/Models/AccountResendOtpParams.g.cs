@@ -21,7 +21,7 @@ namespace Didit
         public required string Email { get; set; }
 
         /// <summary>
-        /// Password chosen at registration.
+        /// Password sent in the latest <c>POST /programmatic/register/</c> request.
         /// </summary>
         [JsonPropertyName("password")]
         public required string Password { get; set; }

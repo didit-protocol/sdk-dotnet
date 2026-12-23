@@ -189,7 +189,7 @@ namespace Didit
         public string? Nationality { get; init; }
 
         /// <summary>
-        /// Document-specific extras that have no dedicated column (e.g. <c>first_surname</c>/<c>second_surname</c> on Spanish IDs, license classes on driving licenses).
+        /// Document-specific extras that have no dedicated column (e.g. <c>first_surname</c>/<c>second_surname</c> on Spanish IDs, license classes on driving licenses). Documents that print the holder's parents add <c>father_name</c>/<c>mother_name</c> when each parent is labelled, <c>parent_1_name</c>/<c>parent_2_name</c> when they are not, or <c>parents_names</c> when they were read as a single text, plus the matching <c>*_document_number</c> when it is printed, and <c>legal_representative_name</c>/<c>legal_representative_document_number</c> for a minor's legal representative. A key is absent when the document does not print it.
         /// </summary>
         [JsonPropertyName("extra_fields")]
         public JsonElement? ExtraFields { get; init; }

@@ -34,7 +34,7 @@ namespace Didit.Resources
         /// Programmatic Login
         /// </summary>
         /// <remarks>
-        /// Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets <c>400</c> <c>No organization found for this account.</c> even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first.
+        /// Authenticate a verified email/password Didit account that belongs to at least one organization and receive an RS256 JWT pair (default lifetime 86400s). An account that belongs to no organization any more gets <c>400</c> <c>No organization found for this account.</c> even with the right credentials: retrying or changing the password does not help, the person has to join an organization first. Console-created email/password accounts can use this endpoint; OAuth-only console accounts must set a password first. An account is verified when its email was confirmed with a code or through email verification, or when its owner set a password while signed in; any of these enables password sign-in.
         /// <para/>
         /// <c>POST /programmatic/login/</c> (<c>account.login</c>).
         /// </remarks>
@@ -54,6 +54,10 @@ namespace Didit.Resources
         /// Step 1 of programmatic onboarding. Creates a pending account and emails a 6-char code (10 min TTL). The address is checked before any account is created: one that cannot receive the code returns 400 <c>email_undeliverable</c>. Rate limits: 5/IP/hour, plus a shared hourly budget per network (/24 for IPv4, /64 for IPv6).
         /// <para/>
         /// Register with the mailbox address without a <c>+tag</c>. If normalization removes a tag (for example, <c>you+test@yourdomain.com</c> becomes <c>you@yourdomain.com</c>), registration returns 400 with an <c>email</c> field error naming that address, before looking up an account. The response is the same whether the account exists or not. No account is created or changed and no code is sent. Only explicitly configured staging test mailboxes keep their tags; production does not allow this exception.
+        /// <para/>
+        /// Registering an address whose mailbox is already verified (a mailbox confirmed with a code or through email verification, or an account whose owner set a password while signed in) changes nothing on that account and returns the same <c>201</c> response as a new registration, without issuing a confirmation code. The same <c>201</c> without a code is returned for an established account that has no password and has already signed in (for example one that signs in with an email link): no password is planted on it.
+        /// <para/>
+        /// Registering a pending signup again (not verified yet and never signed in) returns <c>200</c> and emails a new code. The password in that request is staged for 1 hour: it supersedes earlier codes, and only that password works on <c>/programmatic/resend-otp/</c>. It becomes the account's password when the new code is verified.
         /// <para/>
         /// <c>POST /programmatic/register/</c> (<c>account.register</c>).
         /// </remarks>
@@ -76,6 +80,10 @@ namespace Didit.Resources
         /// <para/>
         /// The password is required on every resend request. Omitting it returns HTTP 400 with {"password": ["This field is required."]}; no code is sent.
         /// <para/>
+        /// An account whose mailbox ownership is already verified (a verified email address, including one confirmed through email verification, or an account whose owner set a password while signed in) is rejected with HTTP 400 instead of receiving a new code.
+        /// <para/>
+        /// For a pending signup, the password must be the one sent in the latest <c>/programmatic/register/</c> request, and resend works only within 1 hour of the latest code issued by register or resend. After that hour, and for signups still pending from before this rule, resend returns HTTP 400 (<c>Invalid email or password.</c>): call <c>/programmatic/register/</c> again. An account that has already signed in cannot get a new code.
+        /// <para/>
         /// <c>POST /programmatic/resend-otp/</c> (<c>account.resend_otp</c>).
         /// </remarks>
         /// <param name="parameters">The request parameters.</param>
@@ -91,7 +99,11 @@ namespace Didit.Resources
         /// Verify Email and Issue Credentials
         /// </summary>
         /// <remarks>
-        /// Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned <c>api_key</c>. An account that already has an authenticator app or a passkey gets the same second-factor step as the login instead: <c>2fa_required: true</c> and a <c>temp_token</c>, with no tokens and no application keys.
+        /// Step 2 of onboarding. Exchanges the 6-char code for a verified account, a default org+app, and a JWT pair. Persist the returned <c>api_key</c>. A pending signup that already has an authenticator app or a passkey, and is already linked to the Didit console, gets the same second-factor step as the login instead: <c>2fa_required: true</c> and a <c>temp_token</c>, with no tokens and no application keys. The staged password is not applied and no session is revoked. Without that console link, the code is rejected with HTTP 400.
+        /// <para/>
+        /// On success, the password sent in the latest <c>/programmatic/register/</c> request becomes the account's password, and the account's earlier sessions and tokens are revoked.
+        /// <para/>
+        /// A code is bound to the account and password present when it was issued: an otherwise unexpired code is rejected with HTTP 400 (<c>Invalid or expired verification code.</c>) if the pending password was replaced or cleared, if the account was erased or renamed in the meantime (replacing the earlier <c>User not found.</c> response), or if the account has already signed in. A newer code also supersedes it. Unbound codes issued before this binding change are invalidated on rollout; call <c>/programmatic/register/</c> again to get a fresh code (<c>/programmatic/resend-otp/</c> cannot resend for these signups).
         /// <para/>
         /// <c>POST /programmatic/verify-email/</c> (<c>account.verify_email</c>).
         /// </remarks>
