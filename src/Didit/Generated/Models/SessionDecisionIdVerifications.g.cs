@@ -321,7 +321,7 @@ namespace Didit
         public JsonElement? ExtractedData { get; init; }
 
         /// <summary>
-        /// Data read from the document's barcodes. Empty when the document has none or none was read.
+        /// Data read from the document's barcodes. Empty when the document has none or none was read. When the person refused biometrics (<c>biometric_consent.status</c> is <c>declined</c> or <c>alternative_selected</c>), each barcode keeps its <c>type</c>, <c>position</c> and <c>side</c>, and its <c>data</c> is an empty string: on some documents the code holds the person's photo.
         /// </summary>
         [JsonPropertyName("barcodes")]
         public IReadOnlyList<JsonElement>? Barcodes { get; init; }
