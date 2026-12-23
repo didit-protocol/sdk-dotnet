@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.104.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.103.0...v1.104.0) (2026-12-23)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-23 ([f3502d2](https://github.com/didit-protocol/sdk-dotnet/commit/f3502d27281cdbaf4a76579ce069ec5b475572ec))
+
+
+### API changes that can break typed code
+
+* **spec:** `POST /v3/id-verification/` response `id_verification.barcodes[].data_raw`: removed ([f3502d2](https://github.com/didit-protocol/sdk-dotnet/commit/f3502d27281cdbaf4a76579ce069ec5b475572ec))
+
 ## [1.103.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.102.0...v1.103.0) (2026-12-23)
 
 
