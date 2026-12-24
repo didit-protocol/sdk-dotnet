@@ -93,8 +93,9 @@ namespace Didit
         public IReadOnlyList<SignatureResultDocuments>? Documents { get; init; }
 
         /// <summary>
-        /// The signature and initials the signer adopted for signature and initials fields. <c>null</c> until the signer adopts one.
+        /// Never returned. Read each signature or initials in <c>documents[].fields[].value</c>.
         /// </summary>
+        [Obsolete("Deprecated by the API.")]
         [JsonPropertyName("adopted_signature")]
         public SignatureResultAdoptedSignature? AdoptedSignature { get; init; }
 

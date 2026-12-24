@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>fields</c> for a document with fields, <c>read_and_agree</c> for a document without.
+    /// Never returned. <c>fields</c> is empty for a document without fields.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SignatureResultDocumentsMode.EnumJsonConverter))]

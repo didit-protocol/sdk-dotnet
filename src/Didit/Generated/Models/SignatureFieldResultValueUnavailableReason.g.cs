@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>source_empty</c> when a pre-filled field had no value in the session and <c>signature_field_data_missing_action</c> let the signer sign anyway.
+    /// Why a field filled by Didit has no value: <c>not_verified</c> (the identity or contact was not verified), <c>not_applicable</c> (a company field on a person's own signature), <c>not_provided</c> (the source has no value) or <c>set_at_confirmation</c> (a signing date before the signer confirms). Otherwise <c>null</c>.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SignatureFieldResultValueUnavailableReason.EnumJsonConverter))]
@@ -23,8 +23,17 @@ namespace Didit
             _value = value ?? throw new ArgumentNullException(nameof(value));
         }
 
-        /// <summary><c>source_empty</c></summary>
-        public static SignatureFieldResultValueUnavailableReason SourceEmpty { get; } = new("source_empty");
+        /// <summary><c>not_verified</c></summary>
+        public static SignatureFieldResultValueUnavailableReason NotVerified { get; } = new("not_verified");
+
+        /// <summary><c>not_applicable</c></summary>
+        public static SignatureFieldResultValueUnavailableReason NotApplicable { get; } = new("not_applicable");
+
+        /// <summary><c>not_provided</c></summary>
+        public static SignatureFieldResultValueUnavailableReason NotProvided { get; } = new("not_provided");
+
+        /// <summary><c>set_at_confirmation</c></summary>
+        public static SignatureFieldResultValueUnavailableReason SetAtConfirmation { get; } = new("set_at_confirmation");
 
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;

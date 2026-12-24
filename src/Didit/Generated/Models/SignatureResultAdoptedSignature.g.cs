@@ -10,12 +10,12 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// The signature and initials the signer adopted for signature and initials fields. <c>null</c> until the signer adopts one.
+    /// Never returned. Read each signature or initials in <c>documents[].fields[].value</c>.
     /// </summary>
     public sealed record SignatureResultAdoptedSignature
     {
         /// <summary>
-        /// <c>typed</c>: the verified name in a handwriting style. <c>drawn</c>: drawn with a finger or a mouse.
+        /// <c>typed</c> or <c>drawn</c>.
         /// </summary>
         [JsonPropertyName("method")]
         public SignatureResultAdoptedSignatureMethod? Method { get; init; }

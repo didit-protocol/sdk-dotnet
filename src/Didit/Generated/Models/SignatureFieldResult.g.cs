@@ -75,20 +75,21 @@ namespace Didit
         public bool? Required { get; init; }
 
         /// <summary>
-        /// A string for <c>text</c>, <c>email</c>, <c>full_name</c>, <c>date_signed</c> and <c>data</c>, a boolean for a <c>checkbox</c>, and <c>true</c> for an applied signature or initials. <c>null</c> when empty, a <c>YYYY-MM-DD</c> string for a <c>date</c> field.
+        /// A string for <c>text</c>, <c>email</c>, <c>full_name</c>, <c>date_signed</c> and <c>data</c>, a <c>YYYY-MM-DD</c> string for a <c>date</c> field, and a boolean for a <c>checkbox</c>. For an applied signature or initials, an object: <c>method</c> (<c>typed</c> or <c>drawn</c>), <c>typed_text</c> (the name the signer signs under, or its initials, with single spaces; <c>null</c> when drawn), <c>font</c> (the handwriting style of a typed one, or <c>null</c>), <c>image_sha256</c> and <c>device</c> (<c>phone</c>, <c>tablet</c> or <c>desktop</c>). A typed name is as long as the signer's name. At the Advanced and Qualified levels it is always the verified name. At the Simple level it is verified only when <c>signer.name_source</c> is <c>verified</c>. <c>null</c> when empty.
         /// </summary>
         [JsonPropertyName("value")]
         public JsonElement? Value { get; init; }
 
         /// <summary>
-        /// The value as stamped on the page: dates in the field's <c>date_format</c>, <c>Yes</c> or <c>No</c> for a checkbox, <c>Signed</c> for a signature or initials.
+        /// The value as text: dates in the field's <c>date_format</c>, <c>Checked</c> or <c>Not checked</c> for a checkbox, and the typed name or initials for a typed signature or initials. <c>null</c> for a drawn one.
         /// </summary>
         [JsonPropertyName("display_value")]
         public string? DisplayValue { get; init; }
 
         /// <summary>
-        /// Where the value came from: <c>signer</c> (typed, ticked or applied by the signer), <c>identity</c> (the verified ID), <c>contact</c> (the verified email or phone), <c>company</c> (the verified company), <c>session</c> (<c>vendor_data</c>), <c>metadata</c>, <c>api</c> (<c>sign.field_values</c>) or <c>signing_time</c> (the date signed).
+        /// Never returned.
         /// </summary>
+        [Obsolete("Deprecated by the API.")]
         [JsonPropertyName("value_source")]
         public SignatureFieldResultValueSource? ValueSource { get; init; }
 
@@ -99,13 +100,20 @@ namespace Didit
         public DateTimeOffset? FilledAt { get; init; }
 
         /// <summary>
-        /// Signature and initials only: the path of the applied image. See [Download a signature image](/sessions-api/electronic-signature/download-field-image).
+        /// Never returned. Use <c>image_file</c>.
         /// </summary>
+        [Obsolete("Deprecated by the API.")]
         [JsonPropertyName("image_url")]
         public string? ImageUrl { get; init; }
 
         /// <summary>
-        /// <c>source_empty</c> when a pre-filled field had no value in the session and <c>signature_field_data_missing_action</c> let the signer sign anyway.
+        /// Signature and initials only: the path of the applied image. See [Download a signature image](/sessions-api/electronic-signature/download-field-image).
+        /// </summary>
+        [JsonPropertyName("image_file")]
+        public string? ImageFile { get; init; }
+
+        /// <summary>
+        /// Why a field filled by Didit has no value: <c>not_verified</c> (the identity or contact was not verified), <c>not_applicable</c> (a company field on a person's own signature), <c>not_provided</c> (the source has no value) or <c>set_at_confirmation</c> (a signing date before the signer confirms). Otherwise <c>null</c>.
         /// </summary>
         [JsonPropertyName("value_unavailable_reason")]
         public SignatureFieldResultValueUnavailableReason? ValueUnavailableReason { get; init; }
