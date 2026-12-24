@@ -87,7 +87,7 @@ namespace Didit
         public DateTimeOffset? InviteSentAt { get; init; }
 
         /// <summary>
-        /// The session link with <c>?signer={token}</c>. This signer's link only. Not returned to an API key without Sessions write access.
+        /// The session link with <c>?signer={token}</c>. This signer's link only. Not returned to an API key without Sessions write access, except a connected app's key with <c>can_create_sessions: true</c>, which receives it for each co-signer its request created.
         /// </summary>
         [JsonPropertyName("signing_url")]
         public string? SigningUrl { get; init; }

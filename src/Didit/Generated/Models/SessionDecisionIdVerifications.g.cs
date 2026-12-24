@@ -255,7 +255,7 @@ namespace Didit
         public IReadOnlyList<string>? ExtraFiles { get; init; }
 
         /// <summary>
-        /// Face match score between the portrait extracted from the front document image and the front camera image. <c>null</c> when the comparison did not run; when the client reported no front-camera frame and neither side has a score, the ID verification warnings carry <c>SELFIE_MATCH_NOT_COMPUTED</c>.
+        /// Face match score between the portrait extracted from the front document image and the front camera image. <c>null</c> when the comparison did not run. When neither side has a score because the client reported no front-camera image, the biometric consent was missing or the comparison did not complete, the ID verification warnings carry <c>SELFIE_MATCH_NOT_COMPUTED</c>.
         /// </summary>
         [JsonPropertyName("front_image_camera_front_face_match_score")]
         public double? FrontImageCameraFrontFaceMatchScore { get; init; }
@@ -267,7 +267,7 @@ namespace Didit
         public double? BackImageCameraFrontFaceMatchScore { get; init; }
 
         /// <summary>
-        /// Previous sessions or face blocklist entries whose face matched the selfie the front camera took during document capture (Silent Capture Face Search). Same entry format as <c>liveness_checks[].matches</c>. <c>null</c> for sessions created before this field existed or when the search did not run; an empty array when it ran and found nothing. <c>match_image_url</c> is a presigned URL that expires.
+        /// Previous sessions or face blocklist entries whose face matched the selfie the front camera took during document capture (Silent Capture Face Search). Same entry format as <c>liveness_checks[].matches</c>. <c>null</c> for sessions created before this field existed or when the search did not run; an empty array when it ran and found nothing. When an enabled search could not run, the ID verification warnings carry <c>DOCUMENT_SELFIE_FACE_SEARCH_UNAVAILABLE</c>. <c>match_image_url</c> is a presigned URL that expires.
         /// </summary>
         [JsonPropertyName("document_selfie_face_matches")]
         public IReadOnlyList<SessionDecisionIdVerificationsDocumentSelfieFaceMatches>? DocumentSelfieFaceMatches { get; init; }
