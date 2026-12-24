@@ -15,7 +15,7 @@ namespace Didit
     public sealed record TravelRuleWalletLookup
     {
         /// <summary>
-        /// <c>book</c>: the wallet is in your address book (<c>entry_id</c>). <c>didit</c>: exactly one other Didit participant has proven ownership of it (<c>vasp_name</c>, <c>proof_state</c>). <c>ambiguous</c>: more than one other participant has proven it, so nothing about them is returned. <c>none</c>: no match.
+        /// <c>book</c>: the wallet is in your address book (<c>entry_id</c>). <c>didit</c>: exactly one other Didit participant has proven ownership of it (<c>proof_state</c>). <c>vasp_name</c> and <c>vasp_name_confirmed</c> come with it only when Didit can show that company's name. <c>ambiguous</c>: more than one other participant has proven it, so nothing about them is returned. <c>none</c>: no match.
         /// </summary>
         [JsonPropertyName("match")]
         public TravelRuleWalletLookupMatch? Match { get; init; }
@@ -33,10 +33,16 @@ namespace Didit
         public string? EntryId { get; init; }
 
         /// <summary>
-        /// Legal name of the participant that proved the wallet. Only with <c>match: didit</c>.
+        /// Company name of the participant that proved the wallet. Only with <c>match: didit</c> when Didit can display a company name; omitted when the name is withheld.
         /// </summary>
         [JsonPropertyName("vasp_name")]
         public string? VaspName { get; init; }
+
+        /// <summary>
+        /// Whether Didit confirmed <c>vasp_name</c> (<c>true</c>) or the participant supplied it (<c>false</c>). Only present alongside <c>vasp_name</c>.
+        /// </summary>
+        [JsonPropertyName("vasp_name_confirmed")]
+        public bool? VaspNameConfirmed { get; init; }
 
         /// <summary>
         /// Only with <c>match: didit</c>.

@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>not_required</c>; <c>pending</c> (required and not given: the person has not answered yet, or <c>reason</c> says why it was not collected); <c>given</c>; <c>declined</c> (the person declined and the session ended as <c>Declined</c>); <c>alternative_selected</c> (Quebec only: the person chose the verification that uses no biometrics, <c>verification_mode</c> is <c>non_biometric_alternative</c>, and the session's face data was deleted. The session goes to <c>In Review</c> for a person to decide; this value stays after they do, so read the session's own <c>status</c> for the outcome).
+    /// <c>not_required</c>; <c>pending</c> (required and not given: the person has not answered yet, or <c>reason</c> says why it was not collected. A finished session can still say so: when a selfie was taken before the need was known and the person never answered, the session goes to <c>In Review</c> instead of <c>Approved</c>); <c>given</c>; <c>declined</c> (the person declined and the session ended as <c>Declined</c>); <c>alternative_selected</c> (Quebec only: the person chose the verification that uses no biometrics, <c>verification_mode</c> is <c>non_biometric_alternative</c>, and the session's face data was deleted. The session goes to <c>In Review</c> for a person to decide; this value stays after they do, so read the session's own <c>status</c> for the outcome).
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SessionDecisionBiometricConsentStatus.EnumJsonConverter))]

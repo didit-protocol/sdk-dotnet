@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>book</c>: the wallet is in your address book (<c>entry_id</c>). <c>didit</c>: exactly one other Didit participant has proven ownership of it (<c>vasp_name</c>, <c>proof_state</c>). <c>ambiguous</c>: more than one other participant has proven it, so nothing about them is returned. <c>none</c>: no match.
+    /// <c>book</c>: the wallet is in your address book (<c>entry_id</c>). <c>didit</c>: exactly one other Didit participant has proven ownership of it (<c>proof_state</c>). <c>vasp_name</c> and <c>vasp_name_confirmed</c> come with it only when Didit can show that company's name. <c>ambiguous</c>: more than one other participant has proven it, so nothing about them is returned. <c>none</c>: no match.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(TravelRuleWalletLookupMatch.EnumJsonConverter))]
