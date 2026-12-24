@@ -26,7 +26,7 @@ namespace Didit.Resources
         /// Create Application
         /// </summary>
         /// <remarks>
-        /// Create an application inside an organization, in the data location you choose (<c>data_location</c>, the European Union by default; it can't be changed afterwards). The response includes <c>api_key</c>; persist it now (recoverable via GET). Requires owner/admin JWT.
+        /// Create an application inside an organization, in the data location you choose (<c>data_location</c>, the European Union by default; it can't be changed afterwards). The response includes <c>api_key</c>; persist it now (recoverable via GET). A connected app receives a short-lived key in <c>api_key</c> instead, which it must not store (see the <c>Application</c> schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. Requires owner/admin JWT.
         /// <para/>
         /// Set initiate_login_uri to your HTTPS sign-in page on the exact website_url hostname, or an empty string to disable admin-sent sign-in links. Changing website_url also revalidates the saved sign-in URI. Invalid values return 400 with an initiate_login_uri field error; hostname and URI policy failures use https_url_on_registered_website_required. An MCP token (a "Log in with Didit" grant, <c>token_use</c> <c>mcp</c>) also needs the <c>didit:management</c> scope, which carries the <c>applications</c> resource; a grant limited to <c>didit:verification</c> is refused with 403 before anything is created.
         /// <para/>
@@ -64,7 +64,7 @@ namespace Didit.Resources
         /// Get Application Credentials
         /// </summary>
         /// <remarks>
-        /// Read one application's full record including <c>client_id</c> and <c>api_key</c>. Use this to recover a lost <c>api_key</c>. An MCP token (a "Log in with Didit" grant, <c>token_use</c> <c>mcp</c>) also needs the <c>didit:management</c> scope, which carries the <c>applications</c> resource; a grant limited to <c>didit:verification</c> is refused with 403 before the application is read.
+        /// Read one application's full record including <c>client_id</c> and <c>api_key</c>. Use this to recover a lost <c>api_key</c>. A connected app reads a short-lived key here: read it each time it needs one and never store it. An MCP token (a "Log in with Didit" grant, <c>token_use</c> <c>mcp</c>) also needs the <c>didit:management</c> scope, which carries the <c>applications</c> resource; a grant limited to <c>didit:verification</c> is refused with 403 before the application is read.
         /// <para/>
         /// <c>GET /organizations/me/{org_id}/applications/{app_id}/</c> (<c>account.applications.retrieve</c>).
         /// </remarks>
@@ -82,7 +82,7 @@ namespace Didit.Resources
         /// Update Application
         /// </summary>
         /// <remarks>
-        /// Update application metadata (name, URLs, redirect URIs). <c>api_key</c> and <c>client_id</c> are never rotated. <c>products</c> is read-only: a <c>products</c> key in the body is ignored. <c>data_location</c> can't be changed after the application is created, except once on the live application created with your organization, while it is unused (see the request body). Requires owner/admin JWT.
+        /// Update application metadata (name, URLs, redirect URIs). The application's own <c>api_key</c> and <c>client_id</c> are never rotated. A connected app receives a short-lived key in <c>api_key</c> instead, which it must not store (see the <c>Application</c> schema). If a request from a connected app contains rotate_secret, rotate_secret_key or revoke_previous_secret, with any value, the API returns 403 and makes no changes. <c>products</c> is read-only: a <c>products</c> key in the body is ignored. <c>data_location</c> can't be changed after the application is created, except once on the live application created with your organization, while it is unused (see the request body). Requires owner/admin JWT.
         /// <para/>
         /// Set initiate_login_uri to your HTTPS sign-in page on the exact website_url hostname, or an empty string to disable admin-sent sign-in links. Changing website_url also revalidates the saved sign-in URI. Invalid values return 400 with an initiate_login_uri field error; hostname and URI policy failures use https_url_on_registered_website_required. An MCP token (a "Log in with Didit" grant, <c>token_use</c> <c>mcp</c>) also needs the <c>didit:management</c> scope, which carries the <c>applications</c> resource; a grant limited to <c>didit:verification</c> is refused with 403 before anything is changed.
         /// <para/>
