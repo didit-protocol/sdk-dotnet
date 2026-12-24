@@ -21,6 +21,12 @@ namespace Didit
         public string? SessionId { get; init; }
 
         /// <summary>
+        /// True when Didit returned an eligible existing User Verification session. False for a new session.
+        /// </summary>
+        [JsonPropertyName("reused")]
+        public bool? Reused { get; init; }
+
+        /// <summary>
         /// Sequential, human-friendly number assigned to the session inside your application. Useful for support and dashboards.
         /// </summary>
         [JsonPropertyName("session_number")]
@@ -45,7 +51,7 @@ namespace Didit
         public string? VendorData { get; init; }
 
         /// <summary>
-        /// Arbitrary JSON payload you stored with the session at creation time. Echoed back verbatim — whatever JSON value you sent (object, string, number, array) is returned as-is, though a JSON object is recommended. Not shown to the end user. Always present in responses; <c>null</c> when not provided at creation time.
+        /// Current session metadata, or <c>null</c> if unset. A retry preserves changes that workflow actions made to protected values, even when you resend their original values. Not shown to the end user.
         /// </summary>
         [JsonPropertyName("metadata")]
         public JsonElement? Metadata { get; init; }
@@ -69,7 +75,7 @@ namespace Didit
         public SessionsCreateResponseStatus? Status { get; init; }
 
         /// <summary>
-        /// Final redirect URL the user is sent to after completing the flow. Didit appends <c>?verificationSessionId={session_id}&amp;status={status}</c> to this URL. Falls back to the workflow's configured callback URL when not provided in the request; <c>null</c> when neither is set. When the application has allowed domains and this URL is a web URL outside them (for example a workflow default set before the list changed), the hosted flow does not redirect the user to it.
+        /// Final redirect URL the user is sent to after completing the flow. Didit appends <c>?verificationSessionId={session_id}&amp;status={status}</c> to this URL. On creation, defaults to the workflow callback or <c>null</c>. Omitting it on reuse keeps the existing callback. When the application has allowed domains and this URL is a web URL outside them (for example a workflow default set before the list changed), the hosted flow does not redirect the user to it.
         /// </summary>
         [JsonPropertyName("callback")]
         public string? Callback { get; init; }
