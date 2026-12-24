@@ -33,7 +33,7 @@ namespace Didit
         public string? Note { get; init; }
 
         /// <summary>
-        /// Who attached it. In the pickup portal, a file you sent shows your VASP name, never the person or API key behind it.
+        /// Who attached it. On the public pickup portal, a file from the sending VASP shows that company's name, never the person or API key behind it, or an empty string when its company name is withheld.
         /// </summary>
         [JsonPropertyName("uploaded_by")]
         public string? UploadedBy { get; init; }

@@ -51,7 +51,7 @@ namespace Didit
         public string? TargetImage { get; init; }
 
         /// <summary>
-        /// Face match verification warnings
+        /// Face match verification warnings. <c>FACE_MATCH_NOT_COMPUTED</c> with <c>additional_data</c> <c>{"reason": "new_document_not_compared"}</c> means a new document was submitted after this face match and the selfie was not compared with it. The report keeps its <c>status</c> and <c>score</c>, and only the session is affected: it resolves to <c>In Review</c> where it would have been <c>Approved</c>, and <c>face_match_not_computed_action</c> does not apply. A session that is <c>In Review</c> for another reason carries the warning too, and one that is <c>Declined</c> for another reason stays <c>Declined</c>.
         /// </summary>
         [JsonPropertyName("warnings")]
         public IReadOnlyList<SessionDecisionFaceMatchesWarnings>? Warnings { get; init; }
