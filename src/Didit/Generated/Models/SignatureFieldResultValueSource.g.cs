@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Where the value came from: <c>signer</c> (typed, ticked or applied by the signer), <c>identity</c> (the verified ID), <c>contact</c> (the verified email or phone), <c>company</c> (the verified company), <c>session</c> (<c>vendor_data</c>), <c>metadata</c>, <c>api</c> (<c>sign.field_values</c>) or <c>signing_time</c> (the date signed).
+    /// Never returned.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SignatureFieldResultValueSource.EnumJsonConverter))]

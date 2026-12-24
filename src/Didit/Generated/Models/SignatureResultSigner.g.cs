@@ -51,7 +51,7 @@ namespace Didit
         public string? IdentitySessionId { get; init; }
 
         /// <summary>
-        /// How the signer's name was supplied: <c>verified</c> (from the ID checked in the session), <c>declared</c> (typed by the signer), or <c>sender</c> (given by the sender on a co-signing request).
+        /// Simple level only: how the signer's name was supplied. <c>verified</c> (from the ID checked in the session), <c>declared</c> (typed by the signer), or <c>sender</c> (given by the sender on a co-signing request). Advanced and Qualified signatures always use the verified name and don't return this field.
         /// </summary>
         [JsonPropertyName("name_source")]
         public SignatureResultSignerNameSource? NameSource { get; init; }

@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>typed</c>: the verified name in a handwriting style. <c>drawn</c>: drawn with a finger or a mouse.
+    /// <c>typed</c> or <c>drawn</c>.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SignatureResultAdoptedSignatureMethod.EnumJsonConverter))]

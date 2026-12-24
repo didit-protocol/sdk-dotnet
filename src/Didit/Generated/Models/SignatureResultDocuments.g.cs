@@ -123,8 +123,9 @@ namespace Didit
         public string? SignedFile { get; init; }
 
         /// <summary>
-        /// <c>fields</c> for a document with fields, <c>read_and_agree</c> for a document without.
+        /// Never returned. <c>fields</c> is empty for a document without fields.
         /// </summary>
+        [Obsolete("Deprecated by the API.")]
         [JsonPropertyName("mode")]
         public SignatureResultDocumentsMode? Mode { get; init; }
 

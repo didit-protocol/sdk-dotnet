@@ -68,13 +68,13 @@ namespace Didit.Resources
         /// Download a signature image
         /// </summary>
         /// <remarks>
-        /// Download the signature or initials a signer applied to a field, as PNG. Use the <c>image_url</c> of the field in <c>signatures[].documents[].fields[]</c>. Your custom-access API key needs Sessions read, Media read and Decisions read.
+        /// Download the signature or initials a signer applied to a field, as PNG. Use the <c>image_file</c> of the field in <c>signatures[].documents[].fields[]</c>. Your custom-access API key needs Sessions read, Media read and Decisions read.
         /// <para/>
         /// <c>GET /v3/session/{sessionId}/signatures/{nodeId}/fields/{fieldId}/image/</c> (<c>sessions.signatures.download_field_image</c>).
         /// </remarks>
         /// <param name="sessionId">The User Verification (KYC) or Business Verification (KYB) session.</param>
         /// <param name="nodeId">The E-signature step: <c>node_id</c> of the item in <c>signatures[]</c>.</param>
-        /// <param name="fieldId">The field on this signer's copy, as in the field's <c>image_url</c>.</param>
+        /// <param name="fieldId">The field on this signer's copy, as in the field's <c>image_file</c>.</param>
         /// <param name="requestOptions">Per-request overrides of the client options.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
         public async Task<BinaryResponse> DownloadFieldImageAsync(string sessionId, string nodeId, string fieldId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
