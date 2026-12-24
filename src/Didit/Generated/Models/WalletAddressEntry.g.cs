@@ -81,7 +81,7 @@ namespace Didit
         public string? Memo { get; init; }
 
         /// <summary>
-        /// Your per-wallet travel address for this wallet: give it to the sending VASP so its TRP inquiry names this wallet. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved.
+        /// This travel address identifies a single wallet. Incoming TRP requests are unavailable. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved.
         /// </summary>
         [JsonPropertyName("receiving_travel_address")]
         public string? ReceivingTravelAddress { get; init; }
