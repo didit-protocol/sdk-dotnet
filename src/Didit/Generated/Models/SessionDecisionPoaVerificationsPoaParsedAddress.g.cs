@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// Response object (SessionDecisionPoaVerificationsPoaParsedAddress).
+    /// Structured, geocoded breakdown of the proof of address document address. When the address was read in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged.
     /// </summary>
     public sealed record SessionDecisionPoaVerificationsPoaParsedAddress
     {
@@ -61,6 +61,18 @@ namespace Didit
         /// </summary>
         [JsonPropertyName("document_location")]
         public SessionDecisionPoaVerificationsPoaParsedAddressDocumentLocation? DocumentLocation { get; init; }
+
+        /// <summary>
+        /// Canonical geocoded address string.
+        /// </summary>
+        [JsonPropertyName("formatted_address")]
+        public string? FormattedAddress { get; init; }
+
+        /// <summary>
+        /// Raw geocoder result for the address, including coordinates.
+        /// </summary>
+        [JsonPropertyName("raw_results")]
+        public SessionDecisionPoaVerificationsPoaParsedAddressRawResults? RawResults { get; init; }
 
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]

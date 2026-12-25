@@ -165,7 +165,7 @@ namespace Didit
         public string? Address { get; init; }
 
         /// <summary>
-        /// Geocoded, normalized version of <c>address</c>.
+        /// Geocoded, normalized version of <c>address</c>. In Latin script when the address was read in Latin script and a Latin-script name exists for the place.
         /// </summary>
         [JsonPropertyName("formatted_address")]
         public string? FormattedAddress { get; init; }
@@ -201,7 +201,7 @@ namespace Didit
         public IdVerificationVerifyResponseIdVerificationMrz? Mrz { get; init; }
 
         /// <summary>
-        /// Structured, geocoded breakdown of <c>address</c>. <c>null</c> when the document carries no address or it could not be parsed.
+        /// Structured, geocoded breakdown of <c>address</c>. <c>null</c> when the document carries no address or it could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged.
         /// </summary>
         [JsonPropertyName("parsed_address")]
         public IdVerificationVerifyResponseIdVerificationParsedAddress? ParsedAddress { get; init; }

@@ -87,13 +87,13 @@ namespace Didit
         public string? PoaAddress { get; init; }
 
         /// <summary>
-        /// Formatted address from the proof of address document
+        /// Formatted address from the proof of address document. In Latin script when the address was read in Latin script and a Latin-script name exists for the place.
         /// </summary>
         [JsonPropertyName("poa_formatted_address")]
         public string? PoaFormattedAddress { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;poa_parsed_address&lt;/c&gt; field.
+        /// Structured, geocoded breakdown of the proof of address document address. When the address was read in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged.
         /// </summary>
         [JsonPropertyName("poa_parsed_address")]
         public SessionDecisionPoaVerificationsPoaParsedAddress? PoaParsedAddress { get; init; }
@@ -123,16 +123,16 @@ namespace Didit
         public string? ExpectedDetailsAddress { get; init; }
 
         /// <summary>
-        /// Expected formatted address for verification
+        /// Expected formatted address for verification. In Latin script when the expected address is in Latin script and a Latin-script name exists for the place.
         /// </summary>
         [JsonPropertyName("expected_details_formatted_address")]
         public string? ExpectedDetailsFormattedAddress { get; init; }
 
         /// <summary>
-        /// Expected parsed address details for verification
+        /// Expected parsed address details for verification. When the expected address is in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged.
         /// </summary>
         [JsonPropertyName("expected_details_parsed_address")]
-        public JsonElement? ExpectedDetailsParsedAddress { get; init; }
+        public SessionDecisionPoaVerificationsExpectedDetailsParsedAddress? ExpectedDetailsParsedAddress { get; init; }
 
         /// <summary>
         /// Additional banking and contact details extracted from the document.
