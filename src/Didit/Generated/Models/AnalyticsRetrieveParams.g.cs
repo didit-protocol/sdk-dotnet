@@ -84,6 +84,13 @@ namespace Didit
         [JsonIgnore]
         public string? ActionType { get; set; }
 
+        /// <summary>
+        /// Transaction widgets only: comma-separated currency kinds, <c>fiat</c> or <c>crypto</c> (case-insensitive). <c>crypto</c> matches finance transactions sent with <c>currency_kind: crypto</c>; <c>fiat</c> matches every other finance transaction, including those sent without a currency kind. When <c>transaction_type</c> selects <c>finance</c> together with other types, <c>currency_type</c> narrows only the finance transactions and the other types keep all theirs. In every other case it applies to all selected types (every type when <c>transaction_type</c> is omitted), so send <c>transaction_type=finance</c> to count finance transactions only. Unknown values match no finance transaction.
+        /// </summary>
+        [JsonPropertyName("currency_type")]
+        [JsonIgnore]
+        public string? CurrencyType { get; set; }
+
         /// <summary>Fields not described by this SDK version, kept as raw JSON (sent with requests, filled from responses).</summary>
         [JsonExtensionData]
         public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }

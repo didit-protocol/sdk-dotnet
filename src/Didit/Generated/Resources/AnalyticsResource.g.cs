@@ -97,6 +97,7 @@ namespace Didit.Resources
             request.Query.Add("tag", parameters?.Tag);
             request.Query.Add("transaction_type", parameters?.TransactionType);
             request.Query.Add("action_type", parameters?.ActionType);
+            request.Query.Add("currency_type", parameters?.CurrencyType);
             return _pipeline.SendJsonAsync<AnalyticsRetrieveResponse>(request, requestOptions, cancellationToken);
         }
 
