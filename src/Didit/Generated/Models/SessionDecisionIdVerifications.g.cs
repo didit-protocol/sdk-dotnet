@@ -207,7 +207,7 @@ namespace Didit
         public string? Address { get; init; }
 
         /// <summary>
-        /// Formatted full address
+        /// Formatted full address. In Latin script when the address was read in Latin script and a Latin-script name exists for the place.
         /// </summary>
         [JsonPropertyName("formatted_address")]
         public string? FormattedAddress { get; init; }
@@ -243,7 +243,7 @@ namespace Didit
         public SessionDecisionIdVerificationsMrz? Mrz { get; init; }
 
         /// <summary>
-        /// Structured address details
+        /// Structured address details. When the address was read in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged.
         /// </summary>
         [JsonPropertyName("parsed_address")]
         public SessionDecisionIdVerificationsParsedAddress? ParsedAddress { get; init; }

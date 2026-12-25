@@ -69,13 +69,13 @@ namespace Didit
         public string? PoaAddress { get; init; }
 
         /// <summary>
-        /// Geocoded, normalized version of <c>poa_address</c>.
+        /// Geocoded, normalized version of <c>poa_address</c>. In Latin script when the address was read in Latin script and a Latin-script name exists for the place.
         /// </summary>
         [JsonPropertyName("poa_formatted_address")]
         public string? PoaFormattedAddress { get; init; }
 
         /// <summary>
-        /// Structured, geocoded breakdown of the document address. <c>null</c> when the address could not be parsed.
+        /// Structured, geocoded breakdown of the document address. <c>null</c> when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged. <c>formatted_address</c> and <c>raw_results</c> are returned only when <c>save_api_request</c> is <c>true</c>.
         /// </summary>
         [JsonPropertyName("poa_parsed_address")]
         public ProofOfAddressVerifyResponsePoaPoaParsedAddress? PoaParsedAddress { get; init; }
@@ -87,16 +87,16 @@ namespace Didit
         public string? ExpectedDetailsAddress { get; init; }
 
         /// <summary>
-        /// Geocoded, normalized version of <c>expected_address</c>; <c>null</c> when not provided or not geocodable.
+        /// Geocoded, normalized version of <c>expected_address</c>; <c>null</c> when not provided or not geocodable. In Latin script when the expected address is in Latin script and a Latin-script name exists for the place.
         /// </summary>
         [JsonPropertyName("expected_details_formatted_address")]
         public string? ExpectedDetailsFormattedAddress { get; init; }
 
         /// <summary>
-        /// Full geocoding result for <c>expected_address</c> (street/city/region/country/postal code plus raw geocoder output and an <c>is_verified</c> flag). <c>null</c> when <c>expected_address</c> was not provided.
+        /// Full geocoding result for <c>expected_address</c> (street/city/region/country/postal code plus raw geocoder output and an <c>is_verified</c> flag). <c>null</c> when <c>expected_address</c> was not provided. When the expected address is in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged.
         /// </summary>
         [JsonPropertyName("expected_details_parsed_address")]
-        public JsonElement? ExpectedDetailsParsedAddress { get; init; }
+        public ProofOfAddressVerifyResponsePoaExpectedDetailsParsedAddress? ExpectedDetailsParsedAddress { get; init; }
 
         /// <summary>
         /// Primary holder name extracted from the document; compared against <c>expected_first_name</c>/<c>expected_last_name</c> when provided. <c>null</c> declines with <c>POA_NAME_NOT_DETECTED</c> on this endpoint.
