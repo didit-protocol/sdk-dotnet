@@ -928,24 +928,34 @@ class SyncGuardTest(unittest.TestCase):
           esac
         }
         """
-        for authors, status, expected in [
-            (["bot"], 1, ""),
-            (["bot"], 0, "skip=false"),
-            (["bot", "human"], 0, "skip=true"),
-            ([None], 0, "skip=true"),
-            ([], 0, "skip=false"),
+
+        def comparison(*authors: str | None) -> str:
+            return json.dumps({"commits": [{"commit": {"author": {"email": email}}} for email in authors]})
+
+        for response, status, expected in [
+            (comparison("bot"), 1, ""),
+            ("", 0, ""),
+            ("{}", 0, ""),
+            (comparison("bot"), 0, "skip=false"),
+            (comparison("bot", "human"), 0, "skip=true"),
+            (comparison(None), 0, "skip=true"),
+            (comparison(), 0, "skip=false"),
         ]:
-            with self.subTest(authors=authors, status=status), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(response=response, status=status), tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp) / "output"
                 output.touch()
-                commits = [{"commit": {"author": {"email": email}}} for email in authors]
                 result = subprocess.run(
                     ["bash", "-eo", "pipefail", "-c", stub + guard],
-                    env=dict(os.environ, BOT_EMAIL="bot", GITHUB_OUTPUT=str(output),
-                             RESPONSE=json.dumps({"commits": commits}), STATUS=str(status)),
+                    env=dict(
+                        os.environ, BOT_EMAIL="bot", GITHUB_OUTPUT=str(output),
+                        RESPONSE=response, STATUS=str(status),
+                    ),
                     capture_output=True, text=True, timeout=10,
                 )
-                self.assertEqual(result.returncode, status, result.stderr)
+                if expected:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(output.read_text().strip(), expected)
 
 

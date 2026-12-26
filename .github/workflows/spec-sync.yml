@@ -62,8 +62,9 @@ jobs:
           open="$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[].number')"
           if [ -n "$open" ]; then
             comparison="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$SYNC_BRANCH")"
-            people="$(jq -e --arg bot "$BOT_EMAIL" '
-              .commits | arrays | map(select(.commit.author.email != $bot)) | length
+            people="$(jq -se --arg bot "$BOT_EMAIL" '
+              select(length == 1) | .[0].commits | arrays
+              | map(select(.commit.author.email != $bot)) | length
             ' <<< "$comparison")"
             if [ "$people" -gt 0 ]; then
               echo "::warning::Pull request #$open has commits from people; not updating $SYNC_BRANCH. Merge or close it first."
