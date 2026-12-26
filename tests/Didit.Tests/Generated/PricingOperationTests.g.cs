@@ -119,6 +119,26 @@ namespace Didit.Tests.Generated
         }
 
         [Fact]
+        public async Task Pricing_PhoneLookup()
+        {
+            var handler = new MockHttpHandler();
+            // Response body from the spec's example.
+            handler.Enqueue(200, "{\"basic\": {\"price_usd\": \"0.0060\", \"price_eur\": \"0.0055\"}, \"risk\": {\"price_usd\": \"0.0400\", \"price_eur\": \"0.0369\"}, \"social\": {\"price_usd\": \"0.0500\", \"price_eur\": \"0.0462\", \"add_on_to\": \"risk\", \"total_price_usd\": \"0.0900\"}}");
+            using var client = TestClients.Create(handler);
+            var result = await client.Pricing.PhoneLookupAsync();
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("GET", request.Method);
+            Assert.Equal("verification.didit.me", request.Uri.Host);
+            Assert.Equal("/v3/organization/phone-lookup-pricing/", request.Path);
+            Assert.Equal("", request.Query);
+            Assert.Null(request.Header("x-api-key"));
+            Assert.Null(request.Header("Authorization"));
+            Assert.Empty(request.Body);
+            Assert.NotNull(result);
+        }
+
+        [Fact]
         public async Task Pricing_PhoneVerification()
         {
             var handler = new MockHttpHandler();
