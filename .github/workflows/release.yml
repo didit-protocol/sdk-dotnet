@@ -48,6 +48,11 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
       - name: Check that the release tag matches the version in Directory.Build.props
         id: version
         env:

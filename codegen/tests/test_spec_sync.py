@@ -912,6 +912,55 @@ class PinnedUpstreamChangeTest(unittest.TestCase):
         self.assertEqual(message, "chore(spec): sync API spec 2026-10-17\n")
 
 
+class SyncGuardTest(unittest.TestCase):
+    def test_only_bot_commits_allow_branch_update(self) -> None:
+        workflow = (REPO / ".github/workflows/spec-sync.yml").read_text("utf-8")
+        guard = workflow.split("id: guard", 1)[1].split("run: |\n", 1)[1].split("\n\n", 1)[0]
+        # An open PR and changed upstream inputs make the guard decisive.
+        stub = """
+        gh() {
+          case "$1" in
+            pr) echo 42 ;;
+            api)
+              if [ "$3" = --jq ]; then jq -r "$4" <<< "$RESPONSE"; else echo "$RESPONSE"; fi
+              return "$STATUS" ;;
+            *) return 99 ;;
+          esac
+        }
+        """
+
+        def comparison(*authors: str | None) -> str:
+            commits = [{"commit": {"author": {"email": email}}} for email in authors]
+            return json.dumps({"total_commits": len(commits), "commits": commits})
+
+        for response, status, expected in [
+            (comparison("bot"), 1, ""),
+            ("", 0, ""),
+            ("{}", 0, ""),
+            ('{"total_commits": 1, "commits": []}', 0, ""),
+            (comparison("bot"), 0, "skip=false"),
+            (comparison("bot", "human"), 0, "skip=true"),
+            (comparison(None), 0, "skip=true"),
+            (comparison(), 0, "skip=false"),
+        ]:
+            with self.subTest(response=response, status=status), tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp) / "output"
+                output.touch()
+                result = subprocess.run(
+                    ["bash", "-eo", "pipefail", "-c", stub + guard],
+                    env=dict(
+                        os.environ, BOT_EMAIL="bot", GITHUB_OUTPUT=str(output),
+                        RESPONSE=response, STATUS=str(status),
+                    ),
+                    capture_output=True, text=True, timeout=10,
+                )
+                if expected:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(output.read_text().strip(), expected)
+
+
 class ReleaseConfigTest(unittest.TestCase):
     """release-please-config.json turns the spec sync commit into the release DESIGN.md section 13 describes."""
 
