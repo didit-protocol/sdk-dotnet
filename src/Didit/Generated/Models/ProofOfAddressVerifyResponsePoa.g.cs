@@ -75,7 +75,7 @@ namespace Didit
         public string? PoaFormattedAddress { get; init; }
 
         /// <summary>
-        /// Structured, geocoded breakdown of the document address. <c>null</c> when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c>, <c>region</c> and <c>formatted_address</c> come in Latin script; <c>postal_code</c>, <c>country</c>, coordinates and <c>raw_results</c> are unchanged. <c>formatted_address</c> and <c>raw_results</c> are returned only when <c>save_api_request</c> is <c>true</c>.
+        /// Structured, geocoded breakdown of the document address. <c>null</c> when the address could not be parsed. When the address was read in Latin script and a Latin-script name exists for the place, <c>street_1</c>, <c>street_2</c>, <c>city</c> and <c>region</c> come in Latin script; <c>postal_code</c>, <c>country</c> and <c>document_location</c> are unchanged.
         /// </summary>
         [JsonPropertyName("poa_parsed_address")]
         public ProofOfAddressVerifyResponsePoaPoaParsedAddress? PoaParsedAddress { get; init; }
