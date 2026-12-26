@@ -284,6 +284,27 @@ namespace Didit.Tests.Authentication
             Assert.Equal(new DateTimeOffset(2026, 10, 17, 12, 4, 0, TimeSpan.Zero), stepUp.CompletedAt);
         }
 
+        [Theory]
+        [InlineData("payout", "900")]
+        [InlineData("device", "900.0")]
+        public async Task PayoutExampleAcceptsAnEquivalentAmountOnce(string rule, string amount)
+        {
+            const string id = "00000000-0000-4000-8000-000000000001";
+            _issuer.Runtime = _ => StubHttpHandler.Json(JsonSerializer.Serialize(new
+            {
+                id, rule, status = "approved", amount = "900.00", currency = "EUR",
+            }));
+            using var auth = _issuer.Create();
+            var result = await auth.RetrieveStepUpAsync(AccessToken, id);
+            var approvals = new PayoutApprovals();
+
+            Assert.False(approvals.TryUse(result, "900.01"));
+            Assert.False(approvals.TryUse(result, "900.00000000000000000000000000001"));
+            Assert.False(approvals.TryUse(result, "900,00"));
+            Assert.True(approvals.TryUse(result, amount));
+            Assert.False(approvals.TryUse(result, "900.00"));
+        }
+
         [Fact]
         public async Task RetrieveStepUpEscapesTheId()
         {

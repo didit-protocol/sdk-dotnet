@@ -21,8 +21,7 @@ const string RedirectUri = "http://localhost:5082/callback";
 
 // Demo storage for pending sign-ins; use your session store in production.
 var pending = new ConcurrentDictionary<string, (string Verifier, string Nonce)>();
-// Step-ups already spent on a payout; in production, store the id with the payout under a unique constraint.
-var usedStepUps = new ConcurrentDictionary<string, bool>();
+var approvals = new PayoutApprovals();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(auth);
@@ -84,9 +83,9 @@ app.MapPost("/payouts", async (HttpRequest request, string amount, string? stepU
     }
 
     var result = await auth.RetrieveStepUpAsync(accessToken, stepUpId);
-    // An approval covers the action, amount and currency it was asked for. Accept each step-up once.
-    var covers = result.IsApproved && result.Rule is "payout" or "device" && result.Amount == amount && result.Currency == "EUR";
-    return covers && usedStepUps.TryAdd(stepUpId, true) ? Results.Ok(new { paid = amount }) : Results.Json(new { status = result.Status }, statusCode: StatusCodes.Status403Forbidden);
+    return approvals.TryUse(result, amount)
+        ? Results.Ok(new { paid = amount })
+        : Results.Json(new { status = result.Status }, statusCode: StatusCodes.Status403Forbidden);
 });
 
 app.Run();
