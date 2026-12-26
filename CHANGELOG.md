@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.112.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.111.0...v1.112.0) (2026-12-26)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-25 ([ee2b2b0](https://github.com/didit-protocol/sdk-dotnet/commit/ee2b2b08c4c58300ac20c62210c285ae8773d3ee))
+* **spec:** sync API spec 2026-12-26 ([bd007d4](https://github.com/didit-protocol/sdk-dotnet/commit/bd007d416925a38b692cc8607be658a6e85e3831))
+
+
+### API changes that can break typed code
+
+* **spec:** `POST /v3/poa/` response `poa.poa_parsed_address.formatted_address`: removed ([bd007d4](https://github.com/didit-protocol/sdk-dotnet/commit/bd007d416925a38b692cc8607be658a6e85e3831))
+* **spec:** `POST /v3/poa/` response `poa.poa_parsed_address.raw_results`: removed ([bd007d4](https://github.com/didit-protocol/sdk-dotnet/commit/bd007d416925a38b692cc8607be658a6e85e3831))
+
 ## [1.111.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.110.0...v1.111.0) (2026-12-25)
 
 
