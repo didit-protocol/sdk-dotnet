@@ -77,13 +77,13 @@ app.MapPost("/payouts", async (HttpRequest request, string amount, string? stepU
     if (stepUpId is null)
     {
         var stepUp = await auth.CreateStepUpAsync(accessToken, "payout", amount: amount, currency: "EUR", returnTo: "https://example.com/payouts/confirm");
-        return stepUp.Required
-            ? Results.Json(new { step_up_id = stepUp.Id, verification_url = stepUp.VerificationUrl }, statusCode: StatusCodes.Status403Forbidden)
-            : Results.Ok(new { paid = amount });
+        return PayoutApprovals.CanSkipStepUp(stepUp)
+            ? Results.Ok(new { paid = amount })
+            : Results.Json(new { step_up_id = stepUp.Id, verification_url = stepUp.VerificationUrl }, statusCode: StatusCodes.Status403Forbidden);
     }
 
     var result = await auth.RetrieveStepUpAsync(accessToken, stepUpId);
-    return approvals.TryUse(result, amount)
+    return approvals.TryUse(result, stepUpId, amount)
         ? Results.Ok(new { paid = amount })
         : Results.Json(new { status = result.Status }, statusCode: StatusCodes.Status403Forbidden);
 });
