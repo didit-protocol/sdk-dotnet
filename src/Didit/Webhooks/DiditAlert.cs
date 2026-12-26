@@ -21,7 +21,7 @@ namespace Didit
             Payload = payload;
             WebhookType = WebhookJson.GetString(payload, "webhook_type") ?? string.Empty;
             AlertId = WebhookJson.GetString(payload, "alert_id");
-            CreatedAt = WebhookJson.GetInt64(payload, "created_at");
+            CreatedAt = WebhookJson.GetInt64(payload, "created_at", WebhookSignature.RawBody);
             Severity = WebhookJson.GetString(payload, "severity");
             Title = WebhookJson.GetString(payload, "title");
             Subtitle = WebhookJson.GetString(payload, "subtitle");
@@ -282,7 +282,7 @@ namespace Didit
             CountryName = WebhookJson.GetString(values, "country_name");
             StartedAt = BankEventReader.ReadDateTime(values, "started_at");
             ResolvedAt = BankEventReader.ReadDateTime(values, "resolved_at");
-            DurationMinutes = WebhookJson.GetInt64(values, "duration_minutes");
+            DurationMinutes = WebhookJson.GetInt64(values, "duration_minutes", WebhookSignature.RawBody);
             IncidentTitle = WebhookJson.GetString(values, "title");
             IncidentBody = WebhookJson.GetString(values, "body");
         }

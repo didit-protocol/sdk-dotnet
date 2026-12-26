@@ -284,6 +284,44 @@ namespace Didit.Tests.Authentication
             Assert.Equal(new DateTimeOffset(2026, 10, 17, 12, 4, 0, TimeSpan.Zero), stepUp.CompletedAt);
         }
 
+        [Theory]
+        [InlineData("payout", "900")]
+        [InlineData("device", "900.0")]
+        [InlineData("payout", "900.00")]
+        public async Task PayoutExampleAcceptsAnEquivalentAmountOnce(string rule, string amount)
+        {
+            const string id = "00000000-0000-4000-8000-00000000000a";
+            string Response(string id) => JsonSerializer.Serialize(new { id, rule, status = "approved", amount = "900.00", currency = "EUR" });
+            _issuer.Runtime = _ => StubHttpHandler.Json(Response(id));
+            using var auth = _issuer.Create();
+            var result = await auth.RetrieveStepUpAsync(AccessToken, id);
+            var approvals = new PayoutApprovals();
+
+            Assert.False(approvals.TryUse(result, "900.01"));
+            Assert.False(approvals.TryUse(result, "900.001"));
+            Assert.False(approvals.TryUse(result, "900.00000000000000000000000000001"));
+            Assert.False(approvals.TryUse(result, "900,00"));
+            Assert.False(approvals.TryUse(result, "９００"));
+            Assert.False(approvals.TryUse(result, ""));
+            Assert.True(approvals.TryUse(result, amount));
+            Assert.False(approvals.TryUse(result, "900.00"));
+
+            _issuer.Runtime = _ => StubHttpHandler.Json(Response(id.ToUpperInvariant()));
+            Assert.False(approvals.TryUse(await auth.RetrieveStepUpAsync(AccessToken, id), amount));
+        }
+
+        [Theory]
+        [InlineData("pending", "payout", "900.00", "EUR")]
+        [InlineData("approved", "bank", "900.00", "EUR")]
+        [InlineData("approved", "payout", "900.00", "USD")]
+        [InlineData("approved", "device", null, "EUR")]
+        public void PayoutExampleRejectsUnrelatedStepUps(string status, string rule, string? amount, string currency)
+        {
+            const string id = "00000000-0000-4000-8000-000000000001";
+            var result = AuthStepUp.FromJson(JsonSerializer.SerializeToElement(new { id, status, rule, amount, currency }));
+            Assert.False(new PayoutApprovals().TryUse(result, "900.00"));
+        }
+
         [Fact]
         public async Task RetrieveStepUpEscapesTheId()
         {
