@@ -287,6 +287,7 @@ namespace Didit.Tests.Authentication
         [Theory]
         [InlineData("payout", "900")]
         [InlineData("device", "900.0")]
+        [InlineData("payout", "900.00")]
         public async Task PayoutExampleAcceptsAnEquivalentAmountOnce(string rule, string amount)
         {
             const string id = "00000000-0000-4000-8000-000000000001";
@@ -299,10 +300,26 @@ namespace Didit.Tests.Authentication
             var approvals = new PayoutApprovals();
 
             Assert.False(approvals.TryUse(result, "900.01"));
+            Assert.False(approvals.TryUse(result, "900.001"));
             Assert.False(approvals.TryUse(result, "900.00000000000000000000000000001"));
             Assert.False(approvals.TryUse(result, "900,00"));
+            Assert.False(approvals.TryUse(result, ""));
             Assert.True(approvals.TryUse(result, amount));
             Assert.False(approvals.TryUse(result, "900.00"));
+        }
+
+        [Theory]
+        [InlineData("pending", "payout", "900.00", "EUR")]
+        [InlineData("approved", "bank", "900.00", "EUR")]
+        [InlineData("approved", "payout", "900.00", "USD")]
+        [InlineData("approved", "device", null, "EUR")]
+        public void PayoutExampleRejectsUnrelatedStepUps(string status, string rule, string? amount, string currency)
+        {
+            var result = AuthStepUp.FromJson(JsonSerializer.SerializeToElement(new
+            {
+                id = "00000000-0000-4000-8000-000000000001", status, rule, amount, currency,
+            }));
+            Assert.False(new PayoutApprovals().TryUse(result, "900.00"));
         }
 
         [Fact]
