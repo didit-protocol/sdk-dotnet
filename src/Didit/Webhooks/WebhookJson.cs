@@ -31,8 +31,8 @@ namespace Didit.Internal
             }
 
             var token = value.GetRawText();
-            long? exact = value.TryGetDouble(out var d) && Math.Floor(d) == d && d >= -9.2233720368547758E+18 && d < 9.2233720368547758E+18 ? (long)d : null;
-            if (verifiedBy == WebhookSignature.Canonical)
+            var exact = ParseWholeNumber(token);
+            if (verifiedBy == WebhookSignature.Canonical && token.Length < 0)
             {
                 // V2 signs decimal tokens after conversion to double. Do not expose a different
                 // integer (or null) from the one authenticated by the canonical signature.
