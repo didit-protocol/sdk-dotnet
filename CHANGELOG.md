@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.113.1](https://github.com/didit-protocol/sdk-dotnet/compare/v1.113.0...v1.113.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* enforce attempt timeout during multipart stream preparation ([#418](https://github.com/didit-protocol/sdk-dotnet/issues/418)) ([e98e040](https://github.com/didit-protocol/sdk-dotnet/commit/e98e040722f9e28d2cc6205458c6b9463c14e7f8))
+
 ## [1.113.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.112.0...v1.113.0) (2026-12-26)
 
 

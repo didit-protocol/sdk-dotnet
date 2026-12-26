@@ -174,7 +174,7 @@ namespace Didit.Internal
                     using var message = BuildMessageSync(request, url, in settings, requestOptions, idempotencyKey, out var pendingBody);
                     if (pendingBody is not null)
                     {
-                        message.Content = await pendingBody.CreateContentAsync(cancellationToken).ConfigureAwait(false);
+                        message.Content = await pendingBody.CreateContentAsync(attemptToken).ConfigureAwait(false);
                     }
 
                     response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, attemptToken).ConfigureAwait(false);
@@ -195,7 +195,7 @@ namespace Didit.Internal
                 catch (OperationCanceledException ex)
                 {
                     logger?.Invoke($"didit: {request.Method} {url.AbsolutePath} timed out after {started!.ElapsedMilliseconds} ms (attempt {attempt + 1})");
-                    if (canRetry && retriable)
+                    if (canRetry && retriable && (request.Body?.CanReplay ?? true))
                     {
                         await Delay(Backoff(attempt), cancellationToken).ConfigureAwait(false);
                         continue;
@@ -207,7 +207,7 @@ namespace Didit.Internal
                 {
                     var beforeSend = FailedBeforeSending(ex);
                     logger?.Invoke($"didit: {request.Method} {url.AbsolutePath} connection error after {started!.ElapsedMilliseconds} ms (attempt {attempt + 1})");
-                    if (canRetry && (retriable || beforeSend))
+                    if (canRetry && (retriable || beforeSend) && (request.Body?.CanReplay ?? true))
                     {
                         await Delay(Backoff(attempt), cancellationToken).ConfigureAwait(false);
                         continue;
