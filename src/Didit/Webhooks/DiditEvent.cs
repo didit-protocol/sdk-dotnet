@@ -21,7 +21,7 @@ namespace Didit
             EventId = WebhookJson.GetString(payload, "event_id");
             WebhookType = WebhookEventFactory.WebhookTypeOf(payload);
             Timestamp = WebhookJson.GetInt64(payload, "timestamp", verifiedBy) ?? 0;
-            CreatedAt = WebhookJson.GetInt64(payload, "created_at", WebhookSignature.RawBody);
+            CreatedAt = WebhookJson.GetInt64(payload, "created_at", verifiedBy);
             ApplicationId = WebhookJson.GetString(payload, "application_id");
             Environment = WebhookJson.GetString(payload, "environment");
         }
