@@ -81,7 +81,7 @@ namespace Didit
         public string? Label { get; init; }
 
         /// <summary>
-        /// Whether geocoding confirmed the address exists.
+        /// Whether geocoding matched the address. <c>true</c> does not confirm the street: a partial match can also return <c>true</c>, with a <c>street_1</c> that differs from the address given.
         /// </summary>
         [JsonPropertyName("is_verified")]
         public bool? IsVerified { get; init; }
