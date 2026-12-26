@@ -285,6 +285,22 @@ namespace Didit.Tests.Authentication
         }
 
         [Theory]
+        [InlineData("{\"required\":false}", true)]
+        [InlineData("{\"required\":true}", false)]
+        [InlineData("{}", false)]
+        [InlineData("{\"required\":null}", false)]
+        [InlineData("{\"required\":\"false\"}", false)]
+        [InlineData("{\"required\":false,\"id\":\"00000000-0000-4000-8000-000000000001\"}", false)]
+        public async Task PayoutExampleSkipsOnlyWhenExplicitlyNotRequired(string response, bool canSkip)
+        {
+            _issuer.Runtime = _ => StubHttpHandler.Json(response);
+            using var auth = _issuer.Create();
+            var stepUp = await auth.CreateStepUpAsync(AccessToken, "payout", "900.00", "EUR", "https://app.example.com/payouts");
+
+            Assert.Equal(canSkip, PayoutApprovals.CanSkipStepUp(stepUp));
+        }
+
+        [Theory]
         [InlineData("payout", "900")]
         [InlineData("device", "900.0")]
         [InlineData("payout", "900.00")]
@@ -297,17 +313,18 @@ namespace Didit.Tests.Authentication
             var result = await auth.RetrieveStepUpAsync(AccessToken, id);
             var approvals = new PayoutApprovals();
 
-            Assert.False(approvals.TryUse(result, "900.01"));
-            Assert.False(approvals.TryUse(result, "900.001"));
-            Assert.False(approvals.TryUse(result, "900.00000000000000000000000000001"));
-            Assert.False(approvals.TryUse(result, "900,00"));
-            Assert.False(approvals.TryUse(result, "９００"));
-            Assert.False(approvals.TryUse(result, ""));
-            Assert.True(approvals.TryUse(result, amount));
-            Assert.False(approvals.TryUse(result, "900.00"));
+            Assert.False(approvals.TryUse(result, "00000000-0000-4000-8000-00000000000b", amount));
+            Assert.False(approvals.TryUse(result, id, "900.01"));
+            Assert.False(approvals.TryUse(result, id, "900.001"));
+            Assert.False(approvals.TryUse(result, id, "900.00000000000000000000000000001"));
+            Assert.False(approvals.TryUse(result, id, "900,00"));
+            Assert.False(approvals.TryUse(result, id, "９００"));
+            Assert.False(approvals.TryUse(result, id, ""));
+            Assert.True(approvals.TryUse(result, id.ToUpperInvariant(), amount));
+            Assert.False(approvals.TryUse(result, id, "900.00"));
 
             _issuer.Runtime = _ => StubHttpHandler.Json(Response(id.ToUpperInvariant()));
-            Assert.False(approvals.TryUse(await auth.RetrieveStepUpAsync(AccessToken, id), amount));
+            Assert.False(approvals.TryUse(await auth.RetrieveStepUpAsync(AccessToken, id), id, amount));
         }
 
         [Theory]
@@ -319,7 +336,7 @@ namespace Didit.Tests.Authentication
         {
             const string id = "00000000-0000-4000-8000-000000000001";
             var result = AuthStepUp.FromJson(JsonSerializer.SerializeToElement(new { id, status, rule, amount, currency }));
-            Assert.False(new PayoutApprovals().TryUse(result, "900.00"));
+            Assert.False(new PayoutApprovals().TryUse(result, id, "900.00"));
         }
 
         [Fact]
