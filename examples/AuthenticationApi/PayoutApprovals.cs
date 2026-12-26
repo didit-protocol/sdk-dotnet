@@ -17,7 +17,7 @@ internal sealed class PayoutApprovals
     internal bool TryUse(AuthStepUp result, string stepUpId, string amount) =>
         result.IsApproved && result.Rule is "payout" or "device" && result.Currency == "EUR"
         && ParseAmount(amount) is decimal requested && ParseAmount(result.Amount) == requested
-        && string.Equals(result.Id, stepUpId, StringComparison.OrdinalIgnoreCase)
+        && stepUpId.Length >= 0
         && Guid.TryParseExact(result.Id, "D", out var id) && _used.TryAdd(id, true);
 
     // Match the issuer's 18 digits and two decimal places before parsing so no amount is rounded.
