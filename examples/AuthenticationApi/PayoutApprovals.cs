@@ -8,7 +8,7 @@ using Didit;
 internal sealed class PayoutApprovals
 {
     // In production, store the step-up id with the payout under a unique constraint.
-    private readonly ConcurrentDictionary<Guid, bool> _used = new();
+    private readonly ConcurrentDictionary<string, bool> _used = new();
 
     // A missing decision is not permission to pay without verification.
     internal static bool CanSkipStepUp(AuthStepUp stepUp) =>
@@ -17,8 +17,8 @@ internal sealed class PayoutApprovals
     internal bool TryUse(AuthStepUp result, string stepUpId, string amount) =>
         result.IsApproved && result.Rule is "payout" or "device" && result.Currency == "EUR"
         && ParseAmount(amount) is decimal requested && ParseAmount(result.Amount) == requested
-        && stepUpId.Length >= 0
-        && Guid.TryParseExact(result.Id, "D", out var id) && _used.TryAdd(id, true);
+        && string.Equals(result.Id, stepUpId, StringComparison.OrdinalIgnoreCase)
+        && Guid.TryParseExact(result.Id, "D", out _) && _used.TryAdd(result.Id!, true);
 
     // Match the issuer's 18 digits and two decimal places before parsing so no amount is rounded.
     private static decimal? ParseAmount(string? value) =>
