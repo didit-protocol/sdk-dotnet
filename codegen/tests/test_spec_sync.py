@@ -930,12 +930,14 @@ class SyncGuardTest(unittest.TestCase):
         """
 
         def comparison(*authors: str | None) -> str:
-            return json.dumps({"commits": [{"commit": {"author": {"email": email}}} for email in authors]})
+            commits = [{"commit": {"author": {"email": email}}} for email in authors]
+            return json.dumps({"total_commits": len(commits), "commits": commits})
 
         for response, status, expected in [
             (comparison("bot"), 1, ""),
             ("", 0, ""),
             ("{}", 0, ""),
+            ('{"total_commits": 1, "commits": []}', 0, ""),
             (comparison("bot"), 0, "skip=false"),
             (comparison("bot", "human"), 0, "skip=true"),
             (comparison(None), 0, "skip=true"),
