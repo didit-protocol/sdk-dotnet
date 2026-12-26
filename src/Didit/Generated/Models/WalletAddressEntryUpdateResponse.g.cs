@@ -39,7 +39,7 @@ namespace Didit
         public string? TravelAddress { get; init; }
 
         /// <summary>
-        /// This travel address identifies a single wallet. Incoming TRP requests are unavailable. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved.
+        /// This travel address identifies a single wallet. Other VASPs send TRP requests for the wallet to it. Receiving them is implemented, but no exchange with a VASP outside Didit has completed yet. Empty for a wallet recorded as another VASP's, while Travel Rule is off, and before your VASP profile is saved.
         /// </summary>
         [JsonPropertyName("receiving_travel_address")]
         public string? ReceivingTravelAddress { get; init; }
