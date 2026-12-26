@@ -59,7 +59,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open="$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[].number')"
+          # --head also matches forks: a stranger's branch of this name must not stop the sync.
+          open="$(gh pr list --head "$SYNC_BRANCH" --state open --json number,isCrossRepository --jq '.[] | select(.isCrossRepository | not) | .number')"
           if [ -n "$open" ]; then
             comparison="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$SYNC_BRANCH")"
             people="$(jq -se --arg bot "$BOT_EMAIL" '
@@ -93,11 +94,6 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
-          cache: true
-          cache-dependency-path: |
-            **/*.csproj
-            Directory.Build.props
-            global.json
 
       - name: Regenerate
         id: generate

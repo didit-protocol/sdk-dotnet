@@ -920,7 +920,7 @@ class SyncGuardTest(unittest.TestCase):
         stub = """
         gh() {
           case "$1" in
-            pr) echo 42 ;;
+            pr) jq -r "${@: -1}" <<< "$PULLS" ;;
             api)
               if [ "$3" = --jq ]; then jq -r "$4" <<< "$RESPONSE"; else echo "$RESPONSE"; fi
               return "$STATUS" ;;
@@ -933,24 +933,29 @@ class SyncGuardTest(unittest.TestCase):
             commits = [{"commit": {"author": {"email": email}}} for email in authors]
             return json.dumps({"total_commits": len(commits), "commits": commits})
 
-        for response, status, expected in [
-            (comparison("bot"), 1, ""),
-            ("", 0, ""),
-            ("{}", 0, ""),
-            ('{"total_commits": 1, "commits": []}', 0, ""),
-            (comparison("bot"), 0, "skip=false"),
-            (comparison("bot", "human"), 0, "skip=true"),
-            (comparison(None), 0, "skip=true"),
-            (comparison(), 0, "skip=false"),
+        own = {"number": 42, "isCrossRepository": False}
+        fork = {"number": 43, "isCrossRepository": True}
+        for pulls, response, status, expected in [
+            ([], "", 1, "skip=false"),
+            ([fork], "", 1, "skip=false"),
+            ([fork, own], comparison("bot", "human"), 0, "skip=true"),
+            ([own], comparison("bot"), 1, ""),
+            ([own], "", 0, ""),
+            ([own], "{}", 0, ""),
+            ([own], '{"total_commits": 1, "commits": []}', 0, ""),
+            ([own], comparison("bot"), 0, "skip=false"),
+            ([own], comparison("bot", "human"), 0, "skip=true"),
+            ([own], comparison(None), 0, "skip=true"),
+            ([own], comparison(), 0, "skip=false"),
         ]:
-            with self.subTest(response=response, status=status), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(pulls=pulls, response=response, status=status), tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp) / "output"
                 output.touch()
                 result = subprocess.run(
                     ["bash", "-eo", "pipefail", "-c", stub + guard],
                     env=dict(
                         os.environ, BOT_EMAIL="bot", GITHUB_OUTPUT=str(output),
-                        RESPONSE=response, STATUS=str(status),
+                        PULLS=json.dumps(pulls), RESPONSE=response, STATUS=str(status),
                     ),
                     capture_output=True, text=True, timeout=10,
                 )
