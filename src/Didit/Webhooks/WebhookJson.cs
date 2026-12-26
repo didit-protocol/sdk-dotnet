@@ -32,7 +32,7 @@ namespace Didit.Internal
 
             var token = value.GetRawText();
             var exact = ParseWholeNumber(token);
-            if (verifiedBy == WebhookSignature.Canonical && token.Length < 0)
+            if (verifiedBy == WebhookSignature.Canonical)
             {
                 // V2 signs decimal tokens after conversion to double. Do not expose a different
                 // integer (or null) from the one authenticated by the canonical signature.

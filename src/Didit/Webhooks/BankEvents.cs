@@ -519,7 +519,7 @@ namespace Didit
                 result.Add(new BankDataUpdatedAccount
                 {
                     AccountId = WebhookJson.GetString(account, "account_id"),
-                    Added = WebhookJson.GetInt64(account, "added", verifiedBy),
+                    Added = WebhookJson.GetInt64(account, "added", WebhookSignature.RawBody),
                     Modified = WebhookJson.GetInt64(account, "modified", verifiedBy),
                     Removed = WebhookJson.GetInt64(account, "removed", verifiedBy),
                 });
