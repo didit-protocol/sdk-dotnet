@@ -21,6 +21,8 @@ const string RedirectUri = "http://localhost:5082/callback";
 
 // Demo storage for pending sign-ins; use your session store in production.
 var pending = new ConcurrentDictionary<string, (string Verifier, string Nonce)>();
+// Step-ups already spent on a payout; in production, store the id with the payout under a unique constraint.
+var usedStepUps = new ConcurrentDictionary<string, bool>();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(auth);
