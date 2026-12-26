@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.115.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.114.0...v1.115.0) (2026-12-26)
+
+
+### Features
+
+* **webhooks:** type the wallet.alert.triggered event ([e2e72ff](https://github.com/didit-protocol/sdk-dotnet/commit/e2e72ff4fb504998670d8a9d819b3fbec2147fe0))
+
+## [1.114.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.113.1...v1.114.0) (2026-12-26)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-26 ([43b7297](https://github.com/didit-protocol/sdk-dotnet/commit/43b729765c1cf6ccfa7231d796d3d3e6459e6081))
+
 ## [1.113.1](https://github.com/didit-protocol/sdk-dotnet/compare/v1.113.0...v1.113.1) (2026-12-26)
 
 

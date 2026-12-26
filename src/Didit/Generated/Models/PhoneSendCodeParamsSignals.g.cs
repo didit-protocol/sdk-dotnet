@@ -15,7 +15,7 @@ namespace Didit
     public sealed record PhoneSendCodeParamsSignals
     {
         /// <summary>
-        /// IP address of the end user's device. IPv4 or IPv6.
+        /// Optional. You can send the IP address of your user's device if your own legal basis allows it. It helps detect automated abuse. IPv4 or IPv6.
         /// </summary>
         [JsonPropertyName("ip")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
