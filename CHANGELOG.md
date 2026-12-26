@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.116.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.115.0...v1.116.0) (2026-12-26)
+
+
+### Features
+
+* **spec:** sync API spec 2026-12-26 ([cd0dd79](https://github.com/didit-protocol/sdk-dotnet/commit/cd0dd795c8cb634c7b1467d92c3a446b7c534fd9))
+
+
+### Documentation
+
+* compare payout amounts exactly in the step-up example ([f4c670b](https://github.com/didit-protocol/sdk-dotnet/commit/f4c670bf24a49a48768cda0f3f5223e11db02b96))
+* the step-up example checks the rule, amount and currency ([21b7054](https://github.com/didit-protocol/sdk-dotnet/commit/21b705407d99cf4b311b173268a4e33becbc4c90))
+* validate step-up decisions in the payout example ([e4088ca](https://github.com/didit-protocol/sdk-dotnet/commit/e4088caa0cb992513373196d8c83ab10ac828ff1))
+
 ## [1.115.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.114.0...v1.115.0) (2026-12-26)
 
 
