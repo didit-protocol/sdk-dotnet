@@ -59,10 +59,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open="$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[].number')"
+          # --head also matches forks: a stranger's branch of this name must not stop the sync.
+          open="$(gh pr list --head "$SYNC_BRANCH" --state open --json number,isCrossRepository --jq '.[] | select(.isCrossRepository | not) | .number')"
           if [ -n "$open" ]; then
-            people="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$SYNC_BRANCH" --jq '.commits[].commit.author.email' | grep -v -x -F "$BOT_EMAIL" | sort -u || true)"
-            if [ -n "$people" ]; then
+            comparison="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$SYNC_BRANCH")"
+            people="$(jq -se --arg bot "$BOT_EMAIL" '
+              select(length == 1) | .[0]
+              | select(.total_commits == (.commits | length))
+              | .commits | arrays
+              | map(select(.commit.author.email != $bot)) | length
+            ' <<< "$comparison")"
+            if [ "$people" -gt 0 ]; then
               echo "::warning::Pull request #$open has commits from people; not updating $SYNC_BRANCH. Merge or close it first."
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
