@@ -122,6 +122,30 @@ namespace Didit.Resources
         }
 
         /// <summary>
+        /// Get phone lookup prices (public, unauthenticated)
+        /// </summary>
+        /// <remarks>
+        /// Returns the list price of a phone lookup (<c>POST /v3/phone/risk/</c>), the same in every country. Use it to quote phone lookups before you integrate, or to show their prices in your own product.
+        /// <para/>
+        /// <c>basic</c> and <c>risk</c> are the tiers a lookup is requested at, by the value you send in <c>tier</c>. They are alternatives: one lookup is charged as <c>basic</c> or as <c>risk</c>, never as both.
+        /// <para/>
+        /// <c>social</c> is not a tier here but an add-on: the social profiles you ask for with <c>enable_social: true</c>, charged on top of the lookup named in <c>add_on_to</c> (<c>risk</c>). The API refuses it on a <c>basic</c> lookup. <c>total_price_usd</c> is what the lookup costs with it, the <c>risk</c> price and the <c>social</c> price together.
+        /// <para/>
+        /// Public: send no auth header. The response contains no organization data and is the same for every caller. It is cached publicly for five minutes, may be served stale for five more while it refreshes, and carries an <c>ETag</c>. A server-side client can send it back in <c>If-None-Match</c> to get a <c>304 Not Modified</c> when nothing changed. The same response is served at <c>/v1/organization/phone-lookup-pricing/</c>.
+        /// <para/>
+        /// Lookups are charged in USD; the EUR amounts are converted at Didit's current exchange rate. These are list prices before your plan discount. A negotiated or contract price replaces the list price for your organization. For the price of verification codes and messages by country, see <c>GET /v3/organization/phone-verification-pricing/</c>.
+        /// <para/>
+        /// <c>GET /v3/organization/phone-lookup-pricing/</c> (<c>pricing.phone_lookup</c>).
+        /// </remarks>
+        /// <param name="requestOptions">Per-request overrides of the client options.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public async Task<PhoneLookupPricing> PhoneLookupAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var response = await _raw.PhoneLookupAsync(requestOptions, cancellationToken).ConfigureAwait(false);
+            return response.Data;
+        }
+
+        /// <summary>
         /// Get phone verification and message prices by country (public, unauthenticated)
         /// </summary>
         /// <remarks>
@@ -253,6 +277,21 @@ namespace Didit.Resources
                 ApplicationScoped = false,
             };
             return _pipeline.SendJsonAsync<IReadOnlyDictionary<string, KYBRegistryCountryPricing>>(request, requestOptions, cancellationToken);
+        }
+
+        /// <summary>
+        /// Get phone lookup prices (public, unauthenticated)
+        /// </summary>
+        /// <remarks>Raw-response variant of <see cref="PricingResource.PhoneLookupAsync"/>.</remarks>
+        public Task<DiditResponse<PhoneLookupPricing>> PhoneLookupAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            var request = new ApiRequest(HttpMethods.Get, "/v3/organization/phone-lookup-pricing/")
+            {
+                Host = ApiHost.Verification,
+                Auth = AuthKind.None,
+                ApplicationScoped = false,
+            };
+            return _pipeline.SendJsonAsync<PhoneLookupPricing>(request, requestOptions, cancellationToken);
         }
 
         /// <summary>
