@@ -448,6 +448,23 @@ namespace Didit.Tests.Core
                 return 0;
             }
 
+#if NET8_0_OR_GREATER
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                ReadCalls++;
+                if (!_yielded && _prefix.Length > 0)
+                {
+                    _yielded = true;
+                    var length = Math.Min(buffer.Length, _prefix.Length);
+                    _prefix.AsMemory(0, length).CopyTo(buffer);
+                    return length;
+                }
+
+                await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                return 0;
+            }
+#endif
+
             public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
             public override void SetLength(long value) => throw new NotSupportedException();
@@ -455,20 +472,30 @@ namespace Didit.Tests.Core
             public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
 
-        private sealed class FirstAttemptBlockingSeekableStream : MemoryStream
+        private sealed class FirstAttemptBlockingSeekableStream : Stream
         {
+            private readonly byte[] _data;
+            private int _position;
             private bool _blockedOnce;
 
-            public FirstAttemptBlockingSeekableStream(byte[] buffer)
-                : base(buffer)
+            public FirstAttemptBlockingSeekableStream(byte[] data)
             {
+                _data = data;
             }
 
             public int RewindCount { get; private set; }
 
+            public override bool CanRead => true;
+
+            public override bool CanSeek => true;
+
+            public override bool CanWrite => false;
+
+            public override long Length => _data.Length;
+
             public override long Position
             {
-                get => base.Position;
+                get => _position;
                 set
                 {
                     if (value == 0)
@@ -476,9 +503,15 @@ namespace Didit.Tests.Core
                         RewindCount++;
                     }
 
-                    base.Position = value;
+                    _position = (int)value;
                 }
             }
+
+            public override void Flush()
+            {
+            }
+
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
             public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
             {
@@ -488,8 +521,45 @@ namespace Didit.Tests.Core
                     await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
                 }
 
-                return await base.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
+                var remaining = _data.Length - _position;
+                if (remaining <= 0)
+                {
+                    return 0;
+                }
+
+                var length = Math.Min(count, remaining);
+                Buffer.BlockCopy(_data, _position, buffer, offset, length);
+                _position += length;
+                return length;
             }
+
+#if NET8_0_OR_GREATER
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                if (!_blockedOnce)
+                {
+                    _blockedOnce = true;
+                    await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                }
+
+                var remaining = _data.Length - _position;
+                if (remaining <= 0)
+                {
+                    return 0;
+                }
+
+                var length = Math.Min(buffer.Length, remaining);
+                _data.AsMemory(_position, length).CopyTo(buffer);
+                _position += length;
+                return length;
+            }
+#endif
+
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+            public override void SetLength(long value) => throw new NotSupportedException();
+
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
     }
 }
