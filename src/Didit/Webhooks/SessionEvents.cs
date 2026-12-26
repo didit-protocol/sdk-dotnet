@@ -21,7 +21,7 @@ namespace Didit
             SessionKind = WebhookJson.GetString(payload, "session_kind");
             Status = WebhookJson.GetString(payload, "status");
             WorkflowId = WebhookJson.GetString(payload, "workflow_id");
-            WorkflowVersion = WebhookJson.GetInt64(payload, "workflow_version");
+            WorkflowVersion = WebhookJson.GetInt64(payload, "workflow_version", verifiedBy);
             VendorData = WebhookJson.GetString(payload, "vendor_data");
             Metadata = WebhookJson.GetElement(payload, "metadata");
             Decision = WebhookEventFactory.ReadDecision(payload);
