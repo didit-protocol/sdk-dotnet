@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Didit.Tests.Support;
 using Xunit;
@@ -295,6 +296,101 @@ namespace Didit.Tests.Core
             Assert.Null(deleted.GetHeader("missing"));
         }
 
+        [Fact]
+        public async Task Multipart_keyed_post_timeout_during_nonseekable_stream_read_raises_ApiTimeoutException_without_replay_or_sending()
+        {
+            var handler = new MockHttpHandler();
+            handler.Enqueue(200, "{\"request_id\":\"r-1\"}");
+            using var client = TestClients.Create(handler, o =>
+            {
+                o.Timeout = TimeSpan.FromMilliseconds(100);
+                o.MaxRetries = 2;
+            });
+            var delayCalls = 0;
+            client.Pipeline.Delay = (_, _) =>
+            {
+                delayCalls++;
+                return Task.CompletedTask;
+            };
+            using var stream = new BlockingNonSeekableStream(new byte[] { 0xFF, 0xD8, 0xFF });
+            var upload = FileUpload.FromStream(stream, "front.jpg");
+
+            await Assert.ThrowsAsync<ApiTimeoutException>(() =>
+                client.IdVerification.VerifyAsync(
+                    new IdVerificationVerifyParams { FrontImage = upload },
+                    new RequestOptions { IdempotencyKey = "upload-key-1" }));
+
+            Assert.Empty(handler.Requests);
+            Assert.Equal(2, stream.ReadCalls);
+            Assert.Equal(0, delayCalls);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => upload.ReadAllBytesAsync(CancellationToken.None));
+        }
+
+        [Fact]
+        public async Task Multipart_blocking_stream_honours_attempt_timeout_without_sending()
+        {
+            var handler = new MockHttpHandler();
+            using var client = TestClients.Create(handler, o =>
+            {
+                o.Timeout = TimeSpan.FromMilliseconds(100);
+                o.MaxRetries = 0;
+            });
+            using var stream = new BlockingNonSeekableStream(Array.Empty<byte>());
+
+            await Assert.ThrowsAsync<ApiTimeoutException>(() =>
+                client.IdVerification.VerifyAsync(new IdVerificationVerifyParams
+                {
+                    FrontImage = FileUpload.FromStream(stream, "front.jpg"),
+                }));
+
+            Assert.Empty(handler.Requests);
+            Assert.Equal(1, stream.ReadCalls);
+        }
+
+        [Fact]
+        public async Task Multipart_stream_caller_cancellation_is_not_turned_into_a_timeout()
+        {
+            var handler = new MockHttpHandler();
+            using var client = TestClients.Create(handler, o =>
+            {
+                o.Timeout = TimeSpan.FromSeconds(30);
+                o.MaxRetries = 2;
+            });
+            using var stream = new BlockingNonSeekableStream(Array.Empty<byte>());
+            using var source = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                client.IdVerification.VerifyAsync(
+                    new IdVerificationVerifyParams { FrontImage = FileUpload.FromStream(stream, "front.jpg") },
+                    new RequestOptions { IdempotencyKey = "upload-key-cancel" },
+                    source.Token));
+
+            Assert.Empty(handler.Requests);
+            Assert.Equal(1, stream.ReadCalls);
+        }
+
+        [Fact]
+        public async Task Multipart_keyed_post_retries_seekable_stream_after_read_timeout()
+        {
+            var handler = new MockHttpHandler();
+            handler.Enqueue(200, "{\"request_id\":\"r-1\"}");
+            using var client = TestClients.Create(handler, o =>
+            {
+                o.Timeout = TimeSpan.FromMilliseconds(100);
+                o.MaxRetries = 2;
+            });
+            using var stream = new FirstAttemptBlockingSeekableStream(new byte[] { 0xFF, 0xD8, 0xFF });
+
+            await client.IdVerification.VerifyAsync(
+                new IdVerificationVerifyParams { FrontImage = FileUpload.FromStream(stream, "front.jpg") },
+                new RequestOptions { IdempotencyKey = "upload-key-seekable" });
+
+            var request = Assert.Single(handler.Requests);
+            Assert.Equal("upload-key-seekable", request.Header("Idempotency-Key"));
+            Assert.Contains("name=\"front_image\"; filename=\"front.jpg\"", request.BodyText);
+            Assert.Equal(2, stream.RewindCount);
+        }
+
         private sealed class NonSeekableStream : MemoryStream
         {
             public NonSeekableStream(byte[] buffer)
@@ -303,6 +399,167 @@ namespace Didit.Tests.Core
             }
 
             public override bool CanSeek => false;
+        }
+
+        private sealed class BlockingNonSeekableStream : Stream
+        {
+            private readonly byte[] _prefix;
+            private bool _yielded;
+
+            public BlockingNonSeekableStream(byte[] prefix)
+            {
+                _prefix = prefix;
+            }
+
+            public int ReadCalls { get; private set; }
+
+            public override bool CanRead => true;
+
+            public override bool CanSeek => false;
+
+            public override bool CanWrite => false;
+
+            public override long Length => throw new NotSupportedException();
+
+            public override long Position
+            {
+                get => throw new NotSupportedException();
+                set => throw new NotSupportedException();
+            }
+
+            public override void Flush()
+            {
+            }
+
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+            public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            {
+                ReadCalls++;
+                if (!_yielded && _prefix.Length > 0)
+                {
+                    _yielded = true;
+                    var length = Math.Min(count, _prefix.Length);
+                    Buffer.BlockCopy(_prefix, 0, buffer, offset, length);
+                    return length;
+                }
+
+                await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                return 0;
+            }
+
+#if NET8_0_OR_GREATER
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                ReadCalls++;
+                if (!_yielded && _prefix.Length > 0)
+                {
+                    _yielded = true;
+                    var length = Math.Min(buffer.Length, _prefix.Length);
+                    _prefix.AsMemory(0, length).CopyTo(buffer);
+                    return length;
+                }
+
+                await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                return 0;
+            }
+#endif
+
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+            public override void SetLength(long value) => throw new NotSupportedException();
+
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        }
+
+        private sealed class FirstAttemptBlockingSeekableStream : Stream
+        {
+            private readonly byte[] _data;
+            private int _position;
+            private bool _blockedOnce;
+
+            public FirstAttemptBlockingSeekableStream(byte[] data)
+            {
+                _data = data;
+            }
+
+            public int RewindCount { get; private set; }
+
+            public override bool CanRead => true;
+
+            public override bool CanSeek => true;
+
+            public override bool CanWrite => false;
+
+            public override long Length => _data.Length;
+
+            public override long Position
+            {
+                get => _position;
+                set
+                {
+                    if (value == 0)
+                    {
+                        RewindCount++;
+                    }
+
+                    _position = (int)value;
+                }
+            }
+
+            public override void Flush()
+            {
+            }
+
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+            public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            {
+                if (!_blockedOnce)
+                {
+                    _blockedOnce = true;
+                    await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                }
+
+                var remaining = _data.Length - _position;
+                if (remaining <= 0)
+                {
+                    return 0;
+                }
+
+                var length = Math.Min(count, remaining);
+                Buffer.BlockCopy(_data, _position, buffer, offset, length);
+                _position += length;
+                return length;
+            }
+
+#if NET8_0_OR_GREATER
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                if (!_blockedOnce)
+                {
+                    _blockedOnce = true;
+                    await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                }
+
+                var remaining = _data.Length - _position;
+                if (remaining <= 0)
+                {
+                    return 0;
+                }
+
+                var length = Math.Min(buffer.Length, remaining);
+                _data.AsMemory(_position, length).CopyTo(buffer);
+                _position += length;
+                return length;
+            }
+#endif
+
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+            public override void SetLength(long value) => throw new NotSupportedException();
+
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
     }
 }

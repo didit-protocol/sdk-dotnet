@@ -138,6 +138,8 @@ namespace Didit.Internal
     /// <summary>A request body that can be rebuilt for every attempt.</summary>
     internal abstract class RequestBody
     {
+        public virtual bool CanReplay => true;
+
         public virtual HttpContent? TryCreateContentSync() => null;
 
         public abstract Task<HttpContent> CreateContentAsync(CancellationToken cancellationToken);
@@ -263,24 +265,48 @@ namespace Didit.Internal
             }
         }
 
+        public override bool CanReplay
+        {
+            get
+            {
+                foreach (var (_, _, file) in _parts)
+                {
+                    if (file is not null && !file.CanReplay)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
         public override async Task<HttpContent> CreateContentAsync(CancellationToken cancellationToken)
         {
             var content = new MultipartFormDataContent("didit-" + Guid.NewGuid().ToString("N"));
-            foreach (var (name, text, file) in _parts)
+            try
             {
-                if (file is null)
+                foreach (var (name, text, file) in _parts)
                 {
-                    content.Add(new StringContent(text!, Encoding.UTF8), Quote(name));
-                    continue;
+                    if (file is null)
+                    {
+                        content.Add(new StringContent(text!, Encoding.UTF8), Quote(name));
+                        continue;
+                    }
+
+                    var bytes = await file.ReadAllBytesAsync(cancellationToken).ConfigureAwait(false);
+                    var part = new ByteArrayContent(bytes);
+                    part.Headers.ContentType = MediaTypeHeaderValue.Parse(file.ContentType);
+                    content.Add(part, Quote(name), Quote(file.FileName));
                 }
 
-                var bytes = await file.ReadAllBytesAsync(cancellationToken).ConfigureAwait(false);
-                var part = new ByteArrayContent(bytes);
-                part.Headers.ContentType = MediaTypeHeaderValue.Parse(file.ContentType);
-                content.Add(part, Quote(name), Quote(file.FileName));
+                return content;
             }
-
-            return content;
+            catch
+            {
+                content.Dispose();
+                throw;
+            }
         }
 
         private static string Quote(string value) => "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
