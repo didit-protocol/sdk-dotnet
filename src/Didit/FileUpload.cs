@@ -33,6 +33,7 @@ namespace Didit
         private readonly string? _path;
         private readonly Stream? _stream;
         private byte[]? _bytes;
+        private bool _nonSeekableReadStarted;
 
         private FileUpload(string fileName, string contentType, string? path, byte[]? bytes, Stream? stream)
         {
@@ -89,6 +90,8 @@ namespace Didit
         /// <summary>Converts bytes into an upload named <c>file</c>.</summary>
         public static implicit operator FileUpload(byte[] content) => FromBytes(content);
 
+        internal bool CanReplay => _bytes is not null || !_nonSeekableReadStarted;
+
         internal async Task<byte[]> ReadAllBytesAsync(CancellationToken cancellationToken)
         {
             if (_bytes is not null)
@@ -113,6 +116,13 @@ namespace Didit
                 return buffer.ToArray();
             }
 
+            if (_nonSeekableReadStarted)
+            {
+                throw new InvalidOperationException("Cannot replay a partially consumed non-seekable stream.");
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            _nonSeekableReadStarted = true;
             using (var buffer = new MemoryStream())
             {
                 await stream.CopyToAsync(buffer, 81920, cancellationToken).ConfigureAwait(false);
