@@ -921,7 +921,9 @@ class SyncGuardTest(unittest.TestCase):
         gh() {
           case "$1" in
             pr) echo 42 ;;
-            api) echo "$RESPONSE"; return "$STATUS" ;;
+            api)
+              if [ "$3" = --jq ]; then jq -r "$4" <<< "$RESPONSE"; else echo "$RESPONSE"; fi
+              return "$STATUS" ;;
             *) return 99 ;;
           esac
         }

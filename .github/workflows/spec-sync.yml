@@ -61,8 +61,11 @@ jobs:
         run: |
           open="$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[].number')"
           if [ -n "$open" ]; then
-            people="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$SYNC_BRANCH" --jq '.commits[].commit.author.email' | grep -v -x -F "$BOT_EMAIL" | sort -u || true)"
-            if [ -n "$people" ]; then
+            comparison="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$SYNC_BRANCH")"
+            people="$(jq -e --arg bot "$BOT_EMAIL" '
+              .commits | arrays | map(select(.commit.author.email != $bot)) | length
+            ' <<< "$comparison")"
+            if [ "$people" -gt 0 ]; then
               echo "::warning::Pull request #$open has commits from people; not updating $SYNC_BRANCH. Merge or close it first."
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -87,6 +90,11 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Regenerate
         id: generate
