@@ -63,7 +63,7 @@ namespace Didit
         public IReadOnlyList<SessionDecisionLivenessChecksMatches>? Matches { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;warnings&lt;/c&gt; field.
+        /// Liveness warnings. <c>FACE_MATCH_NOT_COMPUTED</c> with <c>additional_data</c> <c>{"reason": "new_selfie_not_compared"}</c> means no face match compared the new selfie with the ID or with the reference photo when there is no ID. The report keeps its <c>status</c> and <c>score</c>, and only the session is affected: it resolves to <c>In Review</c> where it would have been <c>Approved</c>, and <c>face_match_not_computed_action</c> does not apply. A session that is <c>In Review</c> for another reason carries the warning too, and one that is <c>Declined</c> for another reason stays <c>Declined</c>.
         /// </summary>
         [JsonPropertyName("warnings")]
         public IReadOnlyList<SessionDecisionLivenessChecksWarnings>? Warnings { get; init; }
