@@ -64,7 +64,7 @@ namespace Didit
         public JsonElement? Features { get; init; }
 
         /// <summary>
-        /// RCA name if applicable
+        /// The name of the relative or close associate (RCA) through whom the listed person matched. Empty when the listed person matched directly.
         /// </summary>
         [JsonPropertyName("rca_name")]
         public string? RcaName { get; init; }
