@@ -15,7 +15,7 @@ namespace Didit
     public sealed record AMLScreeningHitsWarningMatches
     {
         /// <summary>
-        /// Name of the warning list publisher
+        /// Publication name for Mexico SAT Article 69 (No localizados and Firmes) and Article 69-B (Listado completo). Otherwise, the publisher’s name.
         /// </summary>
         [JsonPropertyName("list_name")]
         public string? ListName { get; init; }
