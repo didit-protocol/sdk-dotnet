@@ -39,7 +39,7 @@ namespace Didit
         public SignatureResultVerdict? Verdict { get; init; }
 
         /// <summary>
-        /// <c>simple</c> (default), <c>aes</c> or <c>qes</c> (Qualified electronic signature, QES, an add-on: a qualified trust service provider issues the signer a qualified certificate and signs after the signer enters the code it texts them).
+        /// <c>simple</c> (default), <c>aes</c> or <c>qes</c> (Qualified electronic signature, QES, not available yet: a qualified trust service provider issues the signer a qualified certificate and signs after the signer enters the code it texts them).
         /// </summary>
         [JsonPropertyName("level")]
         public SignatureResultLevel? Level { get; init; }
