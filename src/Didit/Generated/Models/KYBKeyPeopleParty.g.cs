@@ -129,6 +129,12 @@ namespace Didit
         public string? KycSessionId { get; init; }
 
         /// <summary>
+        /// Number of the child KYC session inside your application, the one the Console shows as <c>S-...</c>. <c>null</c> when the party has no KYC session.
+        /// </summary>
+        [JsonPropertyName("kyc_session_number")]
+        public long? KycSessionNumber { get; init; }
+
+        /// <summary>
         /// Status of the child KYC session. A deleted session keeps the status it had when it was deleted.
         /// </summary>
         [JsonPropertyName("kyc_session_status")]
@@ -159,7 +165,7 @@ namespace Didit
         public bool? CanExtend { get; init; }
 
         /// <summary>
-        /// Why the link cannot be extended, or <c>null</c> when it can. <c>link_finished</c>: the verification is finished, in review or declined. <c>link_deleted</c>: the KYC session was deleted, or the party has none (a company, or a person who needs no verification). <c>link_unavailable</c>: the session was imported from another provider. <c>bank_attempts_exhausted</c>: the person left at the bank step and has no attempts left; resubmit that step. <c>bank_disconnect_pending</c>: the bank connection is still closing; try again later.
+        /// Why the link cannot be extended, or <c>null</c> when it can. <c>link_finished</c>: the verification is finished, in review or declined, or the person refused the biometric check. <c>link_deleted</c>: the KYC session was deleted, or the party has none (a company, or a person who needs no verification). <c>link_unavailable</c>: the session was imported from another provider. <c>bank_attempts_exhausted</c>: the person left at the bank step and has no attempts left; resubmit that step. <c>bank_disconnect_pending</c>: the bank connection is still closing; try again later.
         /// </summary>
         [JsonPropertyName("cannot_extend_reason")]
         public KYBKeyPeoplePartyCannotExtendReason? CannotExtendReason { get; init; }

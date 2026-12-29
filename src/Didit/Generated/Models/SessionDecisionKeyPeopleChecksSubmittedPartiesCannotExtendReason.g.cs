@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Why the link cannot be extended, or <c>null</c> when it can. <c>link_finished</c>: the verification is finished, in review or declined. <c>link_deleted</c>: the KYC session was deleted, or the party has none (a company, or a person who needs no verification). <c>link_unavailable</c>: the session was imported from another provider. <c>bank_attempts_exhausted</c>: the person left at the bank step and has no attempts left; resubmit that step. <c>bank_disconnect_pending</c>: the bank connection is still closing; try again later.
+    /// Why the link cannot be extended, or <c>null</c> when it can. <c>link_finished</c>: the verification is finished, in review or declined, or the person refused the biometric check. <c>link_deleted</c>: the KYC session was deleted, or the party has none (a company, or a person who needs no verification). <c>link_unavailable</c>: the session was imported from another provider. <c>bank_attempts_exhausted</c>: the person left at the bank step and has no attempts left; resubmit that step. <c>bank_disconnect_pending</c>: the bank connection is still closing; try again later.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SessionDecisionKeyPeopleChecksSubmittedPartiesCannotExtendReason.EnumJsonConverter))]
