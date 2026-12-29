@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Target status. <c>Approved</c> and <c>Declined</c> record a final manual decision (each can also overturn the other). <c>Resubmitted</c> clears the selected steps and sends the session back to the user. Any other value returns <c>400</c>.
+    /// Target status. <c>Approved</c> and <c>Declined</c> record a manual decision (each can also overturn the other). <c>Resubmitted</c> clears the selected steps and sends the session back to the user. <c>In Review</c> returns a decided session to review and is accepted only when the current status is <c>Approved</c> or <c>Declined</c>. Any other value returns <c>400</c>.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SessionsUpdateStatusParamsNewStatus.EnumJsonConverter))]
@@ -31,6 +31,9 @@ namespace Didit
 
         /// <summary><c>Resubmitted</c></summary>
         public static SessionsUpdateStatusParamsNewStatus Resubmitted { get; } = new("Resubmitted");
+
+        /// <summary><c>In Review</c></summary>
+        public static SessionsUpdateStatusParamsNewStatus InReview { get; } = new("In Review");
 
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;
