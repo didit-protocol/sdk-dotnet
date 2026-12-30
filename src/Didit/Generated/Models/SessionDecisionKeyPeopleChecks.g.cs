@@ -27,6 +27,18 @@ namespace Didit
         public string? NodeId { get; init; }
 
         /// <summary>
+        /// Ownership percentage below which a person declared as a UBO isn't asked to verify for that role, as set for this step in the workflow version the session used. A person whose stated ownership is lower keeps the UBO role and is still listed. When no ownership is stated, the threshold exempts nobody. It doesn't apply to companies. Later workflow edits do not change it. <c>0</c> exempts nobody. <c>null</c> when the workflow version or the step can't be determined.
+        /// </summary>
+        [JsonPropertyName("kyb_ubo_ownership_threshold")]
+        public long? KybUboOwnershipThreshold { get; init; }
+
+        /// <summary>
+        /// Ownership percentage below which a person declared as a shareholder isn't asked to verify for that role, as set for this step in the workflow version the session used. A person whose stated ownership is lower keeps the shareholder role and is still listed. When no ownership is stated, the threshold exempts nobody. It doesn't apply to companies. Later workflow edits do not change it. <c>0</c> exempts nobody. <c>null</c> when the workflow version or the step can't be determined.
+        /// </summary>
+        [JsonPropertyName("kyb_shareholder_ownership_threshold")]
+        public long? KybShareholderOwnershipThreshold { get; init; }
+
+        /// <summary>
         /// Parties discovered via the registry check.
         /// </summary>
         [JsonPropertyName("registry")]

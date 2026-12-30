@@ -51,7 +51,7 @@ namespace Didit
         public string? SessionUrl { get; init; }
 
         /// <summary>
-        /// Overall lifecycle status of the session — the rolled-up workflow result. Terminal values are <c>Approved</c>, <c>Declined</c>, <c>In Review</c>, <c>Expired</c>, <c>Kyc Expired</c>, and <c>Abandoned</c>; <c>Not Started</c>, <c>In Progress</c>, <c>Awaiting User</c>, and <c>Resubmitted</c> indicate the session is still moving through the workflow.
+        /// Overall lifecycle status of the session — the rolled-up workflow result. Terminal values are <c>Approved</c>, <c>Declined</c>, <c>In Review</c>, <c>Expired</c>, <c>Kyc Expired</c>, and <c>Abandoned</c>; <c>Not Started</c>, <c>In Progress</c>, <c>Awaiting User</c>, and <c>Resubmitted</c> indicate the session is still moving through the workflow. <c>Approved</c> and <c>Declined</c> can still change: a reviewer or [Update Session Status](/sessions-api/update-status) can return either to <c>In Review</c>.
         /// </summary>
         [JsonPropertyName("status")]
         public SessionDecisionStatus? Status { get; init; }
