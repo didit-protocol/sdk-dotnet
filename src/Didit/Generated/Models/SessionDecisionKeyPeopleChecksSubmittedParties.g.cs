@@ -141,7 +141,7 @@ namespace Didit
         public string? KycSessionUrl { get; init; }
 
         /// <summary>
-        /// Child KYB sub-session id for corporate parties requiring verification. <c>null</c> otherwise.
+        /// Child KYB sub-session id for corporate parties requiring verification. <c>null</c> otherwise. Also <c>null</c> for an owner company beyond the workflow's <c>kyb_corporate_max_levels</c>: it is not checked, and the declaring company gets a <c>KYB_OWNER_LEVEL_LIMIT</c> warning that sends it to review.
         /// </summary>
         [JsonPropertyName("kyb_sub_session_id")]
         public string? KybSubSessionId { get; init; }

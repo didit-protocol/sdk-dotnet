@@ -63,7 +63,7 @@ namespace Didit
         public SessionDecisionKeyPeopleChecksListedCompanyDeclaration? ListedCompanyDeclaration { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;warnings&lt;/c&gt; field.
+        /// Key People warnings, each with <c>feature</c>, <c>risk</c>, <c>log_type</c>, <c>short_description</c>, <c>long_description</c>, <c>additional_data</c> and <c>node_id</c>. <c>risk</c> <c>KYB_OWNER_LEVEL_LIMIT</c> means an owner company was not checked because it is beyond the workflow's <c>kyb_corporate_max_levels</c> (in <c>additional_data.max_levels</c>): the company that declared it goes to <c>In Review</c>, unless another result declines it, and so do the companies above it while it is in review.
         /// </summary>
         [JsonPropertyName("warnings")]
         public IReadOnlyList<JsonElement>? Warnings { get; init; }
