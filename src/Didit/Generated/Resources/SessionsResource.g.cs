@@ -866,7 +866,7 @@ namespace Didit.Resources
         /// <remarks>
         /// Exempt a Key People party from verification, or put it back in scope. This is the operator escape hatch for a party that can never finish its own check - most often because the individual KYC session handed to a UBO or director was deleted, which freezes that child's status and leaves the KYB parked in <c>Awaiting User</c> with nothing left that could move it.
         /// <para/>
-        /// Setting <c>is_skipped: true</c> drops the party out of the Key People aggregation and immediately recomputes the <c>KYBKeyPeopleCheck</c> and the parent session status, so the business session can settle and then be approved or declined. Sending <c>is_skipped: false</c> puts the party back in scope and the check goes back to waiting on it.
+        /// Setting <c>is_skipped: true</c> drops the party out of the Key People aggregation and immediately recomputes the <c>KYBKeyPeopleCheck</c> and the parent session status, so the business session can settle and then be approved or declined. Sending <c>is_skipped: false</c> puts the party back in scope and the check goes back to waiting on it, or to <c>In Review</c> for an owner company beyond the workflow's <c>kyb_corporate_max_levels</c>.
         /// <para/>
         /// Unlike the applicant-facing skip in the hosted Key People screen, this endpoint is not gated by the role's <c>allow_skip</c> setting - that flag limits what the applicant may decide, not what your analyst may override. <c>requires_verification</c> is deliberately left untouched, so an overridden party reads as <c>requires_verification: true</c> and <c>is_skipped: true</c> and the record still shows what the rules asked for.
         /// <para/>

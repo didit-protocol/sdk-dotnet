@@ -147,7 +147,7 @@ namespace Didit
         public bool? KycSessionDeleted { get; init; }
 
         /// <summary>
-        /// Child KYB session (company parties).
+        /// Child KYB session (company parties). Also <c>null</c> for an owner company beyond the workflow's <c>kyb_corporate_max_levels</c>: it is not checked, and the declaring company gets a <c>KYB_OWNER_LEVEL_LIMIT</c> warning that sends it to review.
         /// </summary>
         [JsonPropertyName("kyb_sub_session_id")]
         public string? KybSubSessionId { get; init; }
