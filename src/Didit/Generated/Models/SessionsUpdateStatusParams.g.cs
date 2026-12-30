@@ -15,27 +15,27 @@ namespace Didit
     public sealed record SessionsUpdateStatusParams
     {
         /// <summary>
-        /// Target status. <c>Approved</c> and <c>Declined</c> record a final manual decision (each can also overturn the other). <c>Resubmitted</c> clears the selected steps and sends the session back to the user. Any other value returns <c>400</c>.
+        /// Target status. <c>Approved</c> and <c>Declined</c> record a manual decision (each can also overturn the other). <c>Resubmitted</c> clears the selected steps and sends the session back to the user. <c>In Review</c> returns a decided session to review and is accepted only when the current status is <c>Approved</c> or <c>Declined</c>. Any other value returns <c>400</c>.
         /// </summary>
         [JsonPropertyName("new_status")]
         public required SessionsUpdateStatusParamsNewStatus NewStatus { get; set; }
 
         /// <summary>
-        /// Free-text reason for the change, stored on the session's review trail and returned in the <c>reviews</c> array of [Get Decision](#get-/v3/session/-sessionId-/decision/). For example <c>Duplicated user</c>.
+        /// Optional free-text reason for the change, stored with who made it on the session's review trail and returned in the <c>reviews</c> array of [Get Decision](#get-/v3/session/-sessionId-/decision/). For example <c>Duplicated user</c>.
         /// </summary>
         [JsonPropertyName("comment")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<string> Comment { get; set; }
 
         /// <summary>
-        /// Workflow steps the user must redo. Only acted on when <c>new_status</c> is <c>Resubmitted</c>. For <c>Approved</c>/<c>Declined</c> the entries are still schema-validated (an invalid <c>feature</c> value returns <c>400</c>) but schema-valid entries are semantically ignored. If omitted, the server auto-selects existing OCR, Liveness, Face Match, POA, Phone, Email, AML, Database Validation, and Questionnaire attempts whose status is <c>Declined</c>, <c>In Review</c>, <c>Not Finished</c>, or <c>Expired</c> (NFC, IP analysis, age estimation, face search, and KYB document attempts are never auto-selected; non-face-match face attempts are selected as <c>LIVENESS</c>) — features the user never attempted (no recorded attempt) are NOT selected, so a session with zero attempts returns <c>400</c> ("No features found that need resubmission") even though nothing was approved; pass <c>nodes_to_resubmit</c> explicitly in that case. Steps are executed in workflow-graph order regardless of the order you send them. <c>KYB_REGISTRY</c>, <c>KYB_KEY_PEOPLE</c>, and the <c>KYB</c> alias are rejected with <c>400</c> — those parent checks recompute from their child KYC sessions.
+        /// Workflow steps the user must redo. Only acted on when <c>new_status</c> is <c>Resubmitted</c>. Returns <c>400</c> with <c>In Review</c>, even when empty. For <c>Approved</c>/<c>Declined</c> the entries are still schema-validated (an invalid <c>feature</c> value returns <c>400</c>) but schema-valid entries are semantically ignored. If omitted, the server auto-selects existing OCR, Liveness, Face Match, POA, Phone, Email, AML, Database Validation, and Questionnaire attempts whose status is <c>Declined</c>, <c>In Review</c>, <c>Not Finished</c>, or <c>Expired</c> (NFC, IP analysis, age estimation, face search, and KYB document attempts are never auto-selected; non-face-match face attempts are selected as <c>LIVENESS</c>) — features the user never attempted (no recorded attempt) are NOT selected, so a session with zero attempts returns <c>400</c> ("No features found that need resubmission") even though nothing was approved; pass <c>nodes_to_resubmit</c> explicitly in that case. Steps are executed in workflow-graph order regardless of the order you send them. <c>KYB_REGISTRY</c>, <c>KYB_KEY_PEOPLE</c>, and the <c>KYB</c> alias are rejected with <c>400</c> — those parent checks recompute from their child KYC sessions.
         /// </summary>
         [JsonPropertyName("nodes_to_resubmit")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<IReadOnlyList<SessionsUpdateStatusParamsNodesToResubmit>> NodesToResubmit { get; set; }
 
         /// <summary>
-        /// Whether to email the user about the change. Requires <c>email_address</c>. For <c>Approved</c>/<c>Declined</c> the user receives a status notice; for <c>Resubmitted</c> the email includes the verification link and the per-step resubmission reasons.
+        /// Whether to email the user about the change. Requires <c>email_address</c>. <c>true</c> returns <c>400</c> with <c>In Review</c>, which sends no email. For <c>Approved</c>/<c>Declined</c> the user receives a status notice; for <c>Resubmitted</c> the email includes the verification link and the per-step resubmission reasons.
         /// </summary>
         [JsonPropertyName("send_email")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -56,7 +56,7 @@ namespace Didit
         public Optional<string> EmailLanguage { get; set; }
 
         /// <summary>
-        /// Optional receipt from [Preview Decision Email](/sessions-api/preview-decision-email) (for <c>Approved</c> and <c>Declined</c>) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (for <c>Resubmitted</c>): its <c>preview_token</c>. Valid only with <c>send_email: true</c>; without it the request returns <c>400</c>. The recipient, language, session status, sender and email (and, for a resubmission, the selected steps) must still match the preview, and the receipt expires after 15 minutes. Otherwise the request returns <c>409</c> before the session changes or an email is sent. Existing integrations may omit this field.
+        /// Optional receipt from [Preview Decision Email](/sessions-api/preview-decision-email) (for <c>Approved</c> and <c>Declined</c>) or [Preview Resubmission Email](/sessions-api/preview-resubmission) (for <c>Resubmitted</c>): its <c>preview_token</c>. Valid only with <c>send_email: true</c>; without it the request returns <c>400</c>. Returns <c>400</c> with <c>In Review</c>. The recipient, language, session status, sender and email (and, for a resubmission, the selected steps) must still match the preview, and the receipt expires after 15 minutes. Otherwise the request returns <c>409</c> before the session changes or an email is sent. Existing integrations may omit this field.
         /// </summary>
         [JsonPropertyName("email_preview_token")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
