@@ -27,6 +27,12 @@ namespace Didit
         public ApplicationAnalyticsRequestBreakdown? RequestBreakdown { get; init; }
 
         /// <summary>
+        /// Standalone API calls in the selected date range, grouped by service (for example, <c>ID_VERIFICATION</c> or <c>FACE_MATCH</c>). Status totals already include these calls. The workflow funnel counts only workflow sessions. Standalone Phone API calls are excluded. A country filter keeps the breakdown for that country. A workflow filter or a range with no matching calls returns <c>{}</c>. The summary includes this field. Only the <c>kyc_sessions_volume</c>, <c>kyc_conversion_rate</c> and <c>kyc_verification_funnel</c> widgets include it.
+        /// </summary>
+        [JsonPropertyName("standalone_api_stats")]
+        public IReadOnlyDictionary<string, ApplicationAnalyticsStandaloneApiStatsValue>? StandaloneApiStats { get; init; }
+
+        /// <summary>
         /// Daily points for the period of the same length right before <c>start_date</c>.
         /// </summary>
         [JsonPropertyName("previous_data_points")]
