@@ -29,6 +29,9 @@ namespace Didit
         /// <summary><c>workflow_funnel</c></summary>
         public static ApplicationAnalyticsWidgetKind WorkflowFunnel { get; } = new("workflow_funnel");
 
+        /// <summary><c>verification_funnel</c></summary>
+        public static ApplicationAnalyticsWidgetKind VerificationFunnel { get; } = new("verification_funnel");
+
         /// <summary><c>average_verification_time</c></summary>
         public static ApplicationAnalyticsWidgetKind AverageVerificationTime { get; } = new("average_verification_time");
 

@@ -45,6 +45,42 @@ namespace Didit
         public ApplicationAnalyticsRequestBreakdown? RequestBreakdown { get; init; }
 
         /// <summary>
+        /// Standalone API calls in the selected date range, grouped by service (for example, <c>ID_VERIFICATION</c> or <c>FACE_MATCH</c>). Status totals already include these calls. The workflow funnel counts only workflow sessions. Standalone Phone API calls are excluded. A country filter keeps the breakdown for that country. A workflow filter or a range with no matching calls returns <c>{}</c>. The summary includes this field. Only the <c>kyc_sessions_volume</c>, <c>kyc_conversion_rate</c> and <c>kyc_verification_funnel</c> widgets include it.
+        /// </summary>
+        [JsonPropertyName("standalone_api_stats")]
+        public IReadOnlyDictionary<string, ApplicationAnalyticsStandaloneApiStatsValue>? StandaloneApiStats { get; init; }
+
+        /// <summary>
+        /// <c>verification_funnel</c> widget: sessions created in the range.
+        /// </summary>
+        [JsonPropertyName("created")]
+        public long? Created { get; init; }
+
+        /// <summary>
+        /// <c>verification_funnel</c> widget: <c>created</c> minus the sessions that are <c>Not Started</c> or <c>Expired</c>. Includes standalone API calls, which have no link to open.
+        /// </summary>
+        [JsonPropertyName("started")]
+        public long? Started { get; init; }
+
+        /// <summary>
+        /// <c>verification_funnel</c> widget: sessions that reached a result (<c>Approved</c>, <c>Kyc Expired</c>, <c>Declined</c> or <c>In Review</c>).
+        /// </summary>
+        [JsonPropertyName("submitted")]
+        public long? Submitted { get; init; }
+
+        /// <summary>
+        /// <c>verification_funnel</c> widget: sessions <c>Approved</c> or <c>Kyc Expired</c>.
+        /// </summary>
+        [JsonPropertyName("approved")]
+        public long? Approved { get; init; }
+
+        /// <summary>
+        /// <c>verification_funnel</c> widget: workflow step with the highest drop rate, for example <c>LIVENESS</c>. A step's drop rate is the sessions that stopped right before it, as a percentage of all sessions that entered a workflow, rounded to one decimal. When steps tie after rounding, the first by name is returned. <c>null</c> when there is no workflow data or every rate rounds to 0.
+        /// </summary>
+        [JsonPropertyName("largest_drop_step")]
+        public string? LargestDropStep { get; init; }
+
+        /// <summary>
         /// The &lt;c&gt;previous_data_points&lt;/c&gt; field.
         /// </summary>
         [JsonPropertyName("previous_data_points")]

@@ -124,6 +124,7 @@ namespace Didit.Internal
     [JsonSerializable(typeof(ApplicationAnalyticsRequestBreakdown))]
     [JsonSerializable(typeof(ApplicationAnalyticsResubmissionPoint))]
     [JsonSerializable(typeof(ApplicationAnalyticsResubmissionStats))]
+    [JsonSerializable(typeof(ApplicationAnalyticsStandaloneApiStatsValue))]
     [JsonSerializable(typeof(ApplicationAnalyticsToday))]
     [JsonSerializable(typeof(ApplicationAnalyticsTodayOutcomes))]
     [JsonSerializable(typeof(ApplicationAnalyticsVerificationTimePoint))]
