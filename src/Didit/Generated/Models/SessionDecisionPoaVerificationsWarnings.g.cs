@@ -27,7 +27,7 @@ namespace Didit
         public string? Risk { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;additional_data&lt;/c&gt; field.
+        /// Extra context for some risks. <c>POA_DOCUMENT_EXPIRED</c> includes <c>expiration_reason</c> (<c>printed_expiration</c> or <c>age_window</c>), <c>document_type</c>, <c>document_subtype</c> and <c>issue_date</c>, <c>issue_date_source</c> when it is known, plus <c>expiration_date</c> on the <c>printed_expiration</c> path or <c>max_age_months</c> on the <c>age_window</c> path. <c>null</c> for most risks.
         /// </summary>
         [JsonPropertyName("additional_data")]
         public JsonElement? AdditionalData { get; init; }

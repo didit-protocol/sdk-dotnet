@@ -69,10 +69,16 @@ namespace Didit
         public string? Issuer { get; init; }
 
         /// <summary>
-        /// Document issue date (<c>YYYY-MM-DD</c>). When a utility bill, bank statement, or other POA document omits an explicit issuance date, falls back in order to the billing/service/statement period end date (or the commencement/effective date on a lease, rental, or insurance agreement), the first day of the billing/reference month (<c>YYYY-MM-01</c>), or (for utility bills only) a conservative estimate 30 days before the payment due date.
+        /// Document issue date (<c>YYYY-MM-DD</c>). The issue date when the document shows one (on a utility bill only when it is labelled as one), otherwise its labelled print or generation date (any document type). When a utility bill or bank statement shows both a print date and the end of its billing or statement period, the older of the two is used. When a utility bill, bank statement, or other POA document has neither, falls back in order to the billing/service/statement period end date (or the commencement/effective date on a lease, rental, or insurance agreement), the first day of the billing/reference month (<c>YYYY-MM-01</c>), or (for utility bills only) a conservative estimate 30 days before the payment due date. <c>issue_date_source</c> names the date used.
         /// </summary>
         [JsonPropertyName("issue_date")]
         public string? IssueDate { get; init; }
+
+        /// <summary>
+        /// Which date <c>issue_date</c> was taken from: <c>issue</c> (issue date; on a utility bill only a labelled one), <c>print</c> (labelled print or generation date), <c>billing_period_end</c> (end of the billing, service or statement period, or the commencement/effective date of an agreement), <c>reference_month</c> (first day of the billing or reference month) or <c>due_date</c> (30 days before the payment due date, utility bills only). <c>null</c> when there is no usable date (a billing date more than 7 days in the future is not used), on records saved before the source was stored, and after a reviewer changes the date.
+        /// </summary>
+        [JsonPropertyName("issue_date_source")]
+        public SessionDecisionPoaVerificationsIssueDateSource? IssueDateSource { get; init; }
 
         /// <summary>
         /// Expiration date of the document, if available
