@@ -50,7 +50,7 @@ namespace Didit
         public Optional<string?> CountryCode { get; set; }
 
         /// <summary>
-        /// Initial lifecycle status. Defaults to <c>ACTIVE</c>.
+        /// Initial lifecycle status. Defaults to <c>ACTIVE</c>. <c>BLOCKED</c> also adds the <c>vendor_data</c> to the system blocklist, as a later change to <c>BLOCKED</c> does, so new sessions for it are refused.
         /// </summary>
         [JsonPropertyName("status")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
