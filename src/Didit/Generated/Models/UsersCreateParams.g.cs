@@ -42,7 +42,7 @@ namespace Didit
         public Optional<string?> DateOfBirth { get; set; }
 
         /// <summary>
-        /// Initial lifecycle status. Defaults to <c>ACTIVE</c>.
+        /// Initial lifecycle status. Defaults to <c>ACTIVE</c>. <c>BLOCKED</c> also adds the <c>vendor_data</c> to the system blocklist, as a later change to <c>BLOCKED</c> does, so new sessions for it are refused. It can't be combined with <c>send_verification_link: true</c>.
         /// </summary>
         [JsonPropertyName("status")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

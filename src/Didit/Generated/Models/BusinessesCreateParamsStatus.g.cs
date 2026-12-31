@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Initial lifecycle status. Defaults to <c>ACTIVE</c>.
+    /// Initial lifecycle status. Defaults to <c>ACTIVE</c>. <c>BLOCKED</c> also adds the <c>vendor_data</c> to the system blocklist, as a later change to <c>BLOCKED</c> does, so new sessions for it are refused.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(BusinessesCreateParamsStatus.EnumJsonConverter))]
