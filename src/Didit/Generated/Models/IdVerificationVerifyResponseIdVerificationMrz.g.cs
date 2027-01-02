@@ -105,7 +105,7 @@ namespace Didit
         public string? FinalHash { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;personal_number&lt;/c&gt; field.
+        /// Personal number from the machine-readable zone. For Dutch driving licences this is an empty string (<c>""</c>). The machine-readable line contains a card key and supplies no personal number.
         /// </summary>
         [JsonPropertyName("personal_number")]
         public string? PersonalNumber { get; init; }

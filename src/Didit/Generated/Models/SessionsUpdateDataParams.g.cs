@@ -36,7 +36,7 @@ namespace Didit
         public Optional<string?> DocumentNumber { get; set; }
 
         /// <summary>
-        /// Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport).
+        /// Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, a nonempty correction must be a BSN with nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Captured licences also require a registered front/back pair with matching licence numbers.
         /// </summary>
         [JsonPropertyName("personal_number")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

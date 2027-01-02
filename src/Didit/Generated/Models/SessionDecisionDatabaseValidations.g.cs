@@ -33,7 +33,7 @@ namespace Didit
         public SessionDecisionDatabaseValidationsValidationType? ValidationType { get; init; }
 
         /// <summary>
-        /// The input data used for validation. Fields vary by country — see the Database Validation docs (<c>/core-technology/database-validation/overview</c>) for country-specific formats.
+        /// Data reported for the check. Fields vary by country — see the Database Validation docs (<c>/core-technology/database-validation/overview</c>) for country-specific formats. For Dutch driving licences, <c>screened_data.national_id</c> may include the validated BSN in the response. Didit sends neither the licence BSN nor the card key to the Netherlands residential check (<c>nld_residential</c>).
         /// </summary>
         [JsonPropertyName("screened_data")]
         public SessionDecisionDatabaseValidationsScreenedData? ScreenedData { get; init; }
