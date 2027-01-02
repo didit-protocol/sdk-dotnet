@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.121.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.120.0...v1.121.0) (2027-01-02)
+
+
+### Features
+
+* **spec:** sync API spec 2027-01-01 ([30c6689](https://github.com/didit-protocol/sdk-dotnet/commit/30c66898646414cd7deab8479bd67a1d67c1b510))
+
+
+### API changes that can break typed code
+
+* **spec:** `GET /v3/session/{sessionId}/decision/` response `id_verifications[].personal_number`: can now be null ([30c6689](https://github.com/didit-protocol/sdk-dotnet/commit/30c66898646414cd7deab8479bd67a1d67c1b510))
+* **spec:** `POST /v3/session/import-shared/` response `id_verifications[].personal_number`: can now be null ([30c6689](https://github.com/didit-protocol/sdk-dotnet/commit/30c66898646414cd7deab8479bd67a1d67c1b510))
+
 ## [1.120.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.119.0...v1.120.0) (2026-12-31)
 
 
