@@ -27,7 +27,7 @@ namespace Didit
         public BankVerificationResultRouteCredentialSource? CredentialSource { get; init; }
 
         /// <summary>
-        /// Whether Didit's own route stood in for a marketplace provider that could not connect.
+        /// True when a native route was selected in place of a named provider.
         /// </summary>
         [JsonPropertyName("is_fallback")]
         public bool? IsFallback { get; init; }

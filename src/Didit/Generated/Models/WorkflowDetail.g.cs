@@ -63,7 +63,7 @@ namespace Didit
         public long? Version { get; init; }
 
         /// <summary>
-        /// Draft versions are editable; published versions are immutable and used for new sessions.
+        /// New sessions using the stable <c>workflow_id</c> select the latest published version. Drafts are editable. An update without <c>status</c> changes a published version in place, and its open sessions can see the edit.
         /// </summary>
         [JsonPropertyName("status")]
         public WorkflowDetailStatus? Status { get; init; }
@@ -177,7 +177,7 @@ namespace Didit
         public WorkflowDetailSignatureAvailability? SignatureAvailability { get; init; }
 
         /// <summary>
-        /// Whether a simple KYC or KYB workflow runs Bank verification. It runs after the contact steps (and Location verification) and before database validation, AML and IP analysis. Bank verification is not generally available yet: turning it on is refused wherever it is not enabled.
+        /// Whether a simple KYC or KYB workflow runs Bank verification. Every account can include it; live coverage depends on the country and the method. It runs after the contact steps and before IP analysis. In KYC it also runs after Location verification and before database validation and AML. In KYB, company AML runs earlier. These positions apply to the steps the workflow turns on.
         /// </summary>
         [JsonPropertyName("is_bank_verification_enabled")]
         public bool? IsBankVerificationEnabled { get; init; }
