@@ -87,7 +87,7 @@ namespace Didit
         public bool? IsSimpleWorkflow { get; init; }
 
         /// <summary>
-        /// True when this version is a <c>draft</c> (drafts are editable in place; published versions are immutable in the Console).
+        /// True when this version is a <c>draft</c> (the advanced editor changes a workflow through a draft; a published version can still be updated in place, from the simple editor or the API).
         /// </summary>
         [JsonPropertyName("is_editable")]
         public bool? IsEditable { get; init; }
@@ -129,7 +129,7 @@ namespace Didit
         public WorkflowListItemStatus? Status { get; init; }
 
         /// <summary>
-        /// True when any version in this <c>workflow_id</c> group is currently a draft.
+        /// True when this <c>workflow_id</c> group has an open draft.
         /// </summary>
         [JsonPropertyName("has_draft")]
         public bool? HasDraft { get; init; }

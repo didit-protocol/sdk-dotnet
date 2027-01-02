@@ -29,7 +29,7 @@ namespace Didit
         public Optional<bool> IsDefault { get; set; }
 
         /// <summary>
-        /// Controls versioning. Omit to update the current version in place (drafts auto-publish). <c>published</c> on an already-published version creates and returns a NEW version. <c>draft</c> is only valid while the version is still a draft.
+        /// Controls versioning. Omit to update the current version in place: a draft stays a draft until you send <c>published</c>. <c>published</c> on an already-published version creates and returns a NEW version. <c>draft</c> is only valid while the version is still a draft.
         /// </summary>
         [JsonPropertyName("status")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

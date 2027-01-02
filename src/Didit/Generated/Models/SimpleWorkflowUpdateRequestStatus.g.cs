@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Controls versioning. Omit to update the current version in place (drafts auto-publish). <c>published</c> on an already-published version creates and returns a NEW version. <c>draft</c> is only valid while the version is still a draft.
+    /// Controls versioning. Omit to update the current version in place: a draft stays a draft until you send <c>published</c>. <c>published</c> on an already-published version creates and returns a NEW version. <c>draft</c> is only valid while the version is still a draft.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SimpleWorkflowUpdateRequestStatus.EnumJsonConverter))]

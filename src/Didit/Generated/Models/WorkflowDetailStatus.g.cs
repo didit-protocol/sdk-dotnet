@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Draft versions are editable; published versions are immutable and used for new sessions.
+    /// New sessions using the stable <c>workflow_id</c> select the latest published version. Drafts are editable. An update without <c>status</c> changes a published version in place, and its open sessions can see the edit.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(WorkflowDetailStatus.EnumJsonConverter))]

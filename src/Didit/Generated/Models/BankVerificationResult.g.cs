@@ -81,7 +81,7 @@ namespace Didit
         public BankVerificationResultAccount? Account { get; init; }
 
         /// <summary>
-        /// How the account holder compared with the verified identity. <c>null</c> until an account is evaluated.
+        /// How the account compared with the session's reference name. <c>null</c> until an account is evaluated.
         /// </summary>
         [JsonPropertyName("ownership")]
         public BankVerificationResultOwnership? Ownership { get; init; }
