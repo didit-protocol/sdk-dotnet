@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.122.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.121.0...v1.122.0) (2027-01-02)
+
+
+### Features
+
+* **spec:** sync API spec 2027-01-02 ([19f291f](https://github.com/didit-protocol/sdk-dotnet/commit/19f291f096ea2d8f0fe26ab6d49c89c8e8cfd5dc))
+
+
+### API changes that can break typed code
+
+* **spec:** `POST /v3/phone/risk/` request `tier`: enum value `"social"` removed ([19f291f](https://github.com/didit-protocol/sdk-dotnet/commit/19f291f096ea2d8f0fe26ab6d49c89c8e8cfd5dc))
+
 ## [1.121.0](https://github.com/didit-protocol/sdk-dotnet/compare/v1.120.0...v1.121.0) (2027-01-02)
 
 
