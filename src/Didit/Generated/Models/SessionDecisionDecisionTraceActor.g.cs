@@ -21,7 +21,7 @@ namespace Didit
         public string? User { get; init; }
 
         /// <summary>
-        /// The &lt;c&gt;actor_type&lt;/c&gt; field.
+        /// Who set the status: <c>CONSOLE_USER</c> (a teammate in the Console), <c>API_KEY</c> (a call with your API key), <c>SYSTEM</c> (no person or key on record) or <c>investigator</c> (a decision taken through an Investigator report).
         /// </summary>
         [JsonPropertyName("actor_type")]
         public string? ActorType { get; init; }
