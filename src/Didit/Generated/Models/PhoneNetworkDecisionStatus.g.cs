@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Where this network stands: <c>submitted</c> - the request reached it; <c>in_review</c> - it is reviewing; <c>approved</c>; <c>rejected</c>.
+    /// The decision recorded for this network: <c>submitted</c> - the request is recorded, with no answer yet; <c>in_review</c> - under review; <c>approved</c>; <c>rejected</c>.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneNetworkDecisionStatus.EnumJsonConverter))]

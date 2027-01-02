@@ -15,13 +15,13 @@ namespace Didit
     public sealed record PhoneSilentEligibility
     {
         /// <summary>
-        /// <c>true</c> when a silent check can run for this number now.
+        /// <c>true</c> when the number matches the listed coverage. It does not mean a silent check can run: silent verification is not available yet.
         /// </summary>
         [JsonPropertyName("eligible")]
         public bool? Eligible { get; init; }
 
         /// <summary>
-        /// When <c>eligible</c> is <c>false</c>, why: <c>unsupported_network</c> - the number's mobile network cannot run the check; <c>not_mobile_data</c> - the device is not on mobile data (send <c>ip_address</c> to have this checked); <c>country_not_covered</c> - silent verification does not run in the number's country.
+        /// When <c>eligible</c> is <c>false</c>, the first of these that applies: <c>country_not_covered</c> - the number's country is not listed; <c>not_mobile_data</c> - Didit does not know the <c>ip_address</c> you sent as mobile data, which does not prove the phone is on another connection; <c>unsupported_network</c> - the number's mobile network is unknown or not listed as <c>live</c>.
         /// </summary>
         [JsonPropertyName("reason")]
         public PhoneSilentEligibilityReason? Reason { get; init; }
@@ -39,7 +39,7 @@ namespace Didit
         public string? Country { get; init; }
 
         /// <summary>
-        /// <c>true</c> when the SIM check can run over Wi-Fi instead, so the device can complete it without mobile data.
+        /// <c>true</c> when the number's country is listed for checks over Wi-Fi. No check runs today, over Wi-Fi or mobile data.
         /// </summary>
         [JsonPropertyName("wifi_possible")]
         public bool? WifiPossible { get; init; }

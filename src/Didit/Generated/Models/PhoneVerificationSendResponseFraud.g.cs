@@ -27,7 +27,7 @@ namespace Didit
         public PhoneVerificationSendResponseFraudChallengeSource? ChallengeSource { get; init; }
 
         /// <summary>
-        /// The channels it may use, when challenged.
+        /// The channels it may use, when challenged. <c>silent</c> can be listed, but silent verification is not available yet, so <c>silent</c> cannot deliver a verification.
         /// </summary>
         [JsonPropertyName("channels_allowed")]
         public IReadOnlyList<PhoneChannel>? ChannelsAllowed { get; init; }

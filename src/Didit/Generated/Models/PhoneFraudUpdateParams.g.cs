@@ -29,14 +29,14 @@ namespace Didit
         public Optional<IReadOnlyList<PhoneFraudUpdateParamsRules>> Rules { get; set; }
 
         /// <summary>
-        /// Where a challenged verification may continue; SMS and voice are withheld
+        /// Where a challenged verification may continue; SMS and voice are withheld. <c>silent</c> is accepted, but silent verification is not available yet, so <c>silent</c> cannot deliver a verification
         /// </summary>
         [JsonPropertyName("challenge_channels")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<IReadOnlyList<PhoneFraudUpdateParamsChallengeChannels>> ChallengeChannels { get; set; }
 
         /// <summary>
-        /// Hours: after a SIM change in this window, ask for a code instead of silent, or block
+        /// Hours: after a SIM change in this window, ask for a code instead of silent, or block. Silent verification is not available yet, so no silent check runs
         /// </summary>
         [JsonPropertyName("sim_swap_within")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

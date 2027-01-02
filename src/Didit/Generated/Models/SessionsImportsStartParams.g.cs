@@ -22,21 +22,21 @@ namespace Didit
         public Optional<IReadOnlyDictionary<string, SessionsImportsStartParamsStatusMappingValue>> StatusMapping { get; set; }
 
         /// <summary>
-        /// Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. Requires <c>lawful_basis_confirmed</c>.
+        /// Build face templates from the imported selfies and search them against the application's faces and blocklist. Matches are flagged for review only. <c>true</c> requires <c>lawful_basis_confirmed=true</c> in the same request, even if it was confirmed before, and cannot be combined with <c>skip_selfies=true</c>. <c>false</c> alone turns face templates off and keeps the confirmation; <c>skip_selfies=true</c> or <c>lawful_basis_confirmed=false</c> sent with it still clears it.
         /// </summary>
         [JsonPropertyName("face_templates")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool> FaceTemplates { get; set; }
 
         /// <summary>
-        /// Sent on its own, it replaces the attestation saved on the job: <c>true</c> records a new attestation, <c>false</c> withdraws it (and turns <c>face_templates</c> off). Left out, the saved attestation is kept, so a request that only changes <c>face_templates</c> never wipes it.
+        /// Replaces the attestation saved on the job. <c>true</c> records a new attestation and lifts a saved <c>skip_selfies</c>, unless <c>skip_selfies=true</c> is sent with it: then no attestation is recorded and the saved one is cleared. <c>false</c> withdraws it, turns <c>face_templates</c> off and keeps a saved <c>skip_selfies</c> unless you also send <c>skip_selfies=false</c>. Left out, the saved attestation is kept, unless you send <c>skip_selfies=true</c>.
         /// </summary>
         [JsonPropertyName("lawful_basis_confirmed")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool> LawfulBasisConfirmed { get; set; }
 
         /// <summary>
-        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Cannot be combined with <c>face_templates</c>. Sending <c>false</c> lifts a skip chosen on the dry run. Sending <c>true</c> clears the attestation and <c>face_templates</c>.
+        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Only <c>skip_selfies=true</c> together with <c>face_templates=true</c> is rejected as a conflicting pair. <c>skip_selfies=false</c> alone lifts a saved skip without adding an attestation. Sending <c>true</c> clears the attestation and <c>face_templates</c>, even with <c>lawful_basis_confirmed=true</c>.
         /// </summary>
         [JsonPropertyName("skip_selfies")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

@@ -10,12 +10,12 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// Where silent verification runs: one entry per country, and per country the mobile networks that can run the check.
+    /// Listed coverage of silent verification, which is not available yet: one entry per country with its mobile networks.
     /// </summary>
     public sealed record PhoneSilentCoverage
     {
         /// <summary>
-        /// One entry per country where silent verification runs.
+        /// One entry per country listed for silent verification.
         /// </summary>
         [JsonPropertyName("countries")]
         public IReadOnlyList<PhoneSilentCoverageCountry>? Countries { get; init; }

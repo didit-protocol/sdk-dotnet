@@ -30,13 +30,13 @@ namespace Didit.Resources
         /// Ask the networks to approve a network feature
         /// </summary>
         /// <remarks>
-        /// Ask the mobile networks to approve a network feature for one country, so your application can use it for production traffic there: <c>feature</c> (<c>silent_verification</c>, <c>sim_swap</c> or <c>number_verification</c>), <c>country</c>, <c>use_case</c>, <c>company_name</c> and the <c>website</c> where the flow runs, plus optionally the <c>networks</c> to ask, a <c>purpose</c> shown to them and your expected <c>monthly_volume</c>.
+        /// Submit a request for the mobile networks to approve a network feature in one country: <c>feature</c> (<c>silent_verification</c>, which is not available yet, <c>sim_swap</c> or <c>number_verification</c>), <c>country</c>, <c>use_case</c>, <c>company_name</c> and the <c>website</c> where the flow runs, plus optionally the <c>networks</c> to ask, a <c>purpose</c> shown to them and your expected <c>monthly_volume</c>.
         /// <para/>
-        /// The answer is the registration with each network's decision (<c>networks[].status</c>) and the overall <c>status</c>: <c>submitted</c>, <c>in_review</c>, <c>approved</c>, <c>partly_approved</c> or <c>rejected</c>.
+        /// The answer is the registration with the decision recorded for each network (<c>networks[].status</c>) and the overall <c>status</c>: <c>submitted</c>, <c>in_review</c>, <c>approved</c>, <c>partly_approved</c> or <c>rejected</c>. An approval does not mean the feature is active.
         /// <para/>
-        /// Test access. While the networks review, <c>test_access</c> is <c>on</c>: the feature answers for the registration's verified test numbers and marks those answers <c>test: true</c>. Add up to 5 with <c>POST /v3/phone/network/registrations/{registration_id}/test-numbers/</c>. It turns <c>off</c> once the registration is approved or rejected.
+        /// Test access. While a network has still to decide, <c>test_access</c> is <c>on</c> and you can add up to 5 test numbers with <c>POST /v3/phone/network/registrations/{registration_id}/test-numbers/</c>. It turns <c>off</c> once every network has approved or rejected the request. Test access does not run silent checks: <c>silent_verification</c> answers for no number yet, verified test numbers included.
         /// <para/>
-        /// One per feature, use case and country. The same three again while one is open answers <c>409 registration_exists</c>.
+        /// One open registration. For <c>sim_swap</c> and <c>number_verification</c>, one per feature, use case and country. For <c>silent_verification</c>, one per country whatever the use case, and one created with <c>POST /v3/phone/silent/registrations/</c> counts too. Another one while it is open answers <c>409 registration_exists</c>. A registration is open while its <c>status</c> is <c>submitted</c>, <c>in_review</c> or <c>partly_approved</c>; once it is <c>approved</c> or <c>rejected</c>, you can register again.
         /// <para/>
         /// Authentication. Send your application's API key in <c>x-api-key</c>.
         /// <para/>
@@ -81,7 +81,9 @@ namespace Didit.Resources
         /// Track a feature approval, network by network
         /// </summary>
         /// <remarks>
-        /// Track one feature approval, network by network: the feature, country and use case you submitted, the overall <c>status</c>, each mobile network's decision (<c>status</c>, <c>decided_at</c> and, when it rejected the request, <c>reason</c>), <c>live_at</c> once the feature is live for you in the country, and the <c>test_numbers</c> that answer it while <c>test_access</c> is <c>on</c>.
+        /// Track one feature approval, network by network: the feature, country and use case you submitted, the overall <c>status</c>, each mobile network's decision (<c>status</c>, <c>decided_at</c> and, when it rejected the request, <c>reason</c>), <c>live_at</c> (when the first approval was recorded), <c>test_access</c> and the registration's <c>test_numbers</c>.
+        /// <para/>
+        /// These are recorded decisions: neither an approval nor <c>live_at</c> means the feature is active. Silent verification is not available yet, and a verified test number cannot run a silent check.
         /// <para/>
         /// Authentication. Send your application's API key in <c>x-api-key</c>.
         /// <para/>

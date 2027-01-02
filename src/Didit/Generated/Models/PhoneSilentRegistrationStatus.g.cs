@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>submitted</c> - sent to the networks; <c>in_review</c> - they are reviewing; <c>approved</c> - every network approved; <c>partly_approved</c> - some approved and some rejected; <c>rejected</c> - none approved.
+    /// <c>submitted</c> - the request is recorded, with no answer yet; <c>in_review</c> - under review, with no approval yet; <c>approved</c> - every network approved; <c>partly_approved</c> - at least one approved, and the others rejected it or have not decided; <c>rejected</c> - every network rejected. An approval is a recorded decision and does not mean the feature is active.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneSilentRegistrationStatus.EnumJsonConverter))]

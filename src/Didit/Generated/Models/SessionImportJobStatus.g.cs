@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>WAITING</c>: the month's limit is used up. The import continues by itself when the limit goes up (a top-up, the next month, or Didit approving a limit request). <c>HELD</c>: a check held the file for review by Didit; nothing is written. <c>DECLINED</c>: Didit declined the held file (<c>review_note</c> says why); nothing was written and the source and credentials are erased. <c>UNDOING</c> and <c>UNDONE</c>: an Undo import is running or has finished.
+    /// <c>WAITING</c>: no import capacity is available now: the month's limit is used up or reserved by other jobs, or imports were turned off. The import can continue by itself when capacity returns (a top-up, the next month, or Didit approving a limit request) and its source still works. <c>HELD</c>: a check held the file for review by Didit; nothing is written. <c>DECLINED</c>: Didit declined the held file (<c>review_note</c> says why); nothing was written and the source and credentials are erased. <c>UNDOING</c> and <c>UNDONE</c>: an Undo import is running or has finished.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(SessionImportJobStatus.EnumJsonConverter))]

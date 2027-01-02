@@ -21,7 +21,7 @@ namespace Didit
         public string? Uuid { get; init; }
 
         /// <summary>
-        /// <c>WAITING</c>: the month's limit is used up. The import continues by itself when the limit goes up (a top-up, the next month, or Didit approving a limit request). <c>HELD</c>: a check held the file for review by Didit; nothing is written. <c>DECLINED</c>: Didit declined the held file (<c>review_note</c> says why); nothing was written and the source and credentials are erased. <c>UNDOING</c> and <c>UNDONE</c>: an Undo import is running or has finished.
+        /// <c>WAITING</c>: no import capacity is available now: the month's limit is used up or reserved by other jobs, or imports were turned off. The import can continue by itself when capacity returns (a top-up, the next month, or Didit approving a limit request) and its source still works. <c>HELD</c>: a check held the file for review by Didit; nothing is written. <c>DECLINED</c>: Didit declined the held file (<c>review_note</c> says why); nothing was written and the source and credentials are erased. <c>UNDOING</c> and <c>UNDONE</c>: an Undo import is running or has finished.
         /// </summary>
         [JsonPropertyName("status")]
         public SessionImportJobStatus? Status { get; init; }
@@ -123,7 +123,7 @@ namespace Didit
         public DateTimeOffset? CompletedAt { get; init; }
 
         /// <summary>
-        /// The job's state as the console shows it; <c>errors</c> is a completed job with rejected rows. <c>waiting</c>: the month's import limit is used up. <c>held</c>: a check holds the import for review by Didit. <c>declined</c>: Didit declined the held import. <c>undoing</c> and <c>undone</c>: Undo import is running or finished.
+        /// The job's state as the console shows it; <c>errors</c> is a completed job with rejected rows. <c>waiting</c>: no import capacity is available now, for example because the month's import limit is used up. <c>held</c>: a check holds the import for review by Didit. <c>declined</c>: Didit declined the held import. <c>undoing</c> and <c>undone</c>: Undo import is running or finished.
         /// </summary>
         [JsonPropertyName("state")]
         public SessionImportJobState? State { get; init; }
@@ -177,7 +177,7 @@ namespace Didit
         public bool? IsDryRun { get; init; }
 
         /// <summary>
-        /// What a dry run found: <c>total</c>, <c>by_status</c>, <c>already_in_didit</c>, <c>same_person</c>, <c>not_finished</c>, <c>failed</c>, <c>unmapped_statuses</c> and <c>checks</c> (only the checks that fired, the same list as the job's <c>checks</c>). A row with an invalid or future <c>biometric_consent_at</c> is counted in <c>dry_run_summary.failed</c> and in none of the other counts, as the import itself rejects it.
+        /// What a dry run found: <c>total</c>, <c>by_status</c>, <c>already_in_didit</c>, <c>same_person</c>, <c>not_finished</c>, <c>failed</c>, <c>unmapped_statuses</c> and <c>checks</c> (only the checks that fired, the same list as the job's <c>checks</c>). <c>same_person</c> counts, of the provider migration's records in <c>by_status</c>, those whose document matches an existing User. A row that fails on an invalid or future <c>biometric_consent_at</c> is counted in <c>total</c> and <c>failed</c> and in none of the other counts; a row skipped first, because of its status or because it is already in Didit, is counted as skipped. <c>total</c> counts the records the dry run tallied, including rows that would fail, records already in Didit and records that are not finished. It is absent when there were none.
         /// </summary>
         [JsonPropertyName("dry_run_summary")]
         public JsonElement? DryRunSummary { get; init; }
@@ -249,7 +249,7 @@ namespace Didit
         public SessionImportJobWaitingReason? WaitingReason { get; init; }
 
         /// <summary>
-        /// Only the checks that fired over the whole file or account, each saying whether it holds the import. Empty when nothing fired.
+        /// Only the checks that fired over the records that were read, each saying whether it holds the import. Empty when nothing fired or no checks ran, as for a provider migration without a dry run.
         /// </summary>
         [JsonPropertyName("checks")]
         public IReadOnlyList<ImportCheck>? Checks { get; init; }
@@ -273,13 +273,13 @@ namespace Didit
         public long? GrantedRecords { get; init; }
 
         /// <summary>
-        /// <c>true</c> when the job recorded what it created, so <c>POST /v3/session/imports/{importId}/undo/</c> can delete it. Imports made before Undo import existed did not record it.
+        /// <c>true</c> when <c>POST /v3/session/imports/{importId}/undo/</c> accepts the job: it is <c>COMPLETED</c>, <c>FAILED</c>, <c>CANCELLED</c> or <c>WAITING</c>, and it recorded at least one verification or transaction it created. It describes the job, not the caller's permissions. Always <c>false</c> for status rules imports and for imports made before Undo import existed.
         /// </summary>
         [JsonPropertyName("can_undo")]
         public bool? CanUndo { get; init; }
 
         /// <summary>
-        /// Records deleted by Undo import.
+        /// Verifications and transactions the import recorded that were gone when Undo import processed them, including any you deleted yourself before it. It does not count Users, Businesses or records deleted along with others.
         /// </summary>
         [JsonPropertyName("undone_count")]
         public long? UndoneCount { get; init; }

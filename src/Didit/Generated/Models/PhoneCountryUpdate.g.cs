@@ -42,7 +42,7 @@ namespace Didit
         public Optional<bool> Whatsapp { get; set; }
 
         /// <summary>
-        /// Silent verification on or off.
+        /// Opens or closes the <c>silent</c> channel for the country. Silent verification is not available yet, so <c>true</c> does not turn on a silent check; <c>false</c> makes a move to <c>silent</c> answer <c>400 channel_not_allowed</c>.
         /// </summary>
         [JsonPropertyName("silent")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

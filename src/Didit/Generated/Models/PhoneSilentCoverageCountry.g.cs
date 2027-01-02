@@ -21,13 +21,13 @@ namespace Didit
         public string? Country { get; init; }
 
         /// <summary>
-        /// <c>true</c> when the SIM check also runs over Wi-Fi, so a device without mobile data can still complete it.
+        /// <c>true</c> when the country is listed for checks over Wi-Fi. No check runs today, over Wi-Fi or mobile data.
         /// </summary>
         [JsonPropertyName("wifi")]
         public bool? Wifi { get; init; }
 
         /// <summary>
-        /// The mobile networks in this country that can run a silent check.
+        /// The mobile networks listed for silent verification in this country.
         /// </summary>
         [JsonPropertyName("networks")]
         public IReadOnlyList<PhoneSilentCoverageNetwork>? Networks { get; init; }

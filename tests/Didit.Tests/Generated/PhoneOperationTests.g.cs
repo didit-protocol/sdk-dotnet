@@ -616,7 +616,7 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(201, "{\"registration_id\": \"nr_5b1e7a902c434d688f150a9c3e6d7b22\", \"feature\": \"sim_swap\", \"country\": \"BR\", \"use_case\": \"account_recovery\", \"status\": \"partly_approved\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"approved\", \"decided_at\": \"2026-11-20T15:02:00Z\", \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"in_review\", \"decided_at\": null, \"reason\": null}], \"live_at\": null, \"test_access\": \"on\", \"test_numbers\": [{\"phone_number\": \"+34600000012\", \"status\": \"verified\"}]}");
+            handler.Enqueue(201, "{\"registration_id\": \"nr_5b1e7a902c434d688f150a9c3e6d7b22\", \"feature\": \"sim_swap\", \"country\": \"BR\", \"use_case\": \"account_recovery\", \"status\": \"submitted\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"submitted\", \"decided_at\": null, \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"submitted\", \"decided_at\": null, \"reason\": null}], \"live_at\": null, \"test_access\": \"on\", \"test_numbers\": []}");
             using var client = TestClients.Create(handler);
             var result = await client.Phone.Network.Registrations.CreateAsync(new PhoneNetworkRegistrationRequest { Feature = new PhoneNetworkRegistrationRequestFeature("silent_verification"), Country = "BR", UseCase = new PhoneNetworkRegistrationRequestUseCase("signup"), Networks = new string[] { "sample-networks" }, CompanyName = "Demo Application S.L.", Website = "https://app.example.com", Purpose = "Check for a recent SIM change before a password reset", MonthlyVolume = 20000L });
 
@@ -659,7 +659,7 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(200, "{\"registration_id\": \"nr_5b1e7a902c434d688f150a9c3e6d7b22\", \"feature\": \"sim_swap\", \"country\": \"BR\", \"use_case\": \"account_recovery\", \"status\": \"partly_approved\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"approved\", \"decided_at\": \"2026-11-20T15:02:00Z\", \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"in_review\", \"decided_at\": null, \"reason\": null}], \"live_at\": null, \"test_access\": \"on\", \"test_numbers\": [{\"phone_number\": \"+34600000012\", \"status\": \"verified\"}]}");
+            handler.Enqueue(200, "{\"registration_id\": \"nr_5b1e7a902c434d688f150a9c3e6d7b22\", \"feature\": \"sim_swap\", \"country\": \"BR\", \"use_case\": \"account_recovery\", \"status\": \"partly_approved\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"approved\", \"decided_at\": \"2026-11-20T15:02:00Z\", \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"in_review\", \"decided_at\": null, \"reason\": null}], \"live_at\": \"2026-11-20T15:02:00Z\", \"test_access\": \"on\", \"test_numbers\": [{\"phone_number\": \"+34600000012\", \"status\": \"verified\"}]}");
             using var client = TestClients.Create(handler);
             var result = await client.Phone.Network.Registrations.RetrieveAsync("registration_id-1");
 
@@ -1073,7 +1073,7 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(201, "{\"registration_id\": \"sr_7c2d9e146a584b039e271d4f8a0b5c33\", \"country\": \"BR\", \"status\": \"in_review\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"approved\", \"decided_at\": \"2026-11-20T15:02:00Z\", \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"in_review\", \"decided_at\": null, \"reason\": null}], \"live_at\": null}");
+            handler.Enqueue(201, "{\"registration_id\": \"sr_7c2d9e146a584b039e271d4f8a0b5c33\", \"country\": \"BR\", \"status\": \"submitted\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"submitted\", \"decided_at\": null, \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"submitted\", \"decided_at\": null, \"reason\": null}], \"live_at\": null}");
             using var client = TestClients.Create(handler);
             var result = await client.Phone.Silent.Registrations.CreateAsync(new PhoneSilentRegistrationRequest { Country = "BR", Networks = new string[] { "sample-networks" }, UseCase = new PhoneSilentRegistrationRequestUseCase("signup"), CompanyName = "Demo Application S.L.", Website = "https://app.example.com", MonthlyVolume = 40000L, FlowScreenshots = new string[] { "sample-flow_screenshots" } });
 
@@ -1095,7 +1095,7 @@ namespace Didit.Tests.Generated
         {
             var handler = new MockHttpHandler();
             // Response body from the spec's example.
-            handler.Enqueue(200, "{\"registration_id\": \"sr_7c2d9e146a584b039e271d4f8a0b5c33\", \"country\": \"BR\", \"status\": \"partly_approved\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"approved\", \"decided_at\": \"2026-11-20T15:02:00Z\", \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"rejected\", \"decided_at\": \"2026-11-20T16:40:00Z\", \"reason\": \"Use case not covered by the approval\"}], \"live_at\": \"2026-11-21T08:00:00Z\"}");
+            handler.Enqueue(200, "{\"registration_id\": \"sr_7c2d9e146a584b039e271d4f8a0b5c33\", \"country\": \"BR\", \"status\": \"partly_approved\", \"networks\": [{\"name\": \"Mobile network A\", \"status\": \"approved\", \"decided_at\": \"2026-11-20T15:02:00Z\", \"reason\": null}, {\"name\": \"Mobile network B\", \"status\": \"rejected\", \"decided_at\": \"2026-11-20T16:40:00Z\", \"reason\": \"Use case not covered by the approval\"}], \"live_at\": \"2026-11-20T15:02:00Z\"}");
             using var client = TestClients.Create(handler);
             var result = await client.Phone.Silent.Registrations.RetrieveAsync("registration_id-1");
 
