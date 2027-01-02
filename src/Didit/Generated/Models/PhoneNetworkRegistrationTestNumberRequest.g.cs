@@ -15,7 +15,7 @@ namespace Didit
     public sealed record PhoneNetworkRegistrationTestNumberRequest
     {
         /// <summary>
-        /// A number you hold, in E.164. Didit sends it a code to confirm it.
+        /// A number you hold, in E.164. Didit sends it a code to check; in a sandbox application the send is simulated and no phone is texted.
         /// </summary>
         [JsonPropertyName("phone_number")]
         public required string PhoneNumber { get; set; }

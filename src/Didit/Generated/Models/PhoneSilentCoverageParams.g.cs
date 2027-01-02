@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// List where silent verification runs
+    /// List silent verification coverage (not available yet)
     /// </summary>
     public sealed record PhoneSilentCoverageParams
     {

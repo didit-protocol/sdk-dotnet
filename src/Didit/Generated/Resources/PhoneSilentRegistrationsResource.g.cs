@@ -23,14 +23,16 @@ namespace Didit.Resources
         }
 
         /// <summary>
-        /// Submit a country for carrier approval of silent verification
+        /// Register a country for silent verification (not available yet)
         /// </summary>
         /// <remarks>
-        /// Submit a country for carrier approval of silent verification, so silent checks run for your application's production traffic there: <c>country</c>, the <c>use_case</c> it runs in, your <c>company_name</c> and the <c>website</c> where the flow runs. Optionally name the <c>networks</c> to ask, your expected <c>monthly_volume</c> and links to <c>flow_screenshots</c>.
+        /// Not available yet. No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. Submitting a registration does not turn it on.
         /// <para/>
-        /// The answer is the registration. <c>status</c> starts <c>submitted</c>, moves to <c>in_review</c>, and ends as <c>approved</c>, <c>partly_approved</c> (some networks approved and some rejected) or <c>rejected</c>. <c>networks</c> lists each mobile network's own decision and <c>live_at</c> is when silent verification went live for you in the country.
+        /// Submit a request for carrier approval of silent verification in one country: <c>country</c>, the <c>use_case</c> it runs in, your <c>company_name</c> and the <c>website</c> where the flow runs. Optionally name the <c>networks</c> to ask, your expected <c>monthly_volume</c> and links to <c>flow_screenshots</c>.
         /// <para/>
-        /// One per country. A country with an open registration answers <c>409 registration_exists</c>: track that one with <c>GET /v3/phone/silent/registrations/{registration_id}/</c> instead.
+        /// The answer is the registration, which records the review. <c>status</c> starts <c>submitted</c> (the request is recorded) and can become <c>in_review</c>, <c>partly_approved</c> (at least one network approved, and the others rejected it or have not decided), <c>approved</c> or <c>rejected</c>. <c>networks</c> lists the decision recorded for each mobile network, and <c>live_at</c> is when the first approval was recorded. Neither an approval nor <c>live_at</c> means silent verification is active.
+        /// <para/>
+        /// One per country. Your application can have one open silent registration per country, whatever its <c>use_case</c> and whether it was created here or with <c>POST /v3/phone/network/registrations/</c>. Another one answers <c>409 registration_exists</c>, even for a different use case: track the open one with <c>GET /v3/phone/silent/registrations/{registration_id}/</c> instead. A registration is open while its <c>status</c> is <c>submitted</c>, <c>in_review</c> or <c>partly_approved</c>; once it is <c>approved</c> or <c>rejected</c>, you can register again.
         /// <para/>
         /// Authentication. Send your application's API key in <c>x-api-key</c>.
         /// <para/>
@@ -49,12 +51,14 @@ namespace Didit.Resources
         }
 
         /// <summary>
-        /// Track a carrier approval, network by network
+        /// Track a silent verification registration (not available yet)
         /// </summary>
         /// <remarks>
-        /// Track a carrier approval, network by network: the registration's <c>status</c>, each mobile network's decision (<c>status</c>, <c>decided_at</c> and, when it rejected the request, <c>reason</c>), and <c>live_at</c> once silent verification is live for you in the country.
+        /// Not available yet. No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. A registration does not turn it on.
         /// <para/>
-        /// A registration that is <c>partly_approved</c> runs silent verification on the networks that approved it.
+        /// Track a carrier approval, network by network: the registration's <c>status</c>, each mobile network's decision (<c>status</c>, <c>decided_at</c> and, when it rejected the request, <c>reason</c>), and <c>live_at</c>, when the first approval was recorded.
+        /// <para/>
+        /// These are recorded decisions. <c>approved</c>, <c>partly_approved</c> or a <c>live_at</c> date does not mean silent verification is active, on any network.
         /// <para/>
         /// Authentication. Send your application's API key in <c>x-api-key</c>.
         /// <para/>
@@ -83,7 +87,7 @@ namespace Didit.Resources
         }
 
         /// <summary>
-        /// Submit a country for carrier approval of silent verification
+        /// Register a country for silent verification (not available yet)
         /// </summary>
         /// <remarks>Raw-response variant of <see cref="PhoneSilentRegistrationsResource.CreateAsync"/>.</remarks>
         public Task<DiditResponse<PhoneSilentRegistration>> CreateAsync(PhoneSilentRegistrationRequest parameters, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
@@ -104,7 +108,7 @@ namespace Didit.Resources
         }
 
         /// <summary>
-        /// Track a carrier approval, network by network
+        /// Track a silent verification registration (not available yet)
         /// </summary>
         /// <remarks>Raw-response variant of <see cref="PhoneSilentRegistrationsResource.RetrieveAsync"/>.</remarks>
         public Task<DiditResponse<PhoneSilentRegistration>> RetrieveAsync(string registrationId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)

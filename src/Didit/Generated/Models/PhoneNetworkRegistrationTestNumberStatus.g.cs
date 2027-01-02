@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>code_sent</c> - Didit sent it a code, which makes it a verified test number once checked; <c>verified</c> - it answers the feature under test access.
+    /// <c>code_sent</c> - Didit sent it a code; in a sandbox application the send is simulated. Check the code next: the registration lists the number as <c>verified</c> once that check answers <c>Approved</c>. A verified test number cannot run a silent check.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneNetworkRegistrationTestNumberStatus.EnumJsonConverter))]

@@ -36,7 +36,7 @@ namespace Didit.Resources
         /// <remarks>
         /// Score a request before a code is sent: the number, the email address or both are evaluated against your fraud rules and the weighted policy of the flow in <c>action</c> (<c>signup</c>, <c>login</c>, <c>payment</c> or a flow of your own). Send <c>phone_number</c>, <c>email</c>, or both; a request with neither answers <c>400 target_required</c>.
         /// <para/>
-        /// The answer carries the <c>decision</c> (<c>allow</c>, <c>review</c>, <c>challenge</c> or <c>block</c>), a <c>score</c> from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. <c>challenge_channels</c> lists where a challenged verification may continue: SMS and voice are withheld.
+        /// The answer carries the <c>decision</c> (<c>allow</c>, <c>review</c>, <c>challenge</c> or <c>block</c>), a <c>score</c> from 0 to 100, the rules that decided, the flow policy's score and the conditions that met it, and an email block when an address was scored. <c>challenge_channels</c> lists where a challenged verification may continue: SMS and voice are withheld. <c>silent</c> can be listed, but silent verification is not available yet, so <c>silent</c> cannot deliver a verification.
         /// <para/>
         /// Send <c>ip_address</c> and <c>device_signals</c> when you have them; the <c>existing_user</c> flag tells the scoring a returning user is asking. <c>trusted_user</c> with a <c>fraud_override</c> signed for this one request takes it past your fraud rules, and a block list still stops the number.
         /// <para/>
@@ -63,6 +63,8 @@ namespace Didit.Resources
         /// A rule names a <c>key</c> - <c>velocity</c>, <c>pumping</c>, <c>risk_score</c>, <c>sim_swap</c>, <c>device</c> or <c>country</c> - and its <c>action</c>: <c>allow</c>, <c>review</c>, <c>require_code</c> or <c>block</c>, and <c>challenge</c>, which continues the verification only on the channels in <c>challenge_channels</c>. A rule applies only to the <c>countries</c> and <c>platforms</c> you name, and to verification codes: <c>scope</c> is <c>codes</c>, the only value, and any other value answers <c>400</c>.
         /// <para/>
         /// <c>sim_swap_within</c> is the window, in hours, after a SIM change in which a code is required instead of a silent check, or the number is blocked. <c>daily_cap</c> stops new codes at this spend per day, in USD.
+        /// <para/>
+        /// Silent verification is not available yet. No silent check runs, whatever these settings say. <c>silent</c> is accepted in <c>challenge_channels</c>, but it cannot deliver a verification.
         /// <para/>
         /// Authentication. Send your application's API key in <c>x-api-key</c>.
         /// <para/>

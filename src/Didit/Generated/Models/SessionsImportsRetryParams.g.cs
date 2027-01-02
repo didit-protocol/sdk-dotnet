@@ -29,14 +29,14 @@ namespace Didit
         public Optional<FileUpload> File { get; set; }
 
         /// <summary>
-        /// Attest lawful basis for ingesting selfies and liveness videos on the retry. File and API retries create a new job and require re-attesting; in-place Sumsub provider resumes preserve the original job's recorded attestation unless you override it.
+        /// Attest lawful basis for ingesting selfies and liveness videos on the retry. Send it on every retry, only if your lawful basis covers everyone in the import: the attestation of the original job is never kept, not even when a failed Sumsub migration continues under the same job ID. Without it, face templates are turned off and records read with a provider's key are imported without selfies, but rows of an export file that carry their own valid <c>biometric_consent_at</c> can still save them: send <c>skip_selfies=true</c> to save none.
         /// </summary>
         [JsonPropertyName("lawful_basis_confirmed")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool> LawfulBasisConfirmed { get; set; }
 
         /// <summary>
-        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Cannot be combined with <c>face_templates</c>.
+        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Send it again on every retry: a skip chosen on the original job is never kept. It wins over <c>lawful_basis_confirmed</c>.
         /// </summary>
         [JsonPropertyName("skip_selfies")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

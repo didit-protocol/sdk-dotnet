@@ -36,7 +36,7 @@ namespace Didit
         public Optional<SessionsImportsCreateParamsSourceFormat> SourceFormat { get; set; }
 
         /// <summary>
-        /// HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Required for a file import and for a provider migration whose provider is read from uploaded record IDs or an export file (<c>GET /v3/session/imports/providers/</c> gives each provider's mode). Not needed when <c>source</c> is <c>provider</c> and Didit reads the account with <c>credentials</c>.
+        /// HTTPS URL of the file, resolving to a public address (private/loopback networks are rejected). Redirects are not followed: a URL that answers with any 3xx status fails the import. Maximum size 25 MiB, as for an upload. Didit can download it again at each step: keep the URL valid, and the contents and row order unchanged, until the job ends. In this JSON request, required for a file import and for a provider migration read from an export file (<c>export_file</c>). Refused for a provider read with its key alone (<c>api_list</c>). A provider read from record IDs (<c>api_ids</c>) needs the IDs uploaded in <c>file</c>, so send that request as <c>multipart/form-data</c>. <c>GET /v3/session/imports/providers/</c> gives each provider's mode.
         /// </summary>
         [JsonPropertyName("source_file_url")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -78,7 +78,7 @@ namespace Didit
         public Optional<IReadOnlyDictionary<string, SessionsImportsCreateParamsStatusMappingValue>> StatusMapping { get; set; }
 
         /// <summary>
-        /// Count what the migration would import (by status, already in Didit, same person, not finished) and write nothing. The job ends <c>READY</c>; start it with <c>POST /v3/session/imports/{importId}/start/</c>.
+        /// Check what the import would do and write nothing: count what it would import (by status, already in Didit, same person, not finished) and compute the <c>checks</c>. Send <c>true</c> for every provider migration: without a dry run it gets no checks. Not available for <c>status_rules</c>. The job normally ends <c>READY</c>, or <c>HELD</c> when a check holds it; start a <c>READY</c> job with <c>POST /v3/session/imports/{importId}/start/</c>. With a provider's key, starting reads the provider again and can import records this dry run did not show or skipped.
         /// </summary>
         [JsonPropertyName("dry_run")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -92,14 +92,14 @@ namespace Didit
         public Optional<bool> FaceTemplates { get; set; }
 
         /// <summary>
-        /// Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Without it, the import keeps every KYC record and leaves the face media out, unless a record carries its own <c>biometric_consent_at</c>. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own <c>biometric_consent_at</c> whatever you attest. Required for <c>face_templates</c>.
+        /// Attest that you have a lawful basis to share the selfies and liveness videos of this import with Didit as processor. Send <c>true</c> only if that covers everyone in the import. Without it, the import keeps every otherwise valid KYC record and leaves the face media out, unless a record carries its own <c>biometric_consent_at</c>. A record of a person in a US state whose law covers biometrics (Illinois, Texas, Colorado) needs its own <c>biometric_consent_at</c> whatever you attest. Records read with a provider's key carry neither a state nor a consent, so confirm only if your lawful basis covers everyone in the job. Required for <c>face_templates</c>.
         /// </summary>
         [JsonPropertyName("lawful_basis_confirmed")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Optional<bool> LawfulBasisConfirmed { get; set; }
 
         /// <summary>
-        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. Cannot be combined with <c>face_templates</c>.
+        /// Import the KYC records only: no selfie or liveness video is ingested, not even for a record that carries its own <c>biometric_consent_at</c>, and no face template is built. <c>true</c> cannot be combined with <c>face_templates=true</c>.
         /// </summary>
         [JsonPropertyName("skip_selfies")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -113,7 +113,7 @@ namespace Didit
         public Optional<string> BiometricAttestationVersion { get; set; }
 
         /// <summary>
-        /// Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum upload size 25 MB (use <c>source_file_url</c> for bigger files). Mutually exclusive with <c>source_file_url</c>.
+        /// Canonical CSV or NDJSON file. Use NDJSON for large imports. Maximum size 25 MiB, the same as for <c>source_file_url</c>: split a larger file. The format follows the file extension. For your own file or a provider's export (<c>export_file</c>), send either this or <c>source_file_url</c>, not both. For a provider read from record IDs (<c>api_ids</c>), upload the IDs here with <c>credentials</c>: Didit reads the first column, and a URL cannot replace the upload. For a provider read with its key alone (<c>api_list</c>), send neither.
         /// </summary>
         [JsonPropertyName("file")]
         [JsonIgnore]

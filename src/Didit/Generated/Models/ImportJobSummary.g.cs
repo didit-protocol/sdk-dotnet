@@ -51,7 +51,7 @@ namespace Didit
         public string? Filename { get; init; }
 
         /// <summary>
-        /// The job's state as the console shows it; <c>errors</c> is a completed job with rejected rows. <c>waiting</c>: the month's import limit is used up. <c>held</c>: a check holds the import for review by Didit. <c>declined</c>: Didit declined the held import. <c>undoing</c> and <c>undone</c>: Undo import is running or finished.
+        /// The job's state as the console shows it; <c>errors</c> is a completed job with rejected rows. <c>waiting</c>: no import capacity is available now, for example because the month's import limit is used up. <c>held</c>: a check holds the import for review by Didit. <c>declined</c>: Didit declined the held import. <c>undoing</c> and <c>undone</c>: Undo import is running or finished.
         /// </summary>
         [JsonPropertyName("state")]
         public ImportJobSummaryState? State { get; init; }
@@ -141,7 +141,7 @@ namespace Didit
         public ImportJobSummaryWaitingReason? WaitingReason { get; init; }
 
         /// <summary>
-        /// What the checks found in the whole file or account. Empty when nothing was flagged.
+        /// What the checks found in the records that were read. Empty when nothing was flagged or no checks ran, as for a provider migration without a dry run.
         /// </summary>
         [JsonPropertyName("checks")]
         public IReadOnlyList<ImportCheck>? Checks { get; init; }
@@ -165,13 +165,13 @@ namespace Didit
         public long? GrantedRecords { get; init; }
 
         /// <summary>
-        /// <c>true</c> when the job recorded what it created, so <c>POST /v3/session/imports/{importId}/undo/</c> can delete it. Imports made before Undo import existed did not record it.
+        /// <c>true</c> when <c>POST /v3/session/imports/{importId}/undo/</c> accepts the job: it is <c>COMPLETED</c>, <c>FAILED</c>, <c>CANCELLED</c> or <c>WAITING</c>, and it recorded at least one verification or transaction it created. It describes the job, not the caller's permissions. Always <c>false</c> for status rules imports and for imports made before Undo import existed.
         /// </summary>
         [JsonPropertyName("can_undo")]
         public bool? CanUndo { get; init; }
 
         /// <summary>
-        /// Records deleted by Undo import.
+        /// Verifications and transactions the import recorded that were gone when Undo import processed them, including any you deleted yourself before it. It does not count Users, Businesses or records deleted along with others.
         /// </summary>
         [JsonPropertyName("undone_count")]
         public long? UndoneCount { get; init; }

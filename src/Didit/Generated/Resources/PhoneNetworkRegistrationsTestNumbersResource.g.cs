@@ -26,9 +26,9 @@ namespace Didit.Resources
         /// Add a test number while the networks review
         /// </summary>
         /// <remarks>
-        /// Add a number you hold as a test number while the networks review a registration, so you can try the feature before it is approved: send it in E.164 (<c>phone_number</c>).
+        /// Add a number you hold as a test number while the networks review a registration: send it in E.164 (<c>phone_number</c>).
         /// <para/>
-        /// Didit sends it a code and answers with <c>verification_id</c> and <c>status: code_sent</c>; check the code with <c>POST /v3/phone/check/</c> and the <c>verification_id</c>. Once the code is checked the number is <c>verified</c>, and the feature answers for it under test access, marked <c>test: true</c>.
+        /// Didit sends it a code and answers with <c>verification_id</c> and <c>status: code_sent</c>; check the code with <c>POST /v3/phone/check/</c> and the <c>verification_id</c>. The number becomes <c>verified</c> when that check answers <c>Approved</c>. A correct code can still be declined, for example for a blocklisted number, and the number then stays <c>code_sent</c>. Rely on an approved live check to confirm that you hold the number: a sandbox application texts no phone, so its <c>verified</c> is simulated. Silent verification is not available yet, so a verified test number cannot run a silent check.
         /// <para/>
         /// Limits. A registration takes up to 5 test numbers (<c>409 too_many_test_numbers</c>), and test access ends when the networks decide (<c>409 review_finished</c>).
         /// <para/>
@@ -53,7 +53,7 @@ namespace Didit.Resources
         /// Remove a test number
         /// </summary>
         /// <remarks>
-        /// Remove a test number from a registration: it is deleted at once, the feature stops answering for it, and the number can be added again while test access is on.
+        /// Remove a test number from a registration: it is deleted at once, and the number can be added again while test access is on.
         /// <para/>
         /// The number is in the path in E.164, URL-encoded: <c>+34600000012</c> becomes <c>%2B34600000012</c>.
         /// <para/>

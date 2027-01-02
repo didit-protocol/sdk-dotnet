@@ -33,7 +33,7 @@ namespace Didit
         public DateTimeOffset? UpdatedAt { get; init; }
 
         /// <summary>
-        /// The fraud-resistant channels now used
+        /// The fraud-resistant channels now used. <c>silent</c> can be listed, but silent verification is not available yet, so <c>silent</c> cannot deliver a verification
         /// </summary>
         [JsonPropertyName("challenge_channels")]
         public IReadOnlyList<PhoneFraudUpdateResponseChallengeChannels>? ChallengeChannels { get; init; }

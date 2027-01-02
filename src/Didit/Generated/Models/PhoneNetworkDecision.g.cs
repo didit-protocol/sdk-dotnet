@@ -21,7 +21,7 @@ namespace Didit
         public string? Name { get; init; }
 
         /// <summary>
-        /// Where this network stands: <c>submitted</c> - the request reached it; <c>in_review</c> - it is reviewing; <c>approved</c>; <c>rejected</c>.
+        /// The decision recorded for this network: <c>submitted</c> - the request is recorded, with no answer yet; <c>in_review</c> - under review; <c>approved</c>; <c>rejected</c>.
         /// </summary>
         [JsonPropertyName("status")]
         public PhoneNetworkDecisionStatus? Status { get; init; }
@@ -33,7 +33,7 @@ namespace Didit
         public DateTimeOffset? DecidedAt { get; init; }
 
         /// <summary>
-        /// Why a network rejected it, <c>null</c> when it approved or has not decided.
+        /// The reason recorded with the decision, usually for a rejection; <c>null</c> when none was recorded. Read <c>status</c> for the decision.
         /// </summary>
         [JsonPropertyName("reason")]
         public string? Reason { get; init; }

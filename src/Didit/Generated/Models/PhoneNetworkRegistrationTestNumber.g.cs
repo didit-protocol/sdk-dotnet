@@ -21,7 +21,7 @@ namespace Didit
         public string? PhoneNumber { get; init; }
 
         /// <summary>
-        /// <c>code_sent</c> - Didit sent it a code, which makes it a verified test number once checked; <c>verified</c> - it answers the feature under test access.
+        /// <c>code_sent</c> - Didit sent it a code; in a sandbox application the send is simulated. Check the code next: the registration lists the number as <c>verified</c> once that check answers <c>Approved</c>. A verified test number cannot run a silent check.
         /// </summary>
         [JsonPropertyName("status")]
         public PhoneNetworkRegistrationTestNumberStatus? Status { get; init; }
@@ -33,7 +33,7 @@ namespace Didit
         public string? VerificationId { get; init; }
 
         /// <summary>
-        /// <c>on</c> - the registration is under review, so the feature answers for its test numbers, with <c>test: true</c> in the answer.
+        /// <c>on</c> - a network has still to decide, so the registration accepts test numbers. It does not run silent checks.
         /// </summary>
         [JsonPropertyName("test_access")]
         public PhoneNetworkRegistrationTestNumberTestAccess? TestAccess { get; init; }

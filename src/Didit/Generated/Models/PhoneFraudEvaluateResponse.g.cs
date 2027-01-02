@@ -39,7 +39,7 @@ namespace Didit
         public PhoneFraudEvaluateResponsePolicy? Policy { get; init; }
 
         /// <summary>
-        /// When <c>decision</c> is <c>challenge</c>: the channels the verification may continue on, the <c>challenge_channels</c> of your fraud settings or <c>silent</c>, <c>whatsapp</c> and <c>passkey</c> when you set none. Empty for any other decision
+        /// When <c>decision</c> is <c>challenge</c>: the channels the verification may continue on, the <c>challenge_channels</c> of your fraud settings or <c>silent</c>, <c>whatsapp</c> and <c>passkey</c> when you set none. Empty for any other decision. <c>silent</c> can be listed, but silent verification is not available yet, so <c>silent</c> cannot deliver a verification
         /// </summary>
         [JsonPropertyName("challenge_channels")]
         public IReadOnlyList<PhoneFraudEvaluateResponseChallengeChannels>? ChallengeChannels { get; init; }

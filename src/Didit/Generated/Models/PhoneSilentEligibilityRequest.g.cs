@@ -21,7 +21,7 @@ namespace Didit
         public required string PhoneNumber { get; set; }
 
         /// <summary>
-        /// The phone's public IP, so the answer also confirms the device is on mobile data.
+        /// The phone's public IP. Didit checks whether it already knows this address as mobile data. It does not confirm the device's connection, and for a listed country, an address Didit has no record of answers <c>not_mobile_data</c> even when the phone is on mobile data.
         /// </summary>
         [JsonPropertyName("ip_address")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

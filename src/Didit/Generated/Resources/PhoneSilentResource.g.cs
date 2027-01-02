@@ -27,16 +27,18 @@ namespace Didit.Resources
         public PhoneSilentRegistrationsResource Registrations { get; }
 
         /// <summary>
-        /// List where silent verification runs
+        /// List silent verification coverage (not available yet)
         /// </summary>
         /// <remarks>
-        /// Where silent verification runs: every country where at least one mobile network can run the check, and per country the networks that can. Read this instead of hardcoding a list, because coverage grows as networks approve the feature.
+        /// Not available yet. No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. The countries this returns, networks marked <c>live</c> included, do not mean you can use it today.
         /// <para/>
-        /// <c>approval</c> says whether a network answers for production traffic (<c>live</c>) or only while it approves production use (<c>test</c>), in which case it answers for the verified test numbers of a registration. <c>wifi</c> says whether the SIM check also runs over Wi-Fi, so a device without mobile data can still complete it.
+        /// The countries and mobile networks listed for silent verification.
+        /// <para/>
+        /// This endpoint only reports that list. <c>approval</c> is the network's listed status, <c>live</c> or <c>test</c>, and <c>wifi</c> is whether the country is listed for checks over Wi-Fi. Neither permits a silent check, and verified test numbers cannot run one either. The example responses are illustrative.
         /// <para/>
         /// Narrowing. <c>country</c> answers for one ISO 3166-1 alpha-2 country.
         /// <para/>
-        /// Before you start. <c>POST /v3/phone/silent/eligibility/</c> answers for one number, and a silent check that cannot run falls back to the verification's code channels.
+        /// Before you start. <c>POST /v3/phone/silent/eligibility/</c> compares one number with this list. To verify a number today, [send a one-time code](/standalone-apis/phone-send).
         /// <para/>
         /// Authentication. Send your application's API key in <c>x-api-key</c>.
         /// <para/>
@@ -54,18 +56,22 @@ namespace Didit.Resources
         }
 
         /// <summary>
-        /// Check silent eligibility before you start
+        /// Check silent eligibility (not available yet)
         /// </summary>
         /// <remarks>
-        /// Whether a silent check can run for one number now, so you can decide whether to offer it before you start a verification. <c>eligible</c> is the answer and, when it is <c>false</c>, <c>reason</c> says why: <c>unsupported_network</c> (the number's mobile network cannot run the check), <c>not_mobile_data</c> (the device is not on mobile data) or <c>country_not_covered</c> (silent verification does not run in the number's country).
+        /// Not available yet. No country or mobile network runs silent verification for live traffic, and phone verifications use a one-time code. Do not use this answer to decide what to offer your users until then.
         /// <para/>
-        /// <c>network</c> is the mobile network the number belongs to, <c>country</c> its ISO 3166-1 alpha-2 code, and <c>wifi_possible</c> whether the SIM check can still run over Wi-Fi when the device has no mobile data.
+        /// Compares one number with the listed coverage. It does not permit or start a silent check, and <c>eligible: true</c> does not mean one can run. When <c>eligible</c> is <c>false</c>, <c>reason</c> gives the first of these that applies: <c>country_not_covered</c> (the number's country is not listed), <c>not_mobile_data</c> (you sent an IP address that Didit does not know as mobile data) or <c>unsupported_network</c> (the number's mobile network is unknown or not listed as <c>live</c>). The example responses are illustrative.
         /// <para/>
-        /// Mobile data. Send <c>ip_address</c>, the phone's public IP, to have the answer also confirm the device is on mobile data. Without it, the answer is about the network alone.
+        /// <c>network</c> is the listed mobile network the number was matched to, <c>country</c> the number's ISO 3166-1 alpha-2 code, and <c>wifi_possible</c> whether that country is listed for checks over Wi-Fi.
         /// <para/>
-        /// What follows. A verification that runs the silent check first falls back to its next code channel when the check cannot run.
+        /// Mobile data. Send <c>ip_address</c>, the phone's public IP, to have the answer also consider whether Didit already knows that address as mobile data. This does not confirm the device's connection: for a listed country, an address Didit has no record of answers <c>not_mobile_data</c> even when the phone is on mobile data. The address is not used when the country is not listed, which answers <c>country_not_covered</c>. Without it, the answer is about the country and the network alone.
         /// <para/>
-        /// Authentication. Send your application's API key in <c>x-api-key</c>. To check a client SDK's publishable key as well, include it in <c>X-Publishable-Key</c>.
+        /// What follows. Whatever the answer, verify the number with [a one-time code](/standalone-apis/phone-send).
+        /// <para/>
+        /// Authentication. Send your application's API key in <c>x-api-key</c>. Keep it on your server.
+        /// <para/>
+        /// To check a client SDK's publishable key as well, include it in <c>X-Publishable-Key</c> next to <c>x-api-key</c>, and also send <c>X-SDK-Platform</c> with the key's platform and the app it runs in: for a <c>web</c> key, <c>Origin</c> with one of its registered origins; for an <c>ios</c> or <c>android</c> key, <c>X-App-Id</c> with one of its registered app IDs and no <c>Origin</c>. A key sent without these details, or with details that do not match it, answers <c>401 invalid_publishable_key</c>.
         /// <para/>
         /// Rate limit. Requests count against the key's budget; over it the answer is <c>429</c> with <c>Retry-After</c>.
         /// <para/>
@@ -97,7 +103,7 @@ namespace Didit.Resources
         public PhoneSilentRegistrationsRawResource Registrations { get; }
 
         /// <summary>
-        /// List where silent verification runs
+        /// List silent verification coverage (not available yet)
         /// </summary>
         /// <remarks>Raw-response variant of <see cref="PhoneSilentResource.CoverageAsync"/>.</remarks>
         public Task<DiditResponse<PhoneSilentCoverage>> CoverageAsync(PhoneSilentCoverageParams? parameters = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
@@ -113,7 +119,7 @@ namespace Didit.Resources
         }
 
         /// <summary>
-        /// Check silent eligibility before you start
+        /// Check silent eligibility (not available yet)
         /// </summary>
         /// <remarks>Raw-response variant of <see cref="PhoneSilentResource.EligibilityAsync"/>.</remarks>
         public Task<DiditResponse<PhoneSilentEligibility>> EligibilityAsync(PhoneSilentEligibilityRequest parameters, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)

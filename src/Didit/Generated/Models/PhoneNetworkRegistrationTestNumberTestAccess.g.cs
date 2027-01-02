@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// <c>on</c> - the registration is under review, so the feature answers for its test numbers, with <c>test: true</c> in the answer.
+    /// <c>on</c> - a network has still to decide, so the registration accepts test numbers. It does not run silent checks.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneNetworkRegistrationTestNumberTestAccess.EnumJsonConverter))]

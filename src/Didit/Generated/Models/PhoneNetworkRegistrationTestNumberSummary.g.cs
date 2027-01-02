@@ -21,7 +21,7 @@ namespace Didit
         public string? PhoneNumber { get; init; }
 
         /// <summary>
-        /// <c>code_sent</c> until the code Didit sent is checked, then <c>verified</c>
+        /// <c>code_sent</c> until the check of its code answers <c>Approved</c>, then <c>verified</c>. A correct code that is declined leaves it <c>code_sent</c>. In a sandbox application <c>verified</c> is simulated and does not show that anyone holds the number
         /// </summary>
         [JsonPropertyName("status")]
         public PhoneNetworkRegistrationTestNumberSummaryStatus? Status { get; init; }

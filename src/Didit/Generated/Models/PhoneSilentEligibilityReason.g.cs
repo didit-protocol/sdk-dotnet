@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// When <c>eligible</c> is <c>false</c>, why: <c>unsupported_network</c> - the number's mobile network cannot run the check; <c>not_mobile_data</c> - the device is not on mobile data (send <c>ip_address</c> to have this checked); <c>country_not_covered</c> - silent verification does not run in the number's country.
+    /// When <c>eligible</c> is <c>false</c>, the first of these that applies: <c>country_not_covered</c> - the number's country is not listed; <c>not_mobile_data</c> - Didit does not know the <c>ip_address</c> you sent as mobile data, which does not prove the phone is on another connection; <c>unsupported_network</c> - the number's mobile network is unknown or not listed as <c>live</c>.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneSilentEligibilityReason.EnumJsonConverter))]
