@@ -9,7 +9,7 @@ using Didit.Internal;
 namespace Didit
 {
     /// <summary>
-    /// Lookup tier. <c>basic</c> ($0.006) reports line type, current carrier, porting status, country and validity. It identifies the original carrier and flags temporary numbers when that information is available. <c>risk</c> ($0.04, the default) adds the <c>phone_intelligence</c> block: the 0-100 risk score, reachability and network intelligence. <c>social</c> ($0.05) adds the <c>phone_social</c> block instead. An invalid number, or a fixed line where only mobile is allowed, is answered without a paid lookup and is not billed.
+    /// Lookup tier. <c>basic</c> ($0.006) reports line type, current carrier, porting status, country and validity. It identifies the original carrier and flags temporary numbers when that information is available. <c>risk</c> ($0.04, the default) adds the <c>phone_intelligence</c> block: the 0-100 risk score, reachability and network intelligence. For social profiles, send <c>enable_social: true</c> with <c>risk</c>. An invalid number, or a fixed line where only mobile is allowed, is answered without a paid lookup and is not billed.
     /// </summary>
     /// <remarks>An open enumeration: values added to the API later are accepted and kept as strings.</remarks>
     [JsonConverter(typeof(PhoneRiskRequestTier.EnumJsonConverter))]
@@ -28,9 +28,6 @@ namespace Didit
 
         /// <summary><c>risk</c></summary>
         public static PhoneRiskRequestTier Risk { get; } = new("risk");
-
-        /// <summary><c>social</c></summary>
-        public static PhoneRiskRequestTier Social { get; } = new("social");
 
         /// <summary>The wire value.</summary>
         public string Value => _value ?? string.Empty;
