@@ -27,6 +27,12 @@ namespace Didit
         public AMLScreeningStatus? Status { get; init; }
 
         /// <summary>
+        /// For saved standalone checks, read this field in <c>aml_screenings[]</c>. Workflows and older checks without a recorded request setting omit it. <c>not_requested</c> means news was disabled (default). <c>completed</c> means the search finished, even with no news hits. <c>pending</c> means unfinished and never indicates clearance. <c>not_performed</c> means news was unavailable and the search did not run.
+        /// </summary>
+        [JsonPropertyName("adverse_media_status")]
+        public AMLScreeningAdverseMediaStatus? AdverseMediaStatus { get; init; }
+
+        /// <summary>
         /// Total number of matches found
         /// </summary>
         [JsonPropertyName("total_hits")]

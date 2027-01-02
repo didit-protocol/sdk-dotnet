@@ -21,6 +21,12 @@ namespace Didit
         public AmlScreenResponseAmlStatus? Status { get; init; }
 
         /// <summary>
+        /// <c>not_requested</c> means news was disabled (default). <c>completed</c> means the search finished, even with no news hits. <c>pending</c> means unfinished and never indicates clearance. <c>not_performed</c> means news was unavailable and the search did not run. If a saved search finishes later, Didit sends <c>data.updated</c>. A search can also stay <c>pending</c>, and then no <c>data.updated</c> follows for it: do not wait without a limit, keep the check uncleared, then review it yourself or send a new request, which runs and bills a new screening. <c>status.updated</c> does not mean the news search finished. Use <c>request_id</c> in <c>GET /v3/session/{request_id}/decision/</c> to retrieve the updated person or business decision.
+        /// </summary>
+        [JsonPropertyName("adverse_media_status")]
+        public AmlScreenResponseAmlAdverseMediaStatus? AdverseMediaStatus { get; init; }
+
+        /// <summary>
         /// Number of entries in <c>hits</c>.
         /// </summary>
         [JsonPropertyName("total_hits")]

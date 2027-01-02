@@ -21,7 +21,7 @@ namespace Didit
         public required string PhoneNumber { get; set; }
 
         /// <summary>
-        /// Lookup tier. <c>basic</c> ($0.006) reports line type, current carrier, porting status, country and validity. It identifies the original carrier and flags temporary numbers when that information is available. <c>risk</c> ($0.04, the default) adds the <c>phone_intelligence</c> block: the 0-100 risk score, reachability and network intelligence. <c>social</c> ($0.05) adds the <c>phone_social</c> block instead. An invalid number, or a fixed line where only mobile is allowed, is answered without a paid lookup and is not billed.
+        /// Lookup tier. <c>basic</c> ($0.006) reports line type, current carrier, porting status, country and validity. It identifies the original carrier and flags temporary numbers when that information is available. <c>risk</c> ($0.04, the default) adds the <c>phone_intelligence</c> block: the 0-100 risk score, reachability and network intelligence. For social profiles, send <c>enable_social: true</c> with <c>risk</c>. An invalid number, or a fixed line where only mobile is allowed, is answered without a paid lookup and is not billed.
         /// </summary>
         [JsonPropertyName("tier")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -56,7 +56,7 @@ namespace Didit
         public Optional<object?> Metadata { get; set; }
 
         /// <summary>
-        /// On the <c>risk</c> tier only: when true, also return the <c>phone_social</c> block, billed as one <c>phone_social</c> unit ($0.05) on top of the $0.04 risk and intelligence lookup. To get the social profiles without the risk lookup, send <c>tier: "social"</c> instead.
+        /// On the <c>risk</c> tier only: when true, also return the <c>phone_social</c> block, billed as one <c>phone_social</c> unit ($0.05) on top of the $0.04 risk and intelligence lookup, $0.09 in total. With <c>tier: "basic"</c> the request is refused with <c>400</c>.
         /// </summary>
         [JsonPropertyName("enable_social")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
