@@ -33,7 +33,7 @@ namespace Didit
         public string? DocumentNumber { get; init; }
 
         /// <summary>
-        /// Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport).
+        /// Personal / national identification number where the document carries one (e.g. Spanish DNI on a passport). For Dutch driving licences, the current validated nine-digit BSN with leading zeros preserved, or <c>null</c>. A correction leaves the original <c>extracted_data.personal_number</c> in the session decision unchanged.
         /// </summary>
         [JsonPropertyName("personal_number")]
         public string? PersonalNumber { get; init; }

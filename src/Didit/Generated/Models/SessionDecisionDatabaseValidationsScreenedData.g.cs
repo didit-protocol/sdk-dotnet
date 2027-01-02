@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Didit
 {
     /// <summary>
-    /// The input data used for validation. Fields vary by country — see the Database Validation docs (<c>/core-technology/database-validation/overview</c>) for country-specific formats.
+    /// Data reported for the check. Fields vary by country — see the Database Validation docs (<c>/core-technology/database-validation/overview</c>) for country-specific formats. For Dutch driving licences, <c>screened_data.national_id</c> may include the validated BSN in the response. Didit sends neither the licence BSN nor the card key to the Netherlands residential check (<c>nld_residential</c>).
     /// </summary>
     public sealed record SessionDecisionDatabaseValidationsScreenedData
     {
@@ -33,10 +33,16 @@ namespace Didit
         public string? TaxNumber { get; init; }
 
         /// <summary>
-        /// Chile: RUT, DOM: Cédula (11 digits), ECU: Cédula (10 digits), ESP: DNI/NIE, MEX: CURP (18 chars), PER: DNI (8 digits), URY: CI
+        /// Chile: RUT, DOM: Cédula (11 digits), ECU: Cédula (10 digits), ESP: DNI/NIE, MEX: CURP (18 chars), PER: DNI (8 digits), URY: CI. For Dutch driving licences, this field is subject to the same BSN checks as <c>screened_data.national_id</c> if present.
         /// </summary>
         [JsonPropertyName("personal_number")]
         public string? PersonalNumber { get; init; }
+
+        /// <summary>
+        /// National identification number. For Dutch driving licences, this is the validated nine-digit BSN with leading zeros preserved. The same rules as <c>id_verifications[].personal_number</c> apply, including a registered front/back pair with matching licence numbers for captured licences. Didit omits the key if the BSN is unavailable or the value no longer matches the verified BSN for the licence used at the time of the check. Neither the card key nor the document number is a fallback.
+        /// </summary>
+        [JsonPropertyName("national_id")]
+        public string? NationalId { get; init; }
 
         /// <summary>
         /// ARG: DNI, BOL: CI, COL: Cédula, GTM: DPI, HND: DNI, PAN: Cédula, PRY: CI, SLV: DUI, VEN: Cédula

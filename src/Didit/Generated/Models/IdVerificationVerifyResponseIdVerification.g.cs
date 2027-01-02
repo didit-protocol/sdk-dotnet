@@ -39,7 +39,7 @@ namespace Didit
         public string? DocumentNumber { get; init; }
 
         /// <summary>
-        /// Secondary personal/national number printed on some documents.
+        /// Secondary personal/national number printed on some documents. For Dutch driving licences, this is the BSN printed on the back before the slash. Didit removes spaces and dots, preserves leading zeros and requires nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Returns <c>null</c> if the BSN is missing or invalid, or if the front and back do not form a registered pair with matching licence numbers. Older standalone reads without the original side classifications also return <c>null</c>. Neither the MRZ card key nor the document number is a fallback.
         /// </summary>
         [JsonPropertyName("personal_number")]
         public string? PersonalNumber { get; init; }

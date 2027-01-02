@@ -82,6 +82,8 @@ namespace Didit
 
         /// <summary>
         /// Personal identification number. On a Vietnamese identity card (2021 and 2024 designs) after an NFC chip read, the twelve-digit number DG1's optional data starts with, for example <c>046200007664</c> for <c>046200007664&lt;&lt;1</c>.
+        /// <para/>
+        /// For Dutch driving licences, this is the BSN printed on the back before the slash, or its validated correction. Didit removes spaces and dots, preserves leading zeros and requires nine ASCII digits that pass the 11-proef checksum. All zeros are invalid. Returns <c>null</c> if the BSN is missing or invalid. Captured licences require a registered front/back pair with matching licence numbers, including shared and reused verifications. Otherwise the field is <c>null</c>. Historical imports with an empty OCR record use the validated stored BSN. Neither the MRZ card key nor the document number is a fallback.
         /// </summary>
         [JsonPropertyName("personal_number")]
         public string? PersonalNumber { get; init; }
@@ -315,7 +317,7 @@ namespace Didit
         public string? Region { get; init; }
 
         /// <summary>
-        /// Snapshot of the data extracted from the document that the person was shown to review, kept next to the confirmed values so you can compare what was read with what the person confirmed. <c>null</c> when the person was not asked to review.
+        /// Snapshot of the data extracted from the document that the person was shown to review, kept next to the confirmed values so you can compare what was read with what the person confirmed. <c>null</c> when the person was not asked to review. For Dutch driving licences, <c>extracted_data.personal_number</c> retains the original validated BSN from the printed back, or <c>null</c> if the read is missing, invalid or lacks a registered pair of sides with matching licence numbers. Later corrections to <c>personal_number</c> leave this snapshot unchanged.
         /// </summary>
         [JsonPropertyName("extracted_data")]
         public JsonElement? ExtractedData { get; init; }
